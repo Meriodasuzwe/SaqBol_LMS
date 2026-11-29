@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
+import { sanitizeRichHtml } from './utils/sanitizeHtml';
 
 function PythonEditor({ stepData, onSuccess }) {
     const initialCode = stepData.scenario_data?.initial_code || "# Напиши свой код здесь\n";
@@ -94,7 +95,7 @@ sys.stderr = io.StringIO()
         <div className="w-full max-w-5xl mx-auto flex flex-col gap-4">
             {stepData.content && (
                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-blue-200 prose prose-lg max-w-none mb-4">
-                    <div dangerouslySetInnerHTML={{ __html: stepData.content }} />
+                    <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(stepData.content) }} />
                 </div>
             )}
 

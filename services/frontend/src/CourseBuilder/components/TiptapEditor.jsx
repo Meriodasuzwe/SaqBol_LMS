@@ -21,6 +21,7 @@ import { CodeBlock } from '@tiptap/extension-code-block';
 
 import { toast } from 'react-toastify';
 import api from '../../api';
+import { sanitizeRichHtml } from '../../utils/sanitizeHtml';
 
 import { 
     Bold, Italic, Code, TerminalSquare, 
@@ -393,7 +394,7 @@ const TiptapEditor = ({ content, onChange }) => {
                             {mathModal.formula.trim() && (
                                 <div className="bg-base-200/50 rounded-xl p-4 text-center border border-purple-200 dark:border-purple-800 mb-3 min-h-[56px] flex items-center justify-center">
                                     {mathPreview ? (
-                                        <div dangerouslySetInnerHTML={{ __html: mathPreview }} />
+                                        <div dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(mathPreview) }} />
                                     ) : (
                                         <span className="text-xs text-red-400 font-medium">Ошибка в формуле</span>
                                     )}

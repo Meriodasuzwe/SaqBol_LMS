@@ -9,6 +9,7 @@ import {
     Award, Lock, Briefcase 
 } from 'lucide-react';
 import ReviewSection from './ReviewSection';
+import { sanitizeRichHtml } from './utils/sanitizeHtml';
 
 function CourseDetail({ isLoggedIn }) { 
     const { id } = useParams();
@@ -253,7 +254,7 @@ function CourseDetail({ isLoggedIn }) {
                         {/* Описание */}
                         <div 
                             className="prose prose-sm sm:prose-base max-w-none text-base-content/80 mb-12 leading-relaxed dark:prose-invert prose-a:text-blue-600 hover:prose-a:text-blue-500"
-                            dangerouslySetInnerHTML={{ __html: course.description }}
+                            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(course.description) }}
                         />
 
                         {/* Программа курса */}
