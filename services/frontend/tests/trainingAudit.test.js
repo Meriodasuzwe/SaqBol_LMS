@@ -1,14 +1,16 @@
-// Builder regressions assert the desired CNT-03 behavior. Remaining tests named
-// "audit reproduction" still document unrelated defects, not their fixes.
+// Builder, quiz submit, and HTML boundary regressions assert the desired behavior
+// on actual application expressions and JSX sinks.
 // No app is mounted, no browser event runs, and all fixtures are synthetic.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { parse } from '@babel/parser';
+import { JSDOM } from 'jsdom';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import katex from 'katex';
+import { createRichHtmlSanitizer } from '../src/utils/sanitizeHtml.js';
 
 function readSource(relativePath) {
     const url = new URL(`../src/${relativePath}`, import.meta.url);
@@ -584,33 +586,38 @@ function renderActualHtmlBoundary(file, bindings) {
     return renderToStaticMarkup(React.createElement(element.openingElement.name.name, props));
 }
 
+const sanitizeRichHtml = createRichHtmlSanitizer(new JSDOM('').window);
 const htmlBoundaries = [
-    { file: readSource('CourseDetail.jsx'), bindings: html => ({ course: { description: html } }) },
-    { file: lesson, bindings: html => ({ currentStep: { content: html }, renderMath: actualRenderMath }) },
-    { file: readSource('PythonEditor.jsx'), bindings: html => ({ stepData: { content: html } }) },
+    { file: readSource('CourseDetail.jsx'), bindings: html => ({ course: { description: html }, sanitizeRichHtml }) },
+    { file: lesson, bindings: html => ({ currentStep: { content: html }, renderMath: actualRenderMath, sanitizeRichHtml }) },
+    { file: readSource('PythonEditor.jsx'), bindings: html => ({ stepData: { content: html }, sanitizeRichHtml }) },
 ];
 
 for (const boundary of htmlBoundaries) {
-    test(`audit reproduction: ${boundary.file.name} preserves the onerror marker in React HTML serialization (no browser execution)`, () => {
+    test(`html sanitization regression: ${boundary.file.name} strips onerror while keeping safe formatting`, () => {
         assert.equal(globalThis.__SAQBOL_AUDIT_MARKER__, undefined);
         const rendered = renderActualHtmlBoundary(boundary.file, boundary.bindings(htmlMarker));
-        assert.ok(rendered.includes(htmlMarker), 'Actual HTML sink retains the complete unsanitized marker');
-        assert.ok(rendered.includes('onerror="globalThis.__SAQBOL_AUDIT_MARKER__ = 1"'));
-        assert.ok(!rendered.includes('&lt;img'), 'Marker remains an HTML element, not escaped text');
+        assert.ok(rendered.includes('<p>Synthetic audit content</p>'), 'Safe paragraph content remains intact');
+        assert.ok(rendered.includes('<img src="data:image/png;base64,"'), 'Allowed image tag remains intact');
+        assert.equal(rendered.includes('onerror'), false, 'Event handler attribute must be stripped');
+        assert.equal(rendered.includes('__SAQBOL_AUDIT_MARKER__'), false, 'Handler payload must be stripped');
         const control = renderActualHtmlBoundary(boundary.file, boundary.bindings(benignHtml));
-        assert.ok(control.includes(benignHtml), 'Benign formatting control passes through the same actual sink');
-        assert.equal(globalThis.__SAQBOL_AUDIT_MARKER__, undefined, 'Server serialization does not execute an HTML event');
+        assert.ok(control.includes(benignHtml), 'Benign formatting passes through the same actual sink');
+        assert.equal(globalThis.__SAQBOL_AUDIT_MARKER__, undefined);
     });
 }
 
-test('audit control and reproduction: real renderMath renders KaTeX but leaves adjacent event-handler HTML intact', () => {
+test('html sanitization regression: LessonPage renders KaTeX math and strips adjacent event-handler HTML', () => {
     const rendered = renderActualHtmlBoundary(lesson, {
         currentStep: { content: `<p>$x^2$</p>${htmlMarker}` },
         renderMath: actualRenderMath,
+        sanitizeRichHtml,
     });
     assert.ok(rendered.includes('class="katex"'), 'Installed KaTeX rendered the real math expression');
+    assert.ok(rendered.includes('<annotation encoding="application/x-tex">x^2</annotation>'), 'MathML semantics and annotation remain intact');
     assert.ok(!rendered.includes('$x^2$'));
-    assert.ok(rendered.includes(htmlMarker), 'The actual math transform is not an HTML sanitizer');
+    assert.equal(rendered.includes('onerror'), false, 'Adjacent event handler must be stripped');
+    assert.equal(rendered.includes('__SAQBOL_AUDIT_MARKER__'), false);
     assert.equal(globalThis.__SAQBOL_AUDIT_MARKER__, undefined);
 });
 
