@@ -1,0 +1,53 @@
+name: Backend CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests and PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build dependency-only test image
+        shell: bash
+        run: |
+          context="$(mktemp -d "$RUNNER_TEMP/saqbol-backend-deps.XXXXXX")"
+          cp services/core_service/requirements.txt "$context/requirements.txt"
+          cp .github/ci/backend.Dockerfile "$context/Dockerfile"
+          docker build --tag saqbol_lms-core_service:latest "$context"
+
+      - name: Run isolated Django tests
+        shell: bash
+        run: |
+          docker run --rm --pull never --network none --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,size=256m \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/services/core_service,target=/source,readonly" \
+            --entrypoint python saqbol_lms-core_service:latest \
+            /source/tests/run_training_audit.py
+
+      - name: Prepare disposable PostgreSQL image
+        run: docker pull postgres:15
+
+      - name: Check concurrent submissions and immutable attempts
+        shell: pwsh
+        run: |
+          ./services/core_service/tests/run_submission_concurrency.ps1
+          ./services/core_service/tests/run_submission_concurrency.ps1 -KtProfile
+          ./services/core_service/tests/run_kt_import_concurrency.ps1
+          ./services/core_service/tests/run_exam_lifecycle_concurrency.ps1
