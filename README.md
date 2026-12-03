@@ -112,6 +112,11 @@ npm test
 node tests/runCatalogPreview.mjs --build
 ```
 
+
+## Автоматические проверки CI
+
+Проверки PR: установка зависимостей из lock-файла, полный frontend-набор тестов и сборка без рабочих .env. Workflow также предусмотрен для push в main и ручного запуска; он не выполняет деплой. Команды, выполненные локальные проверки и границы: [frontend CI](docs/frontend-ci.md). Отдельная проверка [backend CI](docs/backend-ci.md) выполняет настоящий Django-набор на временной SQLite и конкурентные сценарии на одноразовом PostgreSQL, без рабочей БД.
+
 ## Деплой
 
 Автоматический деплой на VPS при push в `main` приостановлен. Workflow `.github/workflows/deploy.yml` запускается только вручную через `workflow_dispatch`. Слияние PR само по себе не запускает этот деплой.
