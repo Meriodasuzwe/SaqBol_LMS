@@ -1,0 +1,241 @@
+"""Real lifecycle against a synthetic classified bank, no working database."""
+from copy import deepcopy
+from collections import Counter
+from datetime import timedelta
+from unittest.mock import patch
+from uuid import uuid4
+import pytest
+from django.contrib.auth import get_user_model
+from django.db import connection
+from django.test import override_settings
+from django.utils import timezone
+from rest_framework.test import APIClient
+from quizzes.exam_blueprint import VERSION, TOPIC_RULES
+from quizzes.exam_bank_selection import select_profile_content
+from quizzes.models import BankQuestion, ExamAttempt, Quiz, Result
+
+pytestmark=pytest.mark.django_db
+CONFIG='m094_profile_kk_v1'
+START='/exams/attempts/'
+
+@pytest.fixture
+def graph(settings):
+    assert connection.vendor=='sqlite' and 'memory' in str(connection.settings_dict['NAME'])
+    settings.EXAM_SOURCE_MODES={CONFIG:'question_bank'}
+    users=get_user_model()
+    teacher=users.objects.create_user(username='synthetic_bank_start_author',role='teacher')
+    student=users.objects.create_user(username='synthetic_bank_start_student',role='student')
+    other=users.objects.create_user(username='synthetic_bank_start_other',role='student')
+    rows=[]
+    for rule in TOPIC_RULES:
+        for level,count in rule['quotas'].items():
+            for index in range(count+2):
+                keys=1 if rule['subject']=='first_subject' else 1+index%3
+                rows.append(BankQuestion(owner=teacher,subject=rule['subject'],topic=rule['title'],
+                    exam_topic_code=rule['code'],difficulty=level,language='kk',usage='exam',exam_status='approved',
+                    text=f'Artificial {rule["code"]}/{level}/{index}\nSELECT 1;',explanation='  Artificial explanation\n',
+                    choices=[{'id':str(uuid4()),'text':f'Artificial option {n}\n','is_correct':n<keys} for n in range(6)]))
+    BankQuestion.objects.bulk_create(rows)
+    client=APIClient(); client.force_authenticate(student)
+    return client,teacher,student,other
+
+def start(client, key=None):
+    return client.post(START,{'configuration_id':CONFIG,'request_id':str(key or uuid4())},format='json')
+
+def assert_redacted(value):
+    if isinstance(value,dict):
+        assert not {'difficulty','exam_topic_code','source_bank_id','source_revision','correct_choice_ids','explanation','is_correct'} & value.keys()
+        for item in value.values(): assert_redacted(item)
+    elif isinstance(value,list):
+        for item in value: assert_redacted(item)
+
+def test_start_freezes_exact_quotas_and_hides_editorial_fields(graph):
+    client,teacher,student,other=graph
+    response=start(client)
+    assert response.status_code==201,response.content
+    data=response.json(); assert_redacted(data)
+    attempt=ExamAttempt.objects.get(pk=data['id'])
+    assert attempt.source_quiz_id is None and not Quiz.objects.exists()
+    assert attempt.configuration_snapshot['content_source']=='question_bank'
+    assert attempt.configuration_snapshot['blueprint_version']==VERSION
+    snap=attempt.content_snapshot
+    assert len(snap['questions'])==50
+    assert len({q['source_bank_id'] for q in snap['questions']})==50
+    assert Counter((q['exam_topic_code'],q['difficulty']) for q in snap['questions'])=={(r['code'],level):count for r in TOPIC_RULES for level,count in r['quotas'].items()}
+    assert (attempt.deadline-attempt.started_at).total_seconds()==6000
+    assert attempt.configuration_snapshot['max_points']==70
+
+
+def test_listing_checks_readiness_without_sampling_or_writes(graph):
+    client,teacher,student,other=graph
+    with patch('quizzes.exam_bank_selection.select_profile_content',wraps=select_profile_content) as selected:
+        data=client.get('/exams/configurations/').json()
+        row=next(c for c in data if c['id']==CONFIG)
+        assert row['available'] is True and row['content_source']=='question_bank'
+        assert selected.call_count==0
+    assert not ExamAttempt.objects.exists() and not Result.objects.exists()
+
+
+def test_same_start_and_reload_keep_snapshot_after_bank_and_configuration_change(graph,settings):
+    client,teacher,student,other=graph
+    key=uuid4()
+    with patch('quizzes.exam_bank_selection.select_profile_content',wraps=select_profile_content) as selected:
+        first=start(client,key); assert first.status_code==201,first.content
+        saved=ExamAttempt.objects.get(pk=first.json()['id']); snapshot=deepcopy(saved.content_snapshot)
+        BankQuestion.objects.all().delete()
+        settings.EXAM_SOURCE_MODES={CONFIG:'invalid_mode'}
+        retry=start(client,key); assert retry.status_code==200,retry.content
+        assert retry.json()['id']==str(saved.pk)
+        read=client.get(START+str(saved.pk)+'/'); assert read.status_code==200
+        assert first.json()['sections']==retry.json()['sections']==read.json()['sections']
+        assert retry.json()['deadline']==first.json()['deadline']
+        assert selected.call_count==1
+    saved.refresh_from_db(); assert saved.content_snapshot==snapshot and ExamAttempt.objects.count()==1
+
+
+def test_new_start_uses_current_pool_and_keeps_old_attempt(graph):
+    client,teacher,student,other=graph
+    first=start(client); assert first.status_code==201,first.content
+    saved=ExamAttempt.objects.get(pk=first.json()['id']); frozen=deepcopy(saved.content_snapshot)
+    ids={q['source_bank_id'] for q in frozen['questions']}
+    BankQuestion.objects.filter(pk__in=ids).update(exam_status='draft')
+    second=start(client); assert second.status_code==201,second.content
+    new=ExamAttempt.objects.get(pk=second.json()['id'])
+    assert new.pk!=saved.pk
+    assert not ids & {q['source_bank_id'] for q in new.content_snapshot['questions']}
+    saved.refresh_from_db(); assert saved.content_snapshot==frozen and ExamAttempt.objects.count()==2
+
+
+def test_finish_and_review_use_saved_keys_after_bank_deletion(graph):
+    client,teacher,student,other=graph
+    first=start(client); assert first.status_code==201,first.content
+    saved=ExamAttempt.objects.get(pk=first.json()['id']); frozen=deepcopy(saved.content_snapshot)
+    BankQuestion.objects.all().delete()
+    url=START+str(saved.pk)+'/'
+    answers=[{'question_id':q['id'],'choice_ids':q['correct_choice_ids']} for q in frozen['questions']]
+    payload={'request_id':str(uuid4()),'revision':0,'answers':answers}
+    response=client.post(url+'finish/',payload,format='json')
+    assert response.status_code==200,response.content
+    assert response.data['result']['grading']['earned_points']==70
+    assert client.post(url+'finish/',payload,format='json').status_code==200
+    assert Result.objects.count()==1 and saved.student_id==student.pk
+    review=client.get(url+'review/').json()
+    assert review['sections'][0]['questions'][0]['text']==frozen['questions'][0]['text']
+    assert review['sections'][0]['questions'][0]['explanation']==frozen['questions'][0]['explanation']
+    # Review intentionally reveals solutions, but never editorial difficulty.
+    for section in review['sections']:
+        for question in section['questions']:
+            assert 'difficulty' not in question and 'exam_topic_code' not in question
+    client.force_authenticate(other)
+    assert client.get(url).status_code==404 and client.get(url+'review/').status_code==404
+
+
+def test_insufficient_bank_never_creates_attempt_or_exposes_private_deficits(graph):
+    client,teacher,student,other=graph
+    BankQuestion.objects.filter(exam_topic_code='DB-15').delete()
+    response=start(client)
+    assert response.status_code==400,response.content
+    assert not ExamAttempt.objects.exists() and not Result.objects.exists()
+    assert 'difficulty' not in str(response.data) and 'invalid_approved_questions' not in str(response.data)
+    row=next(c for c in client.get('/exams/configurations/').json() if c['id']==CONFIG)
+    assert row['available'] is False and row['unavailable_reason']
+    assert 'DB-15' not in str(row) and 'difficulty' not in str(row)
+
+
+def test_late_insert_failure_rolls_back_and_same_key_can_retry(graph):
+    client,teacher,student,other=graph
+    key=uuid4(); original=ExamAttempt.objects.get_or_create
+    def fail(*args,**kwargs):
+        original(*args,**kwargs); raise RuntimeError('Artificial failure after attempt INSERT')
+    with patch.object(ExamAttempt.objects,'get_or_create',side_effect=fail),pytest.raises(RuntimeError):
+        start(client,key)
+    assert not ExamAttempt.objects.exists() and not Result.objects.exists()
+    assert start(client,key).status_code==201
+
+
+def test_expired_retry_finishes_original_selection_without_redrawing(graph):
+    client,teacher,student,other=graph
+    key=uuid4(); response=start(client,key); assert response.status_code==201,response.content
+    attempt=ExamAttempt.objects.get(pk=response.json()['id']); frozen=deepcopy(attempt.content_snapshot)
+    deadline=timezone.now()-timedelta(seconds=1)
+    ExamAttempt.objects.filter(pk=attempt.pk).update(deadline=deadline)
+    BankQuestion.objects.all().delete()
+    retry=start(client,key); assert retry.status_code==200,retry.content
+    assert retry.data['status']=='completed' and retry.data['completion_reason']=='deadline'
+    attempt.refresh_from_db(); assert attempt.content_snapshot==frozen
+    assert Result.objects.count()==1 and attempt.result.scoring_details['earned_points']==0
+
+
+@pytest.mark.parametrize('config', [None,[],{'m094_profile_kk_v1':'unknown'},{'typo_configuration':'question_bank'}])
+def test_bad_source_setting_fails_closed(graph,settings,config):
+    client,teacher,student,other=graph; settings.EXAM_SOURCE_MODES=config
+    response=start(client)
+    assert response.status_code==400 and 'источник' in str(response.data)
+    assert not ExamAttempt.objects.exists()
+
+
+def test_bank_mode_does_not_fall_back_to_a_published_quiz(graph):
+    from courses.models import Category,Course,Lesson
+    client,teacher,student,other=graph
+    course=Course.objects.create(teacher=teacher,category=Category.objects.create(title='Artificial fixed source'),title='Existing artificial source',status='published')
+    lesson=Lesson.objects.create(course=course,title='Artificial lesson')
+    import importlib.util
+    from pathlib import Path
+    spec=importlib.util.spec_from_file_location('synthetic_fixed_profile_start',Path(__file__).parent/'fixtures/kt_profile.py')
+    fixture=importlib.util.module_from_spec(spec); spec.loader.exec_module(fixture)
+    fixed,_=fixture.create_profile_quiz(lesson)
+    fixed.exam_configuration_key=CONFIG; fixed.save(update_fields=['exam_configuration_key'])
+    response=start(client); assert response.status_code==201,response.content
+    assert ExamAttempt.objects.get(pk=response.data['id']).source_quiz_id is None
+    BankQuestion.objects.all().delete()
+    assert start(client).status_code==400
+    assert Quiz.objects.get(pk=fixed.pk).exam_configuration_key==CONFIG
+
+
+def test_same_uuid_belongs_to_each_account_separately(graph):
+    client,teacher,student,other=graph; key=uuid4()
+    first=start(client,key); assert first.status_code==201,first.content
+    client.force_authenticate(other)
+    second=start(client,key); assert second.status_code==201,second.content
+    assert first.data['id']!=second.data['id'] and ExamAttempt.objects.count()==2
+
+
+@pytest.mark.parametrize('field,value',[('seed',1),('content_source','legacy_quiz'),('answers',[]),('score',70)])
+def test_client_cannot_choose_seed_source_or_score(graph,field,value):
+    client,teacher,student,other=graph
+    response=client.post(START,{'configuration_id':CONFIG,'request_id':str(uuid4()),field:value},format='json')
+    assert response.status_code==400 and not ExamAttempt.objects.exists()
+
+
+def test_saved_answers_and_positions_resume_from_snapshot_after_bank_edit(graph):
+    client,teacher,student,other=graph; key=uuid4()
+    first=start(client,key); assert first.status_code==201,first.content
+    attempt=ExamAttempt.objects.get(pk=first.data['id']); frozen=deepcopy(attempt.content_snapshot)
+    q=frozen['questions'][30]; url=START+str(attempt.pk)+'/'
+    data={'revision':0,'request_id':str(uuid4()),'answers':[{'question_id':q['id'],'choice_ids':q['correct_choice_ids']}],
+          'flagged_question_ids':[q['id']], 'last_question_by_section':{'second_subject':q['id']}}
+    saved=client.patch(url+'answers/',data,format='json'); assert saved.status_code==200,saved.content
+    BankQuestion.objects.all().update(text='Later artificial text',exam_status='draft')
+    read=client.get(url); retry=start(client,key)
+    assert read.status_code==retry.status_code==200
+    assert read.data['answers']==retry.data['answers']==saved.data['answers']
+    assert read.data['sections']==retry.data['sections']==first.data['sections']
+    assert read.data['flagged_question_ids']==[q['id']]
+    assert read.data['last_question_by_section']['second_subject']==q['id']
+    assert_redacted(read.json())
+    attempt.refresh_from_db(); assert attempt.content_snapshot==frozen
+
+
+def test_existing_start_uuid_cannot_be_reassigned_to_another_configuration(graph):
+    client,teacher,student,other=graph; key=uuid4()
+    first=start(client,key); assert first.status_code==201,first.content
+    response=client.post(START,{'configuration_id':'m094_profile_ru_v1','request_id':str(key)},format='json')
+    assert response.status_code==409 and response.data['code']=='request_id_conflict'
+    assert ExamAttempt.objects.count()==1
+
+
+def test_complete_bank_does_not_enable_itself_without_explicit_source_mode(graph,settings):
+    client,teacher,student,other=graph; settings.EXAM_SOURCE_MODES={}
+    response=start(client)
+    assert response.status_code==400 and 'опубликованного набора' in str(response.data)
+    assert not ExamAttempt.objects.exists()

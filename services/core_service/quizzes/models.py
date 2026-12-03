@@ -147,6 +147,10 @@ class BankQuestion(models.Model):
     text = models.TextField()
     explanation = models.TextField(blank=True, default='')
     choices = models.JSONField(default=list)
+    # Explicit editorial metadata. Legacy rows remain unclassified drafts.
+    exam_topic_code = models.CharField(max_length=10, blank=True, default='')
+    difficulty = models.CharField(max_length=1, choices=[('A','A'),('B','B'),('C','C')], blank=True, default='')
+    exam_status = models.CharField(max_length=10, choices=[('draft','Не проверен'),('approved','Проверен')], default='draft', editable=False)
     revision = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

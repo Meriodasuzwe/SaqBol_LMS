@@ -35,6 +35,7 @@ with tempfile.TemporaryDirectory(prefix='saqbol-exam-lifecycle-pg-') as temporar
         paths += list((source/package/'migrations').glob('*.py'))
     paths += [source/relative for relative in (
         'tests/fixtures/kt_profile.py',
+        'tests/exam_bank_start_pg_checks.py',
         'quizzes/management/__init__.py',
         'quizzes/management/commands/__init__.py',
         'quizzes/management/commands/finalize_exam_attempts.py',
@@ -359,6 +360,9 @@ DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql', 'NAME': 'saq
     observations.append({'case': 'ordinary_collector_against_finish', 'finish_status': 200, 'deletion_success': True,
                          'points': '70/70', 'counts': [1, 1, 50], 'source_prelocked': False})
 
+    sys.path.insert(0, str(work/'tests'))
+    from exam_bank_start_pg_checks import run_checks
+    observations.extend(run_checks())
     connections.close_all()
     print(json.dumps({'isolation': 'disposable PostgreSQL15, tmpfs, internal network, no working database',
                       'checks': observations}, ensure_ascii=False), flush=True)
