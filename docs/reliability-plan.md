@@ -65,6 +65,6 @@
 
 ## Первый шаг CI от 03.12.2026
 
-В ветке codex/frontend-ci подготовлен workflow Frontend CI для pull_request, push main и ручного запуска: чистая установка по lock-файлу, npm test, отдельная сборка настоящего frontend без .env. Локальная проверка выполнена в отдельной копии с чистым npm ci, а не на прежнем node_modules. Код приложения и зависимости не менялись. Подробности: [frontend CI](frontend-ci.md).
+В ветке codex/frontend-ci подготовлен workflow Frontend CI для pull_request, push main и ручного запуска: чистая установка по lock-файлу, npm test, отдельная сборка настоящего frontend без .env. Локальная проверка выполнена в отдельной копии с чистым npm ci, а не на прежнем node_modules. Логика приложения и зависимости не менялись; при первом запуске GitHub исправлен только регистр имени NotificationBell.jsx, из-за которого сборка Linux не находила импорт. Подробности: [frontend CI](frontend-ci.md).
 
 Локальные проверки не заменяют фактический статус GitHub Actions: его нужно подтвердить в PR ветки codex/frontend-ci. Backend CI, защита main и деплой остаются отдельными шагами; этот этап их не включает.
