@@ -13,7 +13,7 @@ function actualEffect(marker,scope){const node=nodes.find(n=>n.type==='CallExpre
 function memory(){const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}}
 function scopeFor(local=memory(),session=memory()){
  const scope={apiClient:{get:async()=>({data:{topics:{},author_id:123456}})},localStorage:local,sessionStorage:session,browserDraftStorage:local,browserSessionStorage:session,restoreDraft,storeDraft,newDraft,payload,creationRequest,validDraft,inflight:{current:false},draft:newDraft(),storageKey:null,dirty:false,pendingCreate:null,saving:false,c:{restored:'Restored'},heading:{current:null},window:{confirm:()=>true},structuredClone};
- for(const [setter,key] of Object.entries({setSaving:'saving',setReload:'reload',setError:'error',setDraft:'draft',setStorageKey:'storageKey',setDirty:'dirty',setPendingCreate:'pendingCreate',setMessage:'message',setTopics:'topics',setMetadataError:'metadataError',setStorageProblem:'storageProblem'}))scope[setter]=value=>{scope[key]=value};
+ for(const [setter,key] of Object.entries({setSaving:'saving',setReload:'reload',setError:'error',setDraft:'draft',setStorageKey:'storageKey',setDirty:'dirty',setPendingCreate:'pendingCreate',setMessage:'message',setTopics:'topics',setExamTopics:'examTopics',setCanReview:'canReview',setMetadataError:'metadataError',setStorageProblem:'storageProblem'}))scope[setter]=value=>{scope[key]=value};
  return scope;
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -114,4 +114,12 @@ test('real save writes the operation identity locally before dispatching the POS
  };
  const n=nodes.find(n=>n.type==='VariableDeclarator'&&n.id?.name==='save');await new Script('('+source.slice(n.init.start,n.init.end)+')').runInNewContext(scope)({preventDefault(){}});
  assert.equal(dispatched,true);assert.equal(scope.draft.id,95);
+});
+
+
+test('actual metadata response controls review rights; local data cannot grant them',async()=>{
+ const scope=scopeFor();scope.apiClient.get=async()=>({data:{topics:{},author_id:123456,can_review_exam_bank:true,exam_blueprint:{topics:[{code:'DB-15',subject:'second_subject',quotas:{C:2}}]}}});
+ actualEffect('/quizzes/bank/topics/',scope);await flush();assert.equal(scope.canReview,true);assert.equal(scope.examTopics[0].code,'DB-15');
+ scope.apiClient.get=async()=>({data:{topics:{},author_id:123456,can_review_exam_bank:'true'}});
+ actualEffect('/quizzes/bank/topics/',scope);await flush();assert.equal(scope.canReview,false);
 });

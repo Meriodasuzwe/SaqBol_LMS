@@ -8,6 +8,7 @@ from datetime import timedelta
 import hashlib
 import json
 
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Prefetch
 from django.utils import timezone
@@ -17,6 +18,9 @@ from analytics.models import QuestionAnswer, QuizAttemptDetail
 from .exam_config import configurations, get_configuration
 from .grading import KT_PROFILE_SCORING_VERSION, calculate_kt_profile_score
 from .models import Choice, ExamAttempt, Question, Quiz, Result
+
+
+_BANK_UNAVAILABLE = 'В банке пока недостаточно проверенных вопросов для этой конфигурации.'
 
 
 def _error(code, detail, attempt=None):
@@ -107,7 +111,12 @@ def list_configurations(user):
         if not reason:
             try:
                 checked = _configuration_or_error(config['id'])
-                _freeze_content(_source_quiz(checked), checked)
+                if checked.get('content_source') == 'question_bank':
+                    from .exam_bank_selection import readiness
+                    if not readiness(checked['language'])['ready']:
+                        raise ValidationError({'configuration_id': _BANK_UNAVAILABLE})
+                else:
+                    _freeze_content(_source_quiz(checked), checked)
             except ValidationError as error:
                 values = error.detail.values() if isinstance(error.detail, dict) else error.detail
                 reason = str(next(iter(values), 'Конфигурация недоступна.'))
@@ -236,18 +245,39 @@ def _finalize_locked(attempt, reason, now):
                                 'finish_id', 'finish_fingerprint', 'result', 'status', 'completed_at', 'completion_reason'])
 
 
+def _replay_start(attempt, data):
+    if attempt.configuration_key != data['configuration_id']:
+        return attempt, False, _error('request_id_conflict', 'Этот идентификатор старта уже использован для другой конфигурации.', attempt)
+    if _expired(attempt, timezone.now()):
+        _finalize_locked(attempt, 'deadline', timezone.now())
+    return attempt, False, None
+
+
 @transaction.atomic
 def start_attempt(user, data):
     existing = ExamAttempt.objects.select_for_update().filter(student=user, start_id=data['request_id']).first()
     if existing is not None:
-        if existing.configuration_key != data['configuration_id']:
-            return existing, False, _error('request_id_conflict', 'Этот идентификатор старта уже использован для другой конфигурации.', existing)
-        if _expired(existing, timezone.now()):
-            _finalize_locked(existing, 'deadline', timezone.now())
-        return existing, False, None
+        return _replay_start(existing, data)
     config = _configuration_or_error(data['configuration_id'])
-    quiz = _source_quiz(config, lock=True)
-    content = _freeze_content(quiz, config, lock=True)
+    if config.get('content_source') == 'question_bank':
+        # An absent attempt cannot be locked. Serialize bank starts for this
+        # account, then recheck before sampling (including a depleted pool).
+        # Lock order matches bank creation/assembly: user, then bank rows.
+        get_user_model().objects.select_for_update().get(pk=user.pk)
+        existing = ExamAttempt.objects.select_for_update().filter(student=user, start_id=data['request_id']).first()
+        if existing is not None:
+            return _replay_start(existing, data)
+        from .exam_bank_selection import select_profile_content, InsufficientExamPool
+        try:
+            content = select_profile_content(config['language'])
+        except InsufficientExamPool as error:
+            # Editorial levels and invalid row IDs remain in the manager API.
+            raise ValidationError({'configuration_id': _BANK_UNAVAILABLE}) from error
+        content['quiz']['title'] = config['title']
+        quiz = None
+    else:
+        quiz = _source_quiz(config, lock=True)
+        content = _freeze_content(quiz, config, lock=True)
     now = timezone.now()
     deadline = now + timedelta(seconds=config['duration_seconds']) if config['duration_seconds'] is not None else None
     initial_positions = {section['id']: next(q['id'] for q in content['questions'] if q['section_id'] == section['id']) for section in config['sections']}
@@ -258,13 +288,10 @@ def start_attempt(user, data):
                   'last_question_by_section': initial_positions},
     )
     if not created:
-        # A simultaneous request may have won the unique INSERT after our initial lookup.
+        # Preserve the database uniqueness guard across legacy/bank workers.
         attempt = ExamAttempt.objects.select_for_update().get(pk=attempt.pk)
-        if attempt.configuration_key != data['configuration_id']:
-            return attempt, False, _error('request_id_conflict', 'Этот идентификатор старта уже использован для другой конфигурации.', attempt)
-        if _expired(attempt, timezone.now()):
-            _finalize_locked(attempt, 'deadline', timezone.now())
-    return attempt, created, None
+        return _replay_start(attempt, data)
+    return attempt, True, None
 
 
 @transaction.atomic

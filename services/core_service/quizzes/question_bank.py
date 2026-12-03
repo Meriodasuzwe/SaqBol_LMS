@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import BankQuestion, BankCreateReceipt
 from .bank_topics import TOPICS
+from .exam_blueprint import VERSION, TOPIC_RULES, classification_error
 
 
 def manager(user):
@@ -33,13 +34,15 @@ class BankSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BankQuestion
-        fields = ['id', 'subject', 'topic', 'language', 'usage', 'text', 'explanation', 'choices', 'revision', 'updated_at']
-        read_only_fields = ['id', 'updated_at']
+        fields = ['id', 'subject', 'topic', 'language', 'usage', 'text', 'explanation', 'choices', 'revision', 'updated_at', 'exam_topic_code', 'difficulty', 'exam_status']
+        read_only_fields = ['id', 'updated_at', 'exam_status']
 
     def to_internal_value(self, data):
         if not isinstance(data, dict):
             raise ValidationError({'non_field_errors': ['Ожидается объект JSON.']})
-        for name in ('text', 'topic', 'explanation'):
+        if 'exam_status' in data:
+            raise ValidationError({'exam_status':['Проверка выполняется отдельным действием администратора.']})
+        for name in ('text', 'topic', 'explanation', 'exam_topic_code', 'difficulty'):
             if name in data and (type(data[name]) is not str or '\x00' in data[name]):
                 raise ValidationError({name: ['Нужна строка без нулевых символов.']})
         if 'revision' in data and type(data['revision']) is not int:
@@ -50,6 +53,11 @@ class BankSerializer(serializers.ModelSerializer):
         return super().to_internal_value(data)
 
     def validate(self, attrs):
+        # Legacy editor has no classification controls. Changing subject/topic
+        # there clears the old classification instead of retaining a wrong code.
+        if (self.instance is not None and 'exam_topic_code' not in attrs and 'difficulty' not in attrs
+                and any(name in attrs and attrs[name] != getattr(self.instance, name) for name in ('subject','topic'))):
+            attrs.update(exam_topic_code='', difficulty='')
         value = lambda name: attrs.get(name, getattr(self.instance, name, None))
         if self.instance is not None:
             if type(attrs.get('revision')) is not int:
@@ -85,6 +93,9 @@ class BankSerializer(serializers.ModelSerializer):
         limit = 1 if value('subject') == 'first_subject' else 3
         if not 1 <= count <= limit:
             raise ValidationError({'choices': [f'Правильных вариантов должно быть от 1 до {limit}.']})
+        error = classification_error(value('subject'), value('exam_topic_code') or '', value('difficulty') or '')
+        if error:
+            raise ValidationError({'exam_topic_code':[error]})
         return attrs
 
 
@@ -158,7 +169,7 @@ class BankDetail(BankAccess, generics.RetrieveUpdateAPIView):
             instance = self.get_queryset().select_for_update().get(pk=self.get_object().pk)
             serializer = self.get_serializer(instance, data=request.data, partial=kwargs.get('partial', False))
             serializer.is_valid(raise_exception=True)
-            serializer.save(revision=instance.revision + 1)
+            serializer.save(revision=instance.revision + 1, exam_status='draft')
             return Response(serializer.data)
 
 
@@ -166,4 +177,6 @@ class BankMetadata(APIView):
     permission_classes = [IsAuthenticated, CanEditBank]
 
     def get(self, request):
-        return Response({'topics': TOPICS, 'author_id': request.user.pk})
+        return Response({'topics': TOPICS, 'author_id': request.user.pk,
+                         'can_review_exam_bank':manager(request.user),
+                         'exam_blueprint':{'version':VERSION, 'topics':TOPIC_RULES}})

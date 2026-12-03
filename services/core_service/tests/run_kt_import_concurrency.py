@@ -35,6 +35,7 @@ with tempfile.TemporaryDirectory(prefix='saqbol-kt-import-pg-') as temporary:
         paths += list((source / package / 'migrations').glob('*.py'))
     paths += [source / relative for relative in (
         'tests/fixtures/kt_variant_package.py',
+        'tests/exam_bank_pg_checks.py',
         'quizzes/management/__init__.py',
         'quizzes/management/commands/__init__.py',
         'quizzes/management/commands/import_kt_variant.py',
@@ -370,3 +371,7 @@ DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql', 'NAME': 'saq
     assert text_step.content=='<p>'+winner+'</p>'
     assert text_step_version(text_step)!=original_version
     print(json.dumps({'text_step_atomic_version':'passed','statuses':[x[0] for x in text_results],'both_lock_attempts_observed':True,'winner_text_preserved':True}))
+
+    sys.path.insert(0, str(work/'tests'))
+    from exam_bank_pg_checks import run_checks
+    print(json.dumps(run_checks()))

@@ -1,0 +1,156 @@
+"""Read-only preparation for dynamic exams. Does not replace live exam sources."""
+from collections import defaultdict
+from copy import deepcopy
+from random import SystemRandom
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from .exam_blueprint import VERSION, TOPIC_RULES, classification_error
+from .models import BankQuestion
+from .question_bank import BankSerializer, manager
+from .kt_variant_import import _display_text, PackageError
+from .grading import calculate_kt_profile_score
+
+
+class InsufficientExamPool(APIException):
+    status_code = 400
+
+    def __init__(self, report):
+        # Keep deficit counts numeric in the API, rather than coercing them to
+        # ErrorDetail strings as ordinary serializer validation does.
+        self.detail = {'code':'insufficient_exam_pool','blueprint_version':VERSION,
+                       'deficits':[r for r in report['requirements'] if r['missing']],
+                       'invalid_approved_questions':report['invalid_approved_questions']}
+
+
+class CanReviewExamBank(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and manager(request.user)
+
+
+def validate_candidate(row):
+    error = classification_error(row.subject, row.exam_topic_code, row.difficulty, complete=True)
+    if error: raise ValidationError({'exam_topic_code':error})
+    if row.usage not in ('exam','both'):
+        raise ValidationError({'usage':'Вопрос должен быть предназначен для пробников или обоих режимов.'})
+    fields = ('subject','topic','language','usage','text','explanation','choices','exam_topic_code','difficulty')
+    serializer = BankSerializer(data={key:getattr(row,key) for key in fields})
+    serializer.is_valid(raise_exception=True)
+    try:
+        _display_text(row.text, 'text')
+        _display_text(row.explanation, 'explanation', empty=True)
+        for option in row.choices:
+            _display_text(option['text'], 'choices.text', limit=255)
+    except PackageError as error:
+        raise ValidationError({'format':str(error)}) from error
+
+
+def language_or_error(language):
+    if type(language) is not str or language not in ('ru','kk'):
+        raise ValidationError({'language':'Нужен язык ru или kk.'})
+    return language
+
+
+def pool(language, *, lock=False):
+    language_or_error(language)
+    rows = BankQuestion.objects.filter(language=language, usage__in=('exam','both'), exam_status='approved').order_by('pk')
+    if lock: rows = rows.select_for_update()
+    buckets, invalid = defaultdict(list), []
+    for row in rows:
+        try:
+            validate_candidate(row)
+        except ValidationError as error:
+            invalid.append({'question_id':row.pk, 'fields':error.detail})
+            continue
+        buckets[(row.exam_topic_code,row.difficulty)].append(row)
+    requirements = []
+    for rule in TOPIC_RULES:
+        for difficulty, required in rule['quotas'].items():
+            available = len(buckets[(rule['code'],difficulty)])
+            requirements.append({'subject':rule['subject'],'topic_code':rule['code'],'topic_title':rule['title'],
+                'difficulty':difficulty,'required':required,'available':available,'missing':max(0,required-available)})
+    return buckets, {'blueprint_version':VERSION,'language':language,'ready':all(r['missing']==0 for r in requirements),
+                     'requirements':requirements,'invalid_approved_questions':invalid}
+
+
+def readiness(language):
+    return pool(language)[1]
+
+
+@transaction.atomic
+def select_profile_content(language, *, rng=None):
+    """Sample without replacement per topic/level; IDs are local to this snapshot.
+
+    rng is a Python-only test seam. No public seed or answer-key override exists.
+    No attempts, results, Quiz or ExamDraft records are created here.
+    """
+    buckets, report = pool(language, lock=True)
+    if not report['ready']:
+        raise InsufficientExamPool(report)
+    rng = rng or SystemRandom()
+    selected = defaultdict(list)
+    for rule in TOPIC_RULES:
+        for difficulty, required in rule['quotas'].items():
+            selected[rule['subject']].extend(rng.sample(buckets[(rule['code'],difficulty)],required))
+    frozen, keys, next_choice = [], {'first_subject':{},'second_subject':{}}, 1
+    for subject in ('first_subject','second_subject'):
+        rng.shuffle(selected[subject])
+        for number,row in enumerate(selected[subject],1):
+            choices, correct, key = [], [], {}
+            for option in row.choices:
+                choices.append({'id':next_choice,'text':option['text']})
+                key[next_choice] = option['is_correct']
+                if option['is_correct']: correct.append(next_choice)
+                next_choice += 1
+            qid = len(frozen)+1
+            keys[subject][qid] = key
+            frozen.append({'id':qid,'position':qid-1,'number':number,'section_id':subject,
+                           'text':row.text,'explanation':row.explanation,'choices':choices,'correct_choice_ids':correct,
+                           'source_bank_id':row.pk,'source_revision':row.revision,'exam_topic_code':row.exam_topic_code,
+                           'difficulty':row.difficulty,'topic':row.topic})
+    calculate_kt_profile_score(keys['first_subject'],keys['second_subject'],[])
+    return {'quiz':{'id':None,'title':'M094 — подбор по спецификации 2024'},
+            'blueprint_version':VERSION,'language':language,'questions':deepcopy(frozen)}
+
+
+class BankExamReview(APIView):
+    permission_classes = [IsAuthenticated, CanReviewExamBank]
+
+    @transaction.atomic
+    def post(self, request, pk):
+        data = request.data
+        if (type(data) is not dict or set(data) != {'revision','action'}
+                or type(data['revision']) is not int or data['revision'] < 1
+                or type(data['action']) is not str or data['action'] not in ('approve','withdraw')):
+            raise ValidationError({'detail':'Нужны целая revision и action: approve или withdraw.'})
+        row = get_object_or_404(BankQuestion.objects.select_for_update(), pk=pk)
+        if row.revision != data['revision']:
+            raise ValidationError({'revision':'Вопрос изменён. Прочитайте актуальную версию перед проверкой.'})
+        if data['action'] == 'approve': validate_candidate(row)
+        wanted = 'approved' if data['action'] == 'approve' else 'draft'
+        if row.exam_status != wanted:
+            row.exam_status = wanted
+            row.revision += 1
+            row.save(update_fields=['exam_status','revision','updated_at'])
+        return Response(BankSerializer(row).data)
+
+
+class BankExamPool(APIView):
+    permission_classes = [IsAuthenticated, CanReviewExamBank]
+
+    def get(self, request):
+        if set(request.query_params) != {'language'} or len(request.query_params.getlist('language')) != 1:
+            raise ValidationError({'language':'Укажите один язык ru или kk.'})
+        return Response(readiness(request.query_params['language']))
+
+
+class BankExamSelection(APIView):
+    permission_classes = [IsAuthenticated, CanReviewExamBank]
+
+    def post(self, request):
+        if type(request.data) is not dict or set(request.data) != {'language'}:
+            raise ValidationError({'detail':'Нужно только поле language. Это проверка подбора, не старт экзамена.'})
+        return Response({'preview_only':True,'content_snapshot':select_profile_content(request.data['language'])})

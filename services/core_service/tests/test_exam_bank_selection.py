@@ -1,0 +1,211 @@
+"""Artificial pool and real APIs. No production content or working database."""
+from collections import Counter
+from copy import deepcopy
+from uuid import uuid4
+import pytest
+from django.contrib.auth import get_user_model
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from rest_framework.test import APIClient
+from quizzes.exam_blueprint import VERSION, TOPIC_RULES
+from quizzes.exam_bank_selection import readiness, select_profile_content
+from quizzes.models import BankQuestion, ExamAttempt, ExamDraft, Quiz, Result
+
+pytestmark = pytest.mark.django_db
+BANK = '/quizzes/bank/'
+
+@pytest.fixture
+def graph():
+    assert connection.vendor == 'sqlite' and 'memory' in str(connection.settings_dict['NAME'])
+    users = get_user_model()
+    author = users.objects.create_user(username='synthetic_pool_author', role='teacher')
+    admin = users.objects.create_user(username='synthetic_pool_admin', role='admin')
+    student = users.objects.create_user(username='synthetic_pool_student', role='student')
+    client = APIClient(); client.force_authenticate(author)
+    return client, author, admin, student
+
+def question_body(code='ADS-01', difficulty='A'):
+    rule = next(rule for rule in TOPIC_RULES if rule['code'] == code)
+    return {'subject':rule['subject'],'topic':rule['title'],'exam_topic_code':code,'difficulty':difficulty,
+            'language':'kk','usage':'exam','text':'  Artificial question\n```sql\nSELECT 1;\n```',
+            'explanation':'  Artificial explanation\n','choices':[
+                {'id':str(uuid4()),'text':' A\n','is_correct':True},
+                {'id':str(uuid4()),'text':'B','is_correct':False}]}
+
+def populate(author, *, surplus=2):
+    rows = []
+    for rule in TOPIC_RULES:
+        for level, count in rule['quotas'].items():
+            for i in range(count+surplus):
+                body = question_body(rule['code'], level)
+                body['text'] += f'\nArtificial extra {i}'
+                rows.append(BankQuestion(owner=author, **body, exam_status='approved'))
+    BankQuestion.objects.bulk_create(rows)
+    return rows
+
+def test_transcribed_specification_totals_and_normalization_quota():
+    counts = Counter()
+    for rule in TOPIC_RULES:
+        for level,count in rule['quotas'].items(): counts[rule['subject'],level] += count
+    assert counts == {('first_subject','A'):9,('first_subject','B'):12,('first_subject','C'):9,
+                      ('second_subject','A'):5,('second_subject','B'):9,('second_subject','C'):6}
+    assert len(TOPIC_RULES) == 26
+    assert next(r for r in TOPIC_RULES if r['code']=='DB-15')['quotas'] == {'C':2}
+    assert next(r for r in TOPIC_RULES if r['code']=='ADS-06')['quotas'] == {'A':1,'B':1,'C':1}
+
+def test_bank_classification_review_and_edit_reset_use_real_endpoints(graph):
+    client, author, admin, student = graph
+    body = question_body()
+    saved = client.post(BANK, body, format='json')
+    assert saved.status_code == 201, saved.data
+    row = saved.json(); assert row['exam_status'] == 'draft'
+    review = BANK+str(row['id'])+'/exam-review/'
+    assert client.post(review, {'revision':1,'action':'approve'}, format='json').status_code == 403
+    client.force_authenticate(admin)
+    approved = client.post(review, {'revision':1,'action':'approve'}, format='json')
+    assert approved.status_code == 200 and approved.data['revision'] == 2 and approved.data['exam_status'] == 'approved'
+    assert client.post(review, {'revision':1,'action':'withdraw'}, format='json').status_code == 400
+    client.force_authenticate(author)
+    changed = client.patch(BANK+str(row['id'])+'/', {'revision':2,'text':'Changed artificial text'}, format='json')
+    assert changed.status_code == 200 and changed.data['exam_status'] == 'draft' and changed.data['revision'] == 3
+    client.force_authenticate(admin)
+    assert client.post(review, {'revision':2,'action':'approve'}, format='json').status_code == 400
+
+@pytest.mark.parametrize('field,value', [('exam_topic_code','DB-15'),('exam_topic_code','UNKNOWN'),('difficulty','C'),('difficulty',1),('exam_topic_code',None),('exam_status','approved')])
+def test_invalid_or_self_approved_classification_rejected(graph, field, value):
+    client, author, admin, student = graph
+    body = question_body(); body[field] = value
+    assert client.post(BANK, body, format='json').status_code == 400
+    assert BankQuestion.objects.count() == 0
+
+def test_legacy_request_is_compatible_but_cannot_enter_pool_unclassified(graph):
+    client, author, admin, student = graph
+    body = question_body(); body.pop('difficulty'); body.pop('exam_topic_code')
+    created = client.post(BANK,body,format='json')
+    assert created.status_code == 201 and created.data['exam_status'] == 'draft'
+    client.force_authenticate(admin)
+    assert client.post(BANK+str(created.data['id'])+'/exam-review/', {'revision':1,'action':'approve'}, format='json').status_code == 400
+    assert not readiness('kk')['ready']
+
+@pytest.mark.parametrize('role', ['student','teacher','anonymous'])
+def test_pool_keys_and_review_are_private_to_managers(graph, role):
+    client, author, admin, student = graph
+    row = BankQuestion.objects.create(owner=author, **question_body())
+    client.force_authenticate(student if role=='student' else author if role=='teacher' else None)
+    assert client.get(BANK+'exam-pool/', {'language':'kk'}).status_code in (401,403)
+    assert client.post(BANK+'exam-selection/', {'language':'kk'}, format='json').status_code in (401,403)
+    assert client.post(BANK+str(row.pk)+'/exam-review/', {'revision':1,'action':'approve'}, format='json').status_code in (401,403)
+
+def test_readiness_reports_exact_deficit_not_another_difficulty(graph):
+    client, author, admin, student = graph
+    populate(author)
+    BankQuestion.objects.filter(exam_topic_code='ADS-01',difficulty='A').delete()
+    report = readiness('kk')
+    assert not report['ready']
+    deficits = [r for r in report['requirements'] if r['missing']]
+    assert len(deficits) == 1 and deficits[0]['topic_code']=='ADS-01' and deficits[0]['difficulty']=='A'
+    assert deficits[0]['required']==2 and deficits[0]['available']==0 and deficits[0]['missing']==2
+    client.force_authenticate(admin)
+    response = client.post(BANK+'exam-selection/', {'language':'kk'}, format='json')
+    assert response.status_code == 400 and response.data['code']=='insufficient_exam_pool'
+    assert response.data['deficits'] == deficits
+    assert not ExamAttempt.objects.exists() and not ExamDraft.objects.exists()
+
+def test_random_selection_matches_every_quota_and_preserves_content(graph):
+    client, author, admin, student = graph
+    rows = populate(author)
+    client.force_authenticate(admin)
+    counts = [m.objects.count() for m in (BankQuestion,ExamAttempt,ExamDraft,Quiz,Result)]
+    response = client.post(BANK+'exam-selection/', {'language':'kk'}, format='json')
+    assert response.status_code == 200 and response.data['preview_only'] is True
+    snap = response.json()['content_snapshot']; selected = snap['questions']
+    assert snap['blueprint_version'] == VERSION and len(selected)==50
+    assert len({q['source_bank_id'] for q in selected}) == 50
+    assert [q['section_id'] for q in selected] == ['first_subject']*30+['second_subject']*20
+    actual = Counter((q['exam_topic_code'],q['difficulty']) for q in selected)
+    expected = {(r['code'],level):count for r in TOPIC_RULES for level,count in r['quotas'].items()}
+    assert actual == expected
+    by_id = {r.pk:r for r in rows}
+    for q in selected:
+        row = by_id[q['source_bank_id']]
+        assert q['text'] == row.text and q['explanation'] == row.explanation
+        assert [c['text'] for c in q['choices']] == [c['text'] for c in row.choices]
+        assert q['source_revision'] == row.revision
+    assert [m.objects.count() for m in (BankQuestion,ExamAttempt,ExamDraft,Quiz,Result)] == counts
+    frozen = deepcopy(snap)
+    BankQuestion.objects.all().update(text='Later bank edit')
+    assert snap == frozen
+
+def test_selection_uses_alternative_candidates_without_claiming_every_run_unique(graph):
+    client, author, admin, student = graph
+    populate(author)
+    class TailSampler:
+        def sample(self, rows, count): return rows[-count:]
+        def shuffle(self, rows): rows.reverse()
+    content = select_profile_content('kk', rng=TailSampler())
+    selected = {q['source_bank_id'] for q in content['questions']}
+    for rule in TOPIC_RULES:
+        for level,count in rule['quotas'].items():
+            ids = list(BankQuestion.objects.filter(exam_topic_code=rule['code'],difficulty=level).order_by('pk').values_list('pk',flat=True))
+            assert set(ids[-count:]) <= selected and not set(ids[:-count]) & selected
+
+@pytest.mark.parametrize('reason', ['draft','language','training','invalid'])
+def test_ineligible_or_invalid_questions_never_fill_missing_bucket(graph, reason):
+    client, author, admin, student = graph
+    populate(author)
+    bucket = BankQuestion.objects.filter(exam_topic_code='DB-15')
+    if reason=='draft': bucket.update(exam_status='draft')
+    elif reason=='language': bucket.update(language='ru')
+    elif reason=='training': bucket.update(usage='training')
+    else: bucket.update(choices=[])
+    report = readiness('kk')
+    assert not report['ready']
+    assert next(r for r in report['requirements'] if r['topic_code']=='DB-15')['missing']==2
+    assert bool(report['invalid_approved_questions']) == (reason=='invalid')
+
+@pytest.mark.parametrize('payload', [{}, [], {'language':'en'}, {'language':'kk','seed':1}])
+def test_selection_contract_rejects_invalid_request(graph, payload):
+    client, author, admin, student = graph; client.force_authenticate(admin)
+    assert client.post(BANK+'exam-selection/',payload,format='json').status_code == 400
+    assert not ExamAttempt.objects.exists()
+
+@pytest.mark.django_db(transaction=True)
+def test_migration_preserves_old_rows_without_guessing_classification():
+    executor = MigrationExecutor(connection); targets = executor.loader.graph.leaf_nodes()
+    try:
+        executor.migrate([('quizzes','0012_bankcreatereceipt')])
+        old = MigrationExecutor(connection).loader.project_state([('quizzes','0012_bankcreatereceipt')]).apps
+        user = get_user_model().objects.create_user(username='synthetic_unclassified_legacy',role='teacher')
+        row = old.get_model('quizzes','BankQuestion').objects.create(owner_id=user.pk,subject='first_subject',topic='Графы',language='kk',usage='exam',text='Artificial old content',explanation='Old explanation',choices=[],revision=7)
+        MigrationExecutor(connection).migrate(targets)
+        current = BankQuestion.objects.get(pk=row.pk)
+        assert current.topic=='Графы' and current.text=='Artificial old content' and current.revision==7
+        assert current.exam_topic_code==current.difficulty=='' and current.exam_status=='draft'
+    finally:
+        MigrationExecutor(connection).migrate(targets)
+
+
+def test_current_frontend_put_keeps_working_and_clears_stale_classification(graph):
+    client, author, admin, student = graph
+    body = question_body()
+    saved = client.post(BANK,body,format='json').json()
+    client.force_authenticate(admin)
+    reviewed = client.post(BANK+str(saved['id'])+'/exam-review/', {'revision':1,'action':'approve'}, format='json').json()
+    client.force_authenticate(author)
+    # Exact legacy shape from frontend payload(): no new fields or status.
+    legacy = {k:v for k,v in body.items() if k not in ('exam_topic_code','difficulty')}
+    legacy.update(revision=reviewed['revision'],subject='second_subject',topic='New artificial database topic')
+    response = client.put(BANK+str(saved['id'])+'/',legacy,format='json')
+    assert response.status_code == 200, response.data
+    assert response.data['exam_topic_code']==response.data['difficulty']==''
+    assert response.data['exam_status']=='draft'
+
+
+def test_metadata_reports_review_permission_from_server_identity(graph):
+    client, author, admin, student = graph
+    assert client.get(BANK+'topics/').json()['can_review_exam_bank'] is False
+    client.force_authenticate(admin)
+    metadata=client.get(BANK+'topics/').json()
+    assert metadata['can_review_exam_bank'] is True and len(metadata['exam_blueprint']['topics'])==26
+    client.force_authenticate(student)
+    assert client.get(BANK+'topics/').status_code==403
