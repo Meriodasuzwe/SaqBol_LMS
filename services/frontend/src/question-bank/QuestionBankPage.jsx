@@ -7,6 +7,7 @@ import {ExamText} from '../exams/ExamPrimitives';
 import {bankCopy} from './copy';
 import {newDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
 import {reviewQuestion} from './reviewQuestion';
+import BankReadiness from './BankReadiness';
 import './question-bank.css';
 
 export default function QuestionBankPage({apiClient=api}) {
@@ -60,6 +61,15 @@ export default function QuestionBankPage({apiClient=api}) {
  },[draft.exam_topic_code,draft.subject,draft.difficulty,examTopics,pendingCreate,saving]);
  const change=updates=>{setDraft(d=>({...d,...updates}));setDirty(true);setMessage('');setError('')};
  const open=item=>{if(!storageKey||saving||pendingCreate||(dirty&&!window.confirm(c.discard)))return;setDraft(item?structuredClone(item):newDraft());setDirty(false);setError('');setMessage('');heading.current?.focus()};
+ const startForQuota=(quota,language)=>{
+  if(!canReview||!storageKey||saving||inflight.current||pendingCreate)return;
+  const rule=examTopics.find(rule=>rule.code===quota.topic_code&&rule.subject===quota.subject);
+  if(!rule||!Object.hasOwn(rule.quotas,quota.difficulty)||!['kk','ru'].includes(language))return;
+  if(dirty&&!window.confirm(c.discard))return;
+  const next=chooseExamTopic({...newDraft(),subject:rule.subject,language},rule.code,examTopics);
+  setDraft({...next,difficulty:quota.difficulty});setDirty(true);setError('');setMessage('');
+  heading.current?.focus();
+ };
  const save=async e=>{
   e.preventDefault();if(!storageKey||inflight.current)return;setMessage('');setError('');
   if(!pendingCreate&&!validDraft(draft)){setError(c.invalid);return;}
@@ -100,6 +110,7 @@ export default function QuestionBankPage({apiClient=api}) {
   <header className="qb-heading"><div><h1 id="bank-title">{c.title}</h1><p>{c.intro}</p></div><button className="btn btn-primary" onClick={()=>open()} disabled={!storageKey||saving||!!pendingCreate}><Plus size={18}/>{c.new}</button></header>
   <Link className="btn btn-outline mb-4" to="/teacher/exam-drafts">{i18n.language?.startsWith('kk')?'Сынақ жинағын құрастыру':i18n.language?.startsWith('en')?'Assemble mock exam':'Собрать пробник'}</Link>
   <p className="qb-notice">{c.notice}</p>
+  {canReview&&<BankReadiness apiClient={apiClient} topics={examTopics} uiLanguage={i18n.language} revision={reload} onAddQuestion={startForQuota} addDisabled={!storageKey||saving||!!pendingCreate}/> }
   <div className="qb-workspace">
    <aside className="qb-library" aria-label={c.library}>
     <h2>{c.library}</h2>
