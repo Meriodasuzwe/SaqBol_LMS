@@ -48,6 +48,21 @@ def configurations():
     }
     if not getattr(settings, 'EXAM_DEMO_ENABLED', False):
         demo['unavailable_reason'] = 'Техническая демонстрация отключена в этом окружении.'
+    # A deployment must explicitly opt a supported profile into the bank.
+    # Unknown keys/modes fail closed; they never silently choose legacy content.
+    modes = getattr(settings, 'EXAM_SOURCE_MODES', {})
+    allowed_keys = {profile['id'], kazakh['id']}
+    valid_mapping = type(modes) is dict and set(modes) <= allowed_keys
+    for item in (profile, kazakh):
+        wanted = modes.get(item['id'], 'legacy_quiz') if valid_mapping else None
+        if type(wanted) is not str or wanted not in ('legacy_quiz', 'question_bank'):
+            item['content_source'] = 'invalid'
+            item['unavailable_reason'] = 'Некорректно настроен источник вопросов экзамена.'
+        else:
+            item['content_source'] = wanted
+            if wanted == 'question_bank':
+                from .exam_blueprint import VERSION
+                item['blueprint_version'] = VERSION
     return [profile, kazakh, scientific, demo]
 
 

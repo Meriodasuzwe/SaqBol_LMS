@@ -5,7 +5,8 @@ import {Plus,Search,ArrowLeft,Trash2} from 'lucide-react';
 import api from '../api';
 import {ExamText} from '../exams/ExamPrimitives';
 import {bankCopy} from './copy';
-import {newDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage} from './draft';
+import {newDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
+import {reviewQuestion} from './reviewQuestion';
 import './question-bank.css';
 
 export default function QuestionBankPage({apiClient=api}) {
@@ -14,6 +15,7 @@ export default function QuestionBankPage({apiClient=api}) {
  const [rows,setRows]=useState([]),[count,setCount]=useState(0),[hasNext,setHasNext]=useState(false);
  const [filters,setFilters]=useState({search:'',subject:'',usage:'',language:''}),[page,setPage]=useState(1),[reload,setReload]=useState(0);
  const [topics,setTopics]=useState({}),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
+ const [examTopics,setExamTopics]=useState([]),[canReview,setCanReview]=useState(false),[reviewState,setReviewState]=useState('idle');
  const heading=useRef(null),inflight=useRef(false);
  const [pendingCreate,setPendingCreate]=useState(null);
  const [storageKey,setStorageKey]=useState(null);
@@ -27,6 +29,8 @@ export default function QuestionBankPage({apiClient=api}) {
    const key='saqbol.bank.draft.'+r.data.author_id;
    const restored=restoreDraft(browserDraftStorage,key)||restoreDraft(browserSessionStorage,key);
    setTopics(r.data.topics);
+   setExamTopics(r.data.exam_blueprint?.topics||[]);
+   setCanReview(r.data.can_review_exam_bank===true);
    if(restored){setDraft(restored);setPendingCreate(restored._pendingCreate||null);setDirty(true);setMessage(c.restored)}
    setStorageKey(key);
   }).catch(()=>{if(active)setMetadataError(true)});
@@ -46,6 +50,14 @@ export default function QuestionBankPage({apiClient=api}) {
   // Remove the legacy tab copy only after the durable write (or removal) succeeds.
   if(stored)storeDraft(browserSessionStorage,storageKey,null,false);
  },[storageKey,draft,dirty,pendingCreate]);
+ useEffect(()=>{
+  if(pendingCreate||saving)return;
+  const rule=examTopic(draft,examTopics);
+  if(rule&&Object.keys(rule.quotas).length===1){
+   const level=Object.keys(rule.quotas)[0];
+   if(draft.difficulty!==level){setDraft(d=>({...d,difficulty:level}));setDirty(true)}
+  }
+ },[draft.exam_topic_code,draft.subject,draft.difficulty,examTopics,pendingCreate,saving]);
  const change=updates=>{setDraft(d=>({...d,...updates}));setDirty(true);setMessage('');setError('')};
  const open=item=>{if(!storageKey||saving||pendingCreate||(dirty&&!window.confirm(c.discard)))return;setDraft(item?structuredClone(item):newDraft());setDirty(false);setError('');setMessage('');heading.current?.focus()};
  const save=async e=>{
@@ -66,6 +78,22 @@ export default function QuestionBankPage({apiClient=api}) {
    const detail=e.response?.data;setError(detail?Object.entries(detail).map(([field,value])=>(c[field]||field)+': '+(Array.isArray(value)?value.join(' '):String(value))).join(' · '):operation?c.pendingCreate:c.saveError);
   } finally{inflight.current=false;setSaving(false)}
  };
+ const review=async(action,refreshOnly=false)=>{
+  if(!storageKey||inflight.current||dirty||pendingCreate||!draft.id||!canReview)return;
+  inflight.current=true;setSaving(true);setReviewState('working');setError('');setMessage('');
+  let uncertain=false;
+  try{
+   const result=await reviewQuestion(apiClient,draft,action,{refreshOnly});
+   setDraft(result.question);setDirty(false);setReload(n=>n+1);
+   if(result.confirmed)setMessage(action==='approve'?c.reviewed:c.withdrawn);
+   else if(refreshOnly)setMessage(c.statusRefreshed);
+   else setError(c.reviewConflict);
+  }catch{uncertain=true;setReviewState('uncertain');setError(c.reviewUncertain)}
+  finally{inflight.current=false;if(!uncertain){setSaving(false);setReviewState('idle')}}
+ };
+ const selectedTopic=examTopic(draft,examTopics),examUsage=draft.usage!=='training';
+ const classificationReady=classifiedForExam(draft,examTopics);
+ const approved=draft.exam_status==='approved'&&!dirty;
  const subjectName=value=>value==='first_subject'?c.first:c.second;
  return <section className="qb" aria-labelledby="bank-title">
   <Link className="qb-back" to="/profile" onClick={e=>{if(saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
@@ -84,7 +112,7 @@ export default function QuestionBankPage({apiClient=api}) {
     </form>
     {loading?<p role="status">{c.loading}</p>:loadError?<div role="alert"><p>{c.error}</p><button className="btn btn-sm" onClick={()=>setReload(n=>n+1)}>{c.retry}</button></div>:<>
      <p className="qb-count">{c.total}: {count}</p>
-     {!rows.length?<div className="qb-empty"><h3>{c.empty}</h3><p>{c.emptyHint}</p></div>:<ul className="qb-rows">{rows.map(item=><li key={item.id}><button disabled={!storageKey||saving||!!pendingCreate} type="button" className={draft.id===item.id?'is-current':''} aria-current={draft.id===item.id?'true':undefined} onClick={()=>open(item)}><span className="qb-row-meta">{subjectName(item.subject)} · {item.language.toUpperCase()}</span><strong>{item.text}</strong><span>{item.topic}</span><small>{c[item.usage]} · {c.draft}</small></button></li>)}</ul>}
+     {!rows.length?<div className="qb-empty"><h3>{c.empty}</h3><p>{c.emptyHint}</p></div>:<ul className="qb-rows">{rows.map(item=><li key={item.id}><button disabled={!storageKey||saving||!!pendingCreate} type="button" className={draft.id===item.id?'is-current':''} aria-current={draft.id===item.id?'true':undefined} onClick={()=>open(item)}><span className="qb-row-meta">{subjectName(item.subject)} · {item.language.toUpperCase()}</span><strong>{item.text}</strong><span>{item.topic}</span><small>{c[item.usage]} · {item.exam_status==='approved'?c.approved:c.draft}</small></button></li>)}</ul>}
      <nav className="qb-pages" aria-label={c.page}><button className="btn btn-sm" disabled={page===1} onClick={()=>setPage(n=>n-1)}>{c.prev}</button><span>{c.page} {page}</span><button className="btn btn-sm" disabled={!hasNext} onClick={()=>setPage(n=>n+1)}>{c.next}</button></nav>
     </>}
    </aside>
@@ -93,11 +121,18 @@ export default function QuestionBankPage({apiClient=api}) {
     <h2 ref={heading} tabIndex={-1}>{draft.id?c.edit:c.new}</h2><p className="qb-help">{c.required}</p>
     <form onSubmit={save}>
      <fieldset disabled={!storageKey||saving||!!pendingCreate} className="qb-fields">
-      <div className="qb-pair"><label><span>{c.subject} *</span><select value={draft.subject} onChange={e=>change({subject:e.target.value,topic:'',choices:draft.choices.map(o=>({...o,is_correct:false}))})}><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option></select></label>
+      <div className="qb-pair"><label><span>{c.subject} *</span><select value={draft.subject} onChange={e=>change({subject:e.target.value,topic:'',exam_topic_code:'',difficulty:'',choices:draft.choices.map(o=>({...o,is_correct:false}))})}><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option></select></label>
       <label><span>{c.language} *</span><select value={draft.language} onChange={e=>change({language:e.target.value})}><option value="kk">Қазақша</option><option value="ru">Русский</option></select></label></div>
-      <label><span>{c.topic} *</span><input required maxLength={255} value={draft.topic} list="bank-topics" onChange={e=>change({topic:e.target.value})} placeholder={c.selectTopic} aria-describedby="topic-help"/><small id="topic-help">{c.topicHint}</small></label>
-      <datalist id="bank-topics">{(topics[draft.subject]||[]).map(t=><option key={t} value={t}/>)}</datalist>
-      <label><span>{c.usage} *</span><select value={draft.usage} onChange={e=>change({usage:e.target.value})}>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
+      <label><span>{c.usage} *</span><select value={draft.usage} onChange={e=>change({usage:e.target.value,...(e.target.value==='training'?{exam_topic_code:'',difficulty:''}:{})})}>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
+      {examUsage?<fieldset className="qb-classification"><legend>{c.examClassification}</legend>
+       <p className="qb-help">{c.classificationHelp}</p>
+       <label><span>{c.specTopic} *</span><select required value={selectedTopic?.code||''} onChange={e=>change(chooseExamTopic(draft,e.target.value,examTopics))} aria-describedby="exam-topic-help"><option value="">{c.chooseSpecTopic}</option>{examTopics.filter(rule=>rule.subject===draft.subject).map(rule=><option key={rule.code} value={rule.code}>{rule.title}</option>)}</select></label>
+       <p id="exam-topic-help" className="qb-help">{selectedTopic?selectedTopic.title:draft.topic?c.legacyTopic+' '+draft.topic:c.chooseTopicHelp}</p>
+       {selectedTopic&&<div className="qb-level">
+        {Object.keys(selectedTopic.quotas).length===1?<p><strong>{c.level}: {c['level'+Object.keys(selectedTopic.quotas)[0]]}</strong><span className="qb-help">{c.autoLevel}</span></p>:<label><span>{c.level} *</span><select required value={draft.difficulty||''} onChange={e=>change({difficulty:e.target.value})}><option value="">{c.chooseLevel}</option>{Object.keys(selectedTopic.quotas).map(level=><option key={level} value={level}>{c['level'+level]}</option>)}</select></label>}
+        <p className="qb-help">{c.levelHelp}</p>
+       </div>}
+      </fieldset>:<><label><span>{c.topic} *</span><input required maxLength={255} value={draft.topic} list="bank-topics" onChange={e=>change({topic:e.target.value})} placeholder={c.selectTopic} aria-describedby="topic-help"/><small id="topic-help">{c.topicHint}</small></label><datalist id="bank-topics">{(topics[draft.subject]||[]).map(t=><option key={t} value={t}/>)}</datalist></>}
       <label><span>{c.text} *</span><textarea required rows={7} maxLength={50000} value={draft.text} onChange={e=>change({text:e.target.value})}/></label>
       <fieldset className="qb-options"><legend>{c.options} *</legend><p className="qb-help">{draft.subject==='first_subject'?c.single:c.multiple}</p>
       {draft.choices.map((option,index)=><div key={option.id} className={'qb-option'+(option.is_correct?' is-correct':'')}>
@@ -111,8 +146,16 @@ export default function QuestionBankPage({apiClient=api}) {
      {storageKey&&<p className="qb-help" role={storageProblem?'alert':'status'}>{storageProblem?c.localError:pendingCreate?c.localPending:dirty?c.localSaved:c.localHint}</p>}
      {pendingCreate&&!saving&&<p role="status">{c.pendingCreate}</p>}
      {error&&<p className="qb-error" role="alert">{error}</p>}
-     <div className="qb-save"><button className="btn btn-primary" disabled={!storageKey||saving||(!dirty&&!!draft.id&&!pendingCreate)}>{saving?c.saving:pendingCreate?c.retry:c.save}</button><span role="status">{message||(dirty?c.dirty:'')}</span></div>
+     <div className="qb-save"><button className="btn btn-primary" disabled={!storageKey||saving||(!dirty&&!!draft.id&&!pendingCreate)}>{reviewState==='working'?c.reviewing:reviewState==='uncertain'?c.save:saving?c.saving:pendingCreate?c.retry:c.save}</button><span role="status">{message||(dirty?c.dirty:'')}</span></div>
     </form>
+    {examUsage&&<section className="qb-review" aria-labelledby="exam-review-title">
+     <div className="qb-review-heading"><h3 id="exam-review-title">{c.reviewTitle}</h3><span className={'qb-status'+(approved?' is-approved':'')}>{reviewState==='uncertain'?c.statusUnknown:reviewState==='working'?c.reviewing:dirty?c.unsavedStatus:approved?c.approved:c.needsReview}</span></div>
+     <p className="qb-help">{reviewState==='uncertain'?c.reviewUncertain:approved?c.approvedHelp:canReview?c.reviewHelp:c.teacherReviewHelp}</p>
+     {canReview&&<>
+      {reviewState==='uncertain'?<button type="button" className="btn btn-outline" onClick={()=>review('approve',true)}>{c.refreshStatus}</button>:<button type="button" className={approved?'btn btn-outline':'btn btn-primary'} disabled={!draft.id||dirty||saving||!!pendingCreate||(!approved&&!classificationReady)} onClick={()=>review(approved?'withdraw':'approve')}>{reviewState==='working'?c.reviewing:approved?c.withdraw:c.approve}</button>}
+      {!approved&&(!draft.id||dirty||!classificationReady)&&<p className="qb-help">{!classificationReady?c.classifyFirst:c.saveFirst}</p>}
+     </>}
+    </section>}
     <details className="qb-preview"><summary>{c.preview}</summary><ExamText text={draft.text||c.noPreview}/><ol type="A">{draft.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<small>{c.correct}</small>}</li>)}</ol><h3>{c.explanation}</h3><ExamText text={draft.explanation}/></details>
    </div>
   </div>
