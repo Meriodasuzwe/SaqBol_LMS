@@ -1,0 +1,3496 @@
+{
+  "schema_version": 1,
+  "package_id": "m094-bank-kk-20261211-v1",
+  "language": "kk",
+  "blueprint_version": "m094_profile_spec_2024_v1",
+  "notice": "Редакторский учебный набор SAQBol. Основан на пользовательских снимках и авторских дополнениях с помощью ИИ. Не официальный банк или ключ НЦТ. Уровни — редакторские гипотезы без психометрической калибровки.",
+  "source_quiz_id": 118,
+  "source_package_id": "m094-profile-kk-saqbol-20261112-v1",
+  "source_questions": [
+    {
+      "id": "ALG-001",
+      "digest": "723cf8174301b71b07658c71601abc9414b3ba0d2d7bc3d4977e55f40c77787f"
+    },
+    {
+      "id": "ALG-002",
+      "digest": "1ba3872bc84032de3257b3bf501821452313f107667c0ca987b9613c0a13eb2d"
+    },
+    {
+      "id": "ALG-003",
+      "digest": "de3f04f550e69ef435c166c6a92c7344bd96a3faa93512bf230007d9b818002e"
+    },
+    {
+      "id": "ALG-004",
+      "digest": "269b977dd2c03336dca6d42d5daa98a42abe89ee9fb0728b468330acbda9b9a1"
+    },
+    {
+      "id": "ALG-005",
+      "digest": "36e79aff4f353a67eb869596ea208eaf291611464c5679772eda4d755b36b066"
+    },
+    {
+      "id": "ALG-006",
+      "digest": "a824f87d315e55a9c0a717b6f1022d622ef9be14c3f5cb909266f7887f61c0eb"
+    },
+    {
+      "id": "ALG-007",
+      "digest": "4285f896bb7bb418bb8526d4158daebe97d781ffed6245534f72b105d461017e"
+    },
+    {
+      "id": "ALG-008",
+      "digest": "30e1143f5d5ade055bb772a66aaaa7195732d8b293818bda8e493b932bfbbdad"
+    },
+    {
+      "id": "ALG-009",
+      "digest": "4ede4ad2c7ef3adba5722bf8ed62e66a7fffca5815285a2f44cff04bf2d7411f"
+    },
+    {
+      "id": "ALG-010",
+      "digest": "471287af0ab2aea249584d461e78ddd4513c7a1544648904fa1939b080b670d1"
+    },
+    {
+      "id": "ALG-011",
+      "digest": "21f9cc648d63ac447208d508110961f43ba5374fdf9265c5cafaefb5574e3cbe"
+    },
+    {
+      "id": "ALG-012",
+      "digest": "425b209a0a7a699aca2c8cf67cf63b71ea23668c94a6e4e53127d7e50bc2bf0d"
+    },
+    {
+      "id": "ALG-013",
+      "digest": "2fc381ca2664172471385983cb3aead38a06d1a0a86316a3a28b6a8a8492b272"
+    },
+    {
+      "id": "ALG-014",
+      "digest": "87524f35071271def61b7fd965c4c1195a19b290899030a4d74c18501cb9aeb9"
+    },
+    {
+      "id": "ALG-015",
+      "digest": "74101c084405511a3180f1106da96caf5e1a93675fd062feb5134c37d071f8c2"
+    },
+    {
+      "id": "ALG-016",
+      "digest": "f953c3929261038890d963e36bc7ed8b68cd50d4ac78075e5c09d331dca1d348"
+    },
+    {
+      "id": "ALG-017",
+      "digest": "1032d6798b71ac0736df3ad578b2a9cb0b04120778784a8600b72c7a0d96c3b1"
+    },
+    {
+      "id": "ALG-018",
+      "digest": "ebaa0903ea42837f5cf406182d45c36a4ee7d26af61b56db1040eec0f09edbab"
+    },
+    {
+      "id": "ALG-019",
+      "digest": "6a0bfe9a2ced953ddc76ea9b9a1513c69011a6be2c983733a366db8832ed3177"
+    },
+    {
+      "id": "ALG-020",
+      "digest": "892e7a917f15bf09cbcfc856c7cc24897aa0644420a49bc3d3ba7bba82e33cbd"
+    },
+    {
+      "id": "ALG-021",
+      "digest": "3f3c1aca552e0b6cf61af35f0d95699dafd0b6dc39c50357494d20dad7147c8b"
+    },
+    {
+      "id": "ALG-022",
+      "digest": "03014e038902cea5ac5e1172154635a6d5bdead6af9b074bf55eba0f71ddae43"
+    },
+    {
+      "id": "ALG-023",
+      "digest": "a5b9a4d7b62c28a79505d3cfb863aa53fe28d4dd27137830079a38394531759f"
+    },
+    {
+      "id": "ALG-024",
+      "digest": "b8bacfc7d35296198f1914d8c4ced7dccc843986a92050bf1f2275bdedb55e03"
+    },
+    {
+      "id": "ALG-025",
+      "digest": "5e1fbc7b0277b158e87dc3585d1edd598f21805f22207655498284a404bd9af0"
+    },
+    {
+      "id": "ALG-026",
+      "digest": "bdedc7d6db83bf42e0b9f81bf04cf40c767c3db883468674f1c31aec43cf0004"
+    },
+    {
+      "id": "ALG-027",
+      "digest": "c5ccdc2a8d709b2e70e69bf855a984c81d6c6beb758973539415de76cb141fa9"
+    },
+    {
+      "id": "ALG-028",
+      "digest": "dfa51799fe45904c12fedd66579cb2e1c2959962ee1a3b83901dee0330869c8a"
+    },
+    {
+      "id": "ALG-029",
+      "digest": "2886eee6730e03718d5efe2e2dd9a4e0f71d95f10ec69b1ef06373588cdda148"
+    },
+    {
+      "id": "ALG-030",
+      "digest": "a6ae55366b61e92a2bcb98122c21925c426a8a90214e7460519eeb759ba719ae"
+    },
+    {
+      "id": "DB-001",
+      "digest": "bbdda7927ca4be1d8015fc379629f49cc65a9b6a4db8597c5e3811ded2643dc4"
+    },
+    {
+      "id": "DB-002",
+      "digest": "9e7ea299b51d9ee2e5e8dd28def83777619b4d24f4d60a38c79370d1acd217c9"
+    },
+    {
+      "id": "DB-003",
+      "digest": "95f0063a2694fc46a9726b37bea8e5403b4d96d37d1049eafb8f85b242bff8df"
+    },
+    {
+      "id": "DB-004",
+      "digest": "ff4d266f8837542bbd1029c30806581eac03507ec0b8142f4ef6dd65c2a4fb22"
+    },
+    {
+      "id": "DB-005",
+      "digest": "83db4452dc5a7204e3983f392fb1900b071692b6c9f4ce619314985f0fba720e"
+    },
+    {
+      "id": "DB-006",
+      "digest": "a993f8b2644296fdf2d1594e1230ce17fd46a3002bd40f033d327f038c53da0e"
+    },
+    {
+      "id": "DB-007",
+      "digest": "c8a58e48222e191b18eac3a9f8d7974995118592ca09dc2d91a44caf3a29c00c"
+    },
+    {
+      "id": "DB-008",
+      "digest": "ed2a7aeddc874ff3bd51ff50c36bc084ef90f9aeabc646a6f595799913b38bea"
+    },
+    {
+      "id": "DB-009",
+      "digest": "807e3b1d864abf30295a95d8b4e6ed9deb814394dc2b0108393a7b477a83082b"
+    },
+    {
+      "id": "DB-010",
+      "digest": "d655a98a4e94c2448af48d3962f5b30fb61f81a6cf55d1d8285df6110b8e1fa4"
+    },
+    {
+      "id": "DB-011",
+      "digest": "1f6a97ce3796ed4197d83582cade9b371c4d480b285ecae2bd92ec2a00f4ca89"
+    },
+    {
+      "id": "DB-012",
+      "digest": "cfddc64aabd5cf88ff6d2e06a3750f41d2c81e5d8fd32d7844d5435c33385687"
+    },
+    {
+      "id": "DB-013",
+      "digest": "d964c8f39b456c41714bc609e5e58c41be688b70fc8d139056e274995e037b51"
+    },
+    {
+      "id": "DB-014",
+      "digest": "5fc136c1c91f55c0ddbfa2b67a006bb44d616358f623ebb81786a8b8fa34ff95"
+    },
+    {
+      "id": "DB-015",
+      "digest": "f423258bfd2a01f37a4a9dd195d0ce5e6e334c5be4f843de956dc746ad9c9085"
+    },
+    {
+      "id": "DB-016",
+      "digest": "7bd2c3dfba77d416aa2e9b27f67ade1e4ce1e34b6ffab5d451ccf9bd9b7f6a03"
+    },
+    {
+      "id": "DB-017",
+      "digest": "f8b1d6a42a523ffcfa5fc676675267ed0a2e27c87e35b859074d390ffde32c21"
+    },
+    {
+      "id": "DB-018",
+      "digest": "c7c22c781cd12366d7dff6ad2be46911ca67f5dbb04cc936b6377b3d8ea22bd1"
+    },
+    {
+      "id": "DB-019",
+      "digest": "e94ebfbae15e3f2676e42e183fcc1e8d4525e8ca96a51ea157bb22a2a0d91937"
+    },
+    {
+      "id": "DB-020",
+      "digest": "de9a8fe998041abf5d9622c97fef606432591d5e61258e33e225ec0162bf8865"
+    }
+  ],
+  "items": [
+    {
+      "id": "ALG-001",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-001",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/1.png"
+        },
+        "source_digest": "723cf8174301b71b07658c71601abc9414b3ba0d2d7bc3d4977e55f40c77787f"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Базовый процедурно-ориентированный алгоритмический язык.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-01",
+        "difficulty": "A",
+        "text": "(ЦИКЛ-ДЕЙІН) қайталау алгоритмі",
+        "explanation": "Шарт цикл денесінен кейін тексерілсе, do-while қолданылады. Дене кемінде бір рет орындалады.",
+        "choices": [
+          {
+            "id": "14725ba3-f921-53ee-b7f6-cdf5772754c5",
+            "text": "switch",
+            "is_correct": false
+          },
+          {
+            "id": "74143cf5-673c-5cf5-9784-6ba755aac214",
+            "text": "if",
+            "is_correct": false
+          },
+          {
+            "id": "4be9f7b2-dbaa-581d-9324-2b97e8e226a4",
+            "text": "do-while",
+            "is_correct": true
+          },
+          {
+            "id": "a8a97120-3ca8-590f-a017-c5b6592df22f",
+            "text": "while",
+            "is_correct": false
+          },
+          {
+            "id": "81043d3b-ee42-58b5-b6e7-f60b45e0a62a",
+            "text": "for",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-002",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-002",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/2.png"
+        },
+        "source_digest": "1ba3872bc84032de3257b3bf501821452313f107667c0ca987b9613c0a13eb2d"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Операторы алгоритмического языка. Структура программы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-02",
+        "difficulty": "A",
+        "text": "Бірлік таңдау құрылымы",
+        "explanation": "Жалғыз тармақты шартты орындау if арқылы беріледі. if-else екі баламалы тармақты таңдайды.",
+        "choices": [
+          {
+            "id": "146ff21b-8fcb-5523-b386-3792cefcf358",
+            "text": "if",
+            "is_correct": true
+          },
+          {
+            "id": "ada1fd86-5302-5337-9be7-fa6ae4b84476",
+            "text": "while-do",
+            "is_correct": false
+          },
+          {
+            "id": "5403a138-4e6f-5e67-b20c-7fa1c622c4ae",
+            "text": "if-else",
+            "is_correct": false
+          },
+          {
+            "id": "7ec52b5d-a6b1-5b38-8d0f-c2676d25f5a7",
+            "text": "do-while",
+            "is_correct": false
+          },
+          {
+            "id": "e90a4f92-ff15-59bf-9de0-8353ea9f7f09",
+            "text": "case",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-003",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-003",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "ALG-003: учебная редакция SAQBol; исходная ссылка Алгоритмы и структуры/3.png"
+        },
+        "source_digest": "de3f04f550e69ef435c166c6a92c7344bd96a3faa93512bf230007d9b818002e"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Программирование различных структур алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-03",
+        "difficulty": "B",
+        "text": "C++ тілінде берілген кодтың нәтижесі қандай?\n\n```cpp\nint x=5,d;\nwhile(x>0)\n{d=5*x-4;\nx--;}\ncout<<d;\n```",
+        "explanation": "Соңғы итерацияда x=1: d=5×1−4=1. x азайғаннан кейін цикл тоқтайды, d мәні 1 болып қалады.",
+        "choices": [
+          {
+            "id": "dfbb5ad5-3993-5cd7-8b38-cd367780edfa",
+            "text": "16",
+            "is_correct": false
+          },
+          {
+            "id": "ac8768e2-3e91-509f-8712-8b84b9c53004",
+            "text": "6",
+            "is_correct": false
+          },
+          {
+            "id": "162f6178-6f01-56ea-bcad-75d360994dea",
+            "text": "1",
+            "is_correct": true
+          },
+          {
+            "id": "e97aa0a8-1a0f-5315-a9a6-af3e9c171674",
+            "text": "11",
+            "is_correct": false
+          },
+          {
+            "id": "bf31a15c-da14-544e-8793-acd879fdeab3",
+            "text": "-4",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-004",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-004",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/4.png"
+        },
+        "source_digest": "269b977dd2c03336dca6d42d5daa98a42abe89ee9fb0728b468330acbda9b9a1"
+      },
+      "review": {
+        "reason": "Уточнены контекст и границы условия, ключ сохранён.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Базовый процедурно-ориентированный алгоритмический язык.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-01",
+        "difficulty": "A",
+        "text": "C++ тіліндегі логикалық ЖӘНЕ операторы қайсысы?",
+        "explanation": "C++ тіліндегі логикалық ЖӘНЕ — &&. Екі шарт та ақиқат болғанда ғана нәтиже ақиқат.",
+        "choices": [
+          {
+            "id": "2947a7bd-b6f3-5406-b86a-8db3c711f121",
+            "text": ">",
+            "is_correct": false
+          },
+          {
+            "id": "840865ee-0d97-5ecd-b9b6-e44cdc8b72bc",
+            "text": "&&",
+            "is_correct": true
+          },
+          {
+            "id": "8af8c69b-41b4-5eb4-aaa3-96dcaee8a1c5",
+            "text": "%",
+            "is_correct": false
+          },
+          {
+            "id": "d25c1e99-ae31-51a0-8cf9-e8a80e3379ea",
+            "text": ">=",
+            "is_correct": false
+          },
+          {
+            "id": "f808ce55-2b01-5a95-b1ac-116d1007990e",
+            "text": "++",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-005",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-005",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/6.png"
+        },
+        "source_digest": "36e79aff4f353a67eb869596ea208eaf291611464c5679772eda4d755b36b066"
+      },
+      "review": {
+        "reason": "Неоднозначное определение операции над указателями заменено трассировкой адреса и присваивания.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Операторы алгоритмического языка. Структура программы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-02",
+        "difficulty": "B",
+        "text": "C++ коды орындалғаннан кейін x пен y мәндері қандай?\n\n```cpp\nint x=4, y=9;\nint* p=&x;\n*p+=3;\np=&y;\n*p=x+1;\n```",
+        "explanation": "Алғашқы *p+=3 x мәнін 7 етеді. p енді y адресін сақтайды; *p=x+1 y мәнін 8 етеді.",
+        "choices": [
+          {
+            "id": "7b7cd42e-ddb8-581b-a432-346324258664",
+            "text": "x=4, y=9",
+            "is_correct": false
+          },
+          {
+            "id": "a8d987b6-6172-5cf8-84c5-9ddb3193e171",
+            "text": "x=7, y=8",
+            "is_correct": true
+          },
+          {
+            "id": "7054b5a0-e2f2-5d6c-9d8c-38823527519d",
+            "text": "x=8, y=7",
+            "is_correct": false
+          },
+          {
+            "id": "a861ccf8-346c-559a-a825-db9a44754218",
+            "text": "x=7, y=9",
+            "is_correct": false
+          },
+          {
+            "id": "43f47f78-2e99-5473-9aaf-3c2e2718539f",
+            "text": "x=4, y=8",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-006",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-006",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/7.png"
+        },
+        "source_digest": "a824f87d315e55a9c0a717b6f1022d622ef9be14c3f5cb909266f7887f61c0eb"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Функции и рекурсивные функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-04",
+        "difficulty": "A",
+        "text": "ceil(9.2) және ceil(-9.8) функцияларына сәйкес мәндер",
+        "explanation": "ceil ең жақын үлкен не тең бүтін мәнді қайтарады: ceil(9.2)=10, ceil(-9.8)=-9.",
+        "choices": [
+          {
+            "id": "feb69551-69ca-5cd4-bf58-1b371c0c1b5c",
+            "text": "10.0 және 9.0",
+            "is_correct": false
+          },
+          {
+            "id": "df0a630a-1a40-583f-9a51-8a20242945ec",
+            "text": "-9.0 және 10.0",
+            "is_correct": false
+          },
+          {
+            "id": "26c7779f-7130-5d34-9485-636951a35e1d",
+            "text": "9.0 және 10.0",
+            "is_correct": false
+          },
+          {
+            "id": "7168f006-99ae-5d78-bf6e-2be96cf9f6f0",
+            "text": "10.0 және -9.0",
+            "is_correct": true
+          },
+          {
+            "id": "c4513634-69ff-59e7-8ebd-c3746b640c43",
+            "text": "9.0 және -10.0",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-007",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-007",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/8.png"
+        },
+        "source_digest": "4285f896bb7bb418bb8526d4158daebe97d781ffed6245534f72b105d461017e"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Операторы алгоритмического языка. Структура программы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-02",
+        "difficulty": "A",
+        "text": "C++ тіліндегі қайталау операторлары",
+        "explanation": "for және while — цикл операторлары. break циклді тоқтатады; if/else мен switch таңдау орындайды.",
+        "choices": [
+          {
+            "id": "8aa82d14-a569-5c6e-b45b-ddefefa3eb66",
+            "text": "for, while",
+            "is_correct": true
+          },
+          {
+            "id": "7cf929e5-b75f-5a16-b3ab-e416e2a5dfad",
+            "text": "break",
+            "is_correct": false
+          },
+          {
+            "id": "cff60dec-e194-5a19-bfef-0a9f8dc7f05d",
+            "text": "goto",
+            "is_correct": false
+          },
+          {
+            "id": "0ca981f1-301c-5091-8fba-817070c60437",
+            "text": "if, else",
+            "is_correct": false
+          },
+          {
+            "id": "d39b31da-9ba0-5703-9881-02e7cf74a84b",
+            "text": "switch",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-008",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-008",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/9.png"
+        },
+        "source_digest": "30e1143f5d5ade055bb772a66aaaa7195732d8b293818bda8e493b932bfbbdad"
+      },
+      "review": {
+        "reason": "Уточнены контекст и границы условия, ключ сохранён.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Программирование различных структур алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-03",
+        "difficulty": "B",
+        "text": "C++ тілінде A — нөлден индекстелетін N×N массив. Бас диагональдің әр элементін дәл бір рет шығаратын фрагментті таңдаңыз.",
+        "explanation": "Нөлден басталатын N×N массивтің бас диагоналі a[i][i], i=0,...,N−1. Бір цикл әр элементті бір рет шығарады.",
+        "choices": [
+          {
+            "id": "39afb3e7-207f-5960-b6f8-002a640fcebe",
+            "text": "for ( i = 0; i < N; i ++ ) for ( j = 0; j < N; j ++ ) cout<<A[i][j];",
+            "is_correct": false
+          },
+          {
+            "id": "13fd1660-5b35-515d-9077-fe7cfd08533b",
+            "text": "for ( i = 0; i < N; i ++ ) cout<<A[10][10];",
+            "is_correct": false
+          },
+          {
+            "id": "47083c82-7d75-5e1e-a98e-0563dea12e8c",
+            "text": "for ( i = 1; i <=N; i ++ ) cout<<A[i][i];",
+            "is_correct": false
+          },
+          {
+            "id": "792e0cae-b011-583b-a030-2cfc17da609a",
+            "text": "for ( i = 0; i < N; i ++ ) for ( j = 0; j < N; j ++ ) cout<<A[i][i];",
+            "is_correct": false
+          },
+          {
+            "id": "4733d56b-ec8e-500d-9dbc-60e07cc9b6e1",
+            "text": "for ( i = 0; i < N; i ++ ) cout<<A[i][i];",
+            "is_correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-009",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-009",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/10.png"
+        },
+        "source_digest": "4ede4ad2c7ef3adba5722bf8ed62e66a7fffca5815285a2f44cff04bf2d7411f"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Функции и рекурсивные функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-04",
+        "difficulty": "A",
+        "text": "ceil(x) математикалық функцияның анықтамасы",
+        "explanation": "ceil(x) — x-тен кіші емес ең кіші бүтін мән. Теріс аргумент те +∞ бағытына дөңгелектенеді.",
+        "choices": [
+          {
+            "id": "678340ca-9292-55f3-924f-eef10ad87008",
+            "text": "x-тің абсолютті мәнін қайтару функциясы",
+            "is_correct": false
+          },
+          {
+            "id": "e2a213c5-662e-56f2-ae6e-2b003c9f5e41",
+            "text": "x-тен үлкен емес ең үлкен бүтініне дейін жуықталуын қайтару функциясы",
+            "is_correct": false
+          },
+          {
+            "id": "3ff909e6-bccf-51ba-94b5-f3e32c541c74",
+            "text": "x-тен кіші емес ең кіші бүтініне дейін жуықталуын қайтару функциясы",
+            "is_correct": true
+          },
+          {
+            "id": "208a9215-921b-5f7b-b7d0-adde5d3bd273",
+            "text": "x-тің квадратын қайтару функциясы",
+            "is_correct": false
+          },
+          {
+            "id": "78e4c800-80b1-5fea-b7bc-17ddcd0f76d9",
+            "text": "x-тің квадраттық түбірін қайтару функциясы",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-010",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-010",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/11.png"
+        },
+        "source_digest": "471287af0ab2aea249584d461e78ddd4513c7a1544648904fa1939b080b670d1"
+      },
+      "review": {
+        "reason": "Уточнены контекст и границы условия, ключ сохранён.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Функции и рекурсивные функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-04",
+        "difficulty": "B",
+        "text": "Бүтін n≥0 үшін f(n)=n функциясын анықтайтын рекурренттік формуланы таңдаңыз.",
+        "explanation": "f(0)=0 және әр қадамда 1 қосу f(n)=n береді. Бастапқы мән 1 болса, нәтиже n+1 болар еді.",
+        "choices": [
+          {
+            "id": "1af2fe62-1d9d-5682-bf72-baff3566df53",
+            "text": "f(0)=0, f(n)=f(n - 1) +1",
+            "is_correct": true
+          },
+          {
+            "id": "d75adb2e-8b25-50c7-91f9-5510961ea701",
+            "text": "f(0)=1, f(n)=f(n - 1) +1",
+            "is_correct": false
+          },
+          {
+            "id": "1c418c16-af2c-58f3-b195-7e4b989da56c",
+            "text": "f(0)=1, f(n)=2n*f(n - 1)",
+            "is_correct": false
+          },
+          {
+            "id": "e86bd32a-ee74-5088-99a3-04e1f4be7161",
+            "text": "f(0)=0, f(n)=f(n - 2) +1",
+            "is_correct": false
+          },
+          {
+            "id": "69f0c466-811d-5b06-9500-28a57fc42332",
+            "text": "f(0)=1, f(n)=n*f(n - 1)",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-011",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-011",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "ALG-011: учебная редакция SAQBol; исходная ссылка Алгоритмы и структуры/12.png"
+        },
+        "source_digest": "21f9cc648d63ac447208d508110961f43ba5374fdf9265c5cafaefb5574e3cbe"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Функции и рекурсивные функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-04",
+        "difficulty": "B",
+        "text": "Бағдарлама экранға S үшін қандай мән шығарады?\n\n```cpp\nvoid sum(int a[], int S)\n{for(int i = 1; i<3; ++i)\nS+=a[i];}\nint main()\n{int a[3]={5,6,7};\nint S = 0;\nsum(a, S);\ncout<<S;\nreturn 0;}\n```",
+        "explanation": "S функцияға мәні бойынша, көшірме ретінде беріледі. Функциядағы қосу main ішіндегі S-ті өзгертпейді, нәтиже 0.",
+        "choices": [
+          {
+            "id": "fc3e12e2-fee9-5381-8609-3b453c0e6a05",
+            "text": "13",
+            "is_correct": false
+          },
+          {
+            "id": "8ff0f1f3-ba0e-5147-b236-38ee015e37df",
+            "text": "18",
+            "is_correct": false
+          },
+          {
+            "id": "5bb307a3-eccd-5cc3-b323-57021f64a56c",
+            "text": "11",
+            "is_correct": false
+          },
+          {
+            "id": "05854da8-a0b5-5f38-8089-d087b1ade2bb",
+            "text": "20",
+            "is_correct": false
+          },
+          {
+            "id": "ed17c8b3-9832-58c0-89fe-5307b49dd301",
+            "text": "0",
+            "is_correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-012",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-012",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "ALG-012: учебная редакция SAQBol; исходная ссылка Алгоритмы и структуры/13.png"
+        },
+        "source_digest": "425b209a0a7a699aca2c8cf67cf63b71ea23668c94a6e4e53127d7e50bc2bf0d"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Алгоритмы сортировки и поиска",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-05",
+        "difficulty": "B",
+        "text": "n элементтен тұратын массивте элемент міндетті түрде бар және оның орны бірдей ықтимал болса, сызықтық іздеуде салыстырулардың дәл орташа саны қанша?",
+        "explanation": "Элементтің мүмкін орындары 1,...,n бірдей ықтимал. Орташа салыстыру саны (1+...+n)/n=(n+1)/2.",
+        "choices": [
+          {
+            "id": "13dfb660-f49f-59a9-a854-8b04a7fa104a",
+            "text": "(n+1)/2",
+            "is_correct": true
+          },
+          {
+            "id": "47128f5e-7fb4-5972-928c-0d0a8981f7bb",
+            "text": "n−1",
+            "is_correct": false
+          },
+          {
+            "id": "5087423d-a9c4-5f3c-9fe4-ea5e97e0f299",
+            "text": "1",
+            "is_correct": false
+          },
+          {
+            "id": "6a118c56-14e4-5366-a94b-68ffc3c633e5",
+            "text": "log n",
+            "is_correct": false
+          },
+          {
+            "id": "993ec46c-4441-5613-9c32-b2d785bf0326",
+            "text": "n",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-013",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-013",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/14.png"
+        },
+        "source_digest": "2fc381ca2664172471385983cb3aead38a06d1a0a86316a3a28b6a8a8492b272"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Алгоритмы сортировки и поиска",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-05",
+        "difficulty": "A",
+        "text": "Ішкі жолдарды іздеу алгоритмінің бірі",
+        "explanation": "Рабин–Карп алгоритмі мәтіннен ішкі жол іздейді. Ол ықтимал сәйкестіктерді хэш арқылы табады.",
+        "choices": [
+          {
+            "id": "96fc381f-bc98-58bf-a6b5-3a5e1dd50bb9",
+            "text": "Рабин - Карп алгоритмі",
+            "is_correct": true
+          },
+          {
+            "id": "090a9ac3-61f2-5e91-a943-362366dcfd01",
+            "text": "Дейкстра алгоритмі",
+            "is_correct": false
+          },
+          {
+            "id": "fea5be95-d5b7-5231-931b-26251cfa46a8",
+            "text": "Шелл алгоритмі",
+            "is_correct": false
+          },
+          {
+            "id": "127b5868-85d1-5298-8aaa-40289044f204",
+            "text": "Евклид алгоритмі",
+            "is_correct": false
+          },
+          {
+            "id": "369f10a6-ff58-5e5f-a36d-d41e31b39e3a",
+            "text": "Форд алгоритмі",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-014",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-014",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/15.png"
+        },
+        "source_digest": "87524f35071271def61b7fd965c4c1195a19b290899030a4d74c18501cb9aeb9"
+      },
+      "review": {
+        "reason": "Явно задано значение прохода; убраны неоднозначные промежуточные массивы b/c.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Алгоритмы сортировки и поиска",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-05",
+        "difficulty": "B",
+        "text": "Табиғи біріктіру арқылы өсу ретімен сұрыптау қолданылады. Әр өту көршілес максимал кемімейтін серияларды жұптап біріктіреді; жұпсыз соңғы серия өзгеріссіз қалады. Үшінші өтуден кейінгі массив қандай?\n\n```text\n2 3 17 7 8 9 1 4 6 9 2 3 1 18\n```",
+        "explanation": "Бастапқы сериялар саны — 5. Бірінші өтуде 3 серия, екіншіде 2 серия, үшіншіде бір толық сұрыпталған серия қалады.",
+        "choices": [
+          {
+            "id": "e536aed8-d37b-58df-a646-ccdddd4f90cb",
+            "text": "1 1 2 2 3 3 4 6 7 8 9 9 17 18",
+            "is_correct": true
+          },
+          {
+            "id": "38c7f9a7-7f1d-509e-8998-376e01c17deb",
+            "text": "2 3 7 8 9 17 1 2 3 4 6 9 1 18",
+            "is_correct": false
+          },
+          {
+            "id": "68a4e1ab-48f4-5ec0-a932-911446e20854",
+            "text": "1 2 2 3 3 4 6 7 8 9 9 17 1 18",
+            "is_correct": false
+          },
+          {
+            "id": "3b480179-7df2-5826-a48e-6cdb84eee634",
+            "text": "1 1 2 2 3 3 4 6 7 8 9 17 18 9",
+            "is_correct": false
+          },
+          {
+            "id": "43b22aba-cfeb-52e5-a01b-4ef8ffafa945",
+            "text": "2 3 17 7 8 9 1 4 6 9 2 3 1 18",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-015",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-015",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/16.png"
+        },
+        "source_digest": "74101c084405511a3180f1106da96caf5e1a93675fd062feb5134c37d071f8c2"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Оценка сложности алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-06",
+        "difficulty": "A",
+        "text": "Алгоритмдердің күрделілігін асимптоталық талдаудағы дұрыс анықталған",
+        "explanation": "Ω — асимптоталық төменгі шекара. O — жоғарғы шекара, Θ — екі жақты тығыз шекара.",
+        "choices": [
+          {
+            "id": "08f5055c-5316-573d-a9a8-66a5e4fcbc6c",
+            "text": "Ω-күрделіліктің жоғарғы бағасы",
+            "is_correct": false
+          },
+          {
+            "id": "75ede8b3-9912-5d2d-b9bb-9f306e80a847",
+            "text": "O-күрделіліктің төменгі бағасы",
+            "is_correct": false
+          },
+          {
+            "id": "c64d014a-3c7e-5db3-adb1-a43eeb56364b",
+            "text": "Θ-күрделіліктің жоғарғы бағасы",
+            "is_correct": false
+          },
+          {
+            "id": "7a62cd26-7718-525c-acad-89227a10b6d1",
+            "text": "Ω-күрделіліктің төменгі бағасы",
+            "is_correct": true
+          },
+          {
+            "id": "4a0a3759-9b2b-56f8-9d06-544b2d7592c2",
+            "text": "Ω-күрделіліктің нақты бағасы",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-016",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-016",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/17.png"
+        },
+        "source_digest": "f953c3929261038890d963e36bc7ed8b68cd50d4ac78075e5c09d331dca1d348"
+      },
+      "review": {
+        "reason": "Уточнены контекст и границы условия, ключ сохранён.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Оценка сложности алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-06",
+        "difficulty": "A",
+        "text": "Бекітілген өлшемді машиналық бүтін санның тақ-жұптығын тексерудің ең тығыз уақыт бағасы қандай?",
+        "explanation": "Машиналық бекітілген өлшемді бүтін сан үшін қалдықты немесе соңғы битті тексеру тұрақты қадам санын талап етеді: O(1).",
+        "choices": [
+          {
+            "id": "6437a219-59ff-5e0d-a789-fa2c4b9ad629",
+            "text": "O(1)",
+            "is_correct": true
+          },
+          {
+            "id": "e589c56e-c05f-5629-837a-b52000759e06",
+            "text": "O(n²)",
+            "is_correct": false
+          },
+          {
+            "id": "3da4325e-3fd6-5f9c-9e68-7fe8249ee865",
+            "text": "O(n² log n)",
+            "is_correct": false
+          },
+          {
+            "id": "a462cce3-8bdc-5135-8396-778f1b5e8913",
+            "text": "O(n)",
+            "is_correct": false
+          },
+          {
+            "id": "4317b413-1b40-51df-af04-38e7a2c8cb3f",
+            "text": "O(log n)",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-017",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-017",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/18.png"
+        },
+        "source_digest": "1032d6798b71ac0736df3ad578b2a9cb0b04120778784a8600b72c7a0d96c3b1"
+      },
+      "review": {
+        "reason": "Уточнены контекст и границы условия, ключ сохранён.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Оценка сложности алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-06",
+        "difficulty": "B",
+        "text": "Екі n×n матрицаны стандартты үш циклмен көбейтудің ең тығыз уақыттық күрделілік бағасы қандай?",
+        "explanation": "Екі n×n матрицаны кәдімгі үш циклмен көбейткенде n² нәтиженің әрқайсысына n әрекет керек: O(n³).",
+        "choices": [
+          {
+            "id": "6928f9e6-c0c5-5f52-87ec-167ba042a3b6",
+            "text": "O(n³)",
+            "is_correct": true
+          },
+          {
+            "id": "3ad7930e-8441-5b7d-b737-b62176cb0813",
+            "text": "O(log n)",
+            "is_correct": false
+          },
+          {
+            "id": "f7805b77-b6fb-5237-a60e-0b4eff1c444d",
+            "text": "O(n²)",
+            "is_correct": false
+          },
+          {
+            "id": "1c399f7c-c08a-5d6d-99ff-e8d53820abdb",
+            "text": "O(n log n)",
+            "is_correct": false
+          },
+          {
+            "id": "5556af3b-413d-542d-9cc5-88a5c1510799",
+            "text": "O(n!)",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-018",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-018",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/19.png"
+        },
+        "source_digest": "ebaa0903ea42837f5cf406182d45c36a4ee7d26af61b56db1040eec0f09edbab"
+      },
+      "review": {
+        "reason": "Вместо простого определения массива — применение индексации, уровень B.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Линейные структуры данных",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-07",
+        "difficulty": "B",
+        "text": "C++ тіліндегі нөлден басталатын массив берілген. Код не шығарады?\n\n```cpp\nint a[5]={4,7,2,9,5};\nint i=2;\na[i]=a[i-1]+a[i+1];\ncout << a[2];\n```",
+        "explanation": "i=2 болғанда a[i-1]=7 және a[i+1]=9. Сондықтан a[2]=16.",
+        "choices": [
+          {
+            "id": "b2177a63-5039-532b-be2b-d151eaed8341",
+            "text": "2",
+            "is_correct": false
+          },
+          {
+            "id": "e863a664-f6da-5ea0-84df-d92994fda474",
+            "text": "11",
+            "is_correct": false
+          },
+          {
+            "id": "2bf80726-fa01-532a-a9cb-53acdb806ff7",
+            "text": "12",
+            "is_correct": false
+          },
+          {
+            "id": "1a6bf80c-5a36-5103-8fd6-6fb76afff6de",
+            "text": "16",
+            "is_correct": true
+          },
+          {
+            "id": "a7a87f76-637d-5063-aed0-496d0df271c5",
+            "text": "9",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-019",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-019",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/20.png"
+        },
+        "source_digest": "6a0bfe9a2ced953ddc76ea9b9a1513c69011a6be2c983733a366db8832ed3177"
+      },
+      "review": {
+        "reason": "Вместо определения — корректное изменение двух связей при удалении.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Линейные структуры данных",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-07",
+        "difficulty": "B",
+        "text": "Екі бағытты тізімде A, B, C түйіндері осы ретпен орналасқан. B түйінін өшіргенде A мен C арасындағы байланысты қандай жұп дұрыс қалпына келтіреді?\n\n```text\nA.next=B; B.prev=A; B.next=C; C.prev=B\n```",
+        "explanation": "Алға бағыттағы сілтеме A.next=C, кері бағыттағы сілтеме C.prev=A болуы керек.",
+        "choices": [
+          {
+            "id": "8138ecf1-c594-5209-b8ee-d4372ee7cb7b",
+            "text": "A.next=C; C.prev=A;",
+            "is_correct": true
+          },
+          {
+            "id": "e4161427-bd94-5070-99fc-7b45df9245f8",
+            "text": "A.prev=C; C.next=A;",
+            "is_correct": false
+          },
+          {
+            "id": "fc9c5751-1882-51dd-87d5-3d084c1ff318",
+            "text": "A.next=B; C.prev=B;",
+            "is_correct": false
+          },
+          {
+            "id": "9e97f6ac-185c-52c6-9867-12e226d88fe5",
+            "text": "A.next=C; C.next=A;",
+            "is_correct": false
+          },
+          {
+            "id": "4f5b7078-43f5-58a9-81be-c8881a203afe",
+            "text": "A.prev=B; C.prev=A;",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-020",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-020",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/21.png"
+        },
+        "source_digest": "892e7a917f15bf09cbcfc856c7cc24897aa0644420a49bc3d3ba7bba82e33cbd"
+      },
+      "review": {
+        "reason": "Трассировка FIFO вместо распознавания названия метода.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Линейные структуры данных",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-07",
+        "difficulty": "B",
+        "text": "Бос std::queue<int> үшін мына әрекеттер орындалды. Соңында q.front() және q.back() қандай мән береді?\n\n```cpp\nq.push(4);\nq.push(7);\nq.pop();\nq.push(9);\n```",
+        "explanation": "FIFO кезегінде pop алғашқы 4 санын жояды. Кезек [7,9], сондықтан front=7 және back=9.",
+        "choices": [
+          {
+            "id": "0514b130-15cf-5dd8-abbd-50e4253808ff",
+            "text": "4 және 9",
+            "is_correct": false
+          },
+          {
+            "id": "040c3c77-712b-55ed-8509-b68223740575",
+            "text": "7 және 9",
+            "is_correct": true
+          },
+          {
+            "id": "3a2eee8b-0bd0-5133-a54a-a7e8c972c257",
+            "text": "9 және 7",
+            "is_correct": false
+          },
+          {
+            "id": "ac5eeb11-717b-51bf-af6e-b7f3dfe252de",
+            "text": "7 және 7",
+            "is_correct": false
+          },
+          {
+            "id": "6762db6f-9cba-5dcd-b636-637795e1de39",
+            "text": "4 және 7",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-021",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-021",
+        "source": {
+          "id": "saqbol-authored-20261112",
+          "location": "ALG-021: учебная редакция SAQBol; исходная ссылка Алгоритмы и структуры/22.png"
+        },
+        "source_digest": "3f3c1aca552e0b6cf61af35f0d95699dafd0b6dc39c50357494d20dad7147c8b"
+      },
+      "review": {
+        "reason": "Добавлена конкретная квадратичная проба и проверяемый пример.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Хэш таблицы и Хэш функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-08",
+        "difficulty": "B",
+        "text": "Ашық адрестеу үшін h(k)=k mod 7 және p_i(k)=(h(k)+i²) mod 7, i=0,1,2,... берілген. 10 және 17 кілттері үшін не дұрыс?",
+        "explanation": "10 mod 7=17 mod 7=3. Қосылатын i² мәндері бірдей болғандықтан тексеру тізбегі екеуінде де 3,4,0,5,... болады: бұл екінші ретті топтасуға әкеледі.",
+        "choices": [
+          {
+            "id": "adfe5174-ec3a-5b1d-ac06-480f3e46c31e",
+            "text": "Бастапқы ұяшықтары да, тексеру тізбектері де бірдей",
+            "is_correct": true
+          },
+          {
+            "id": "77689416-34f0-5b32-9ad7-ee08870fc6d9",
+            "text": "Бастапқы ұяшықтары әртүрлі",
+            "is_correct": false
+          },
+          {
+            "id": "95fa66c4-5fd7-5d4b-8022-135284f4d50d",
+            "text": "Тексеру тізбектері ешқашан қиылыспайды",
+            "is_correct": false
+          },
+          {
+            "id": "9e0948d8-23d8-55a6-b9e8-9fef09a54c4c",
+            "text": "Кестеге тек жұп кілттер жазылады",
+            "is_correct": false
+          },
+          {
+            "id": "fe8241e2-6d8a-560a-a35b-ddec8ac8f3ff",
+            "text": "Тізбектер әдісі қолданылады",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-022",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-022",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/23.png"
+        },
+        "source_digest": "03014e038902cea5ac5e1172154635a6d5bdead6af9b074bf55eba0f71ddae43"
+      },
+      "review": {
+        "reason": "Применение хеш-функции вместо повторяющегося определения цепочек.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Хэш таблицы и Хэш функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-08",
+        "difficulty": "B",
+        "text": "Хэш-кестеде h(k)=k mod 5, коллизия тізбектер әдісімен шешіледі. Бос кестеге 7, 12, 8, 17 енгізілді. 2-ұяшықтағы тізбекке қай кілттер түседі?",
+        "explanation": "7 mod 5=12 mod 5=17 mod 5=2, ал 8 mod 5=3. Үш кілт бір тізбекте сақталады.",
+        "choices": [
+          {
+            "id": "13a9cced-4d39-5385-b8b7-e8cbf05734e8",
+            "text": "7, 12, 17",
+            "is_correct": true
+          },
+          {
+            "id": "feef3f3f-b682-52d4-95ae-696e1fffcf13",
+            "text": "7, 8",
+            "is_correct": false
+          },
+          {
+            "id": "5fc65e8b-4fec-58c9-b278-7fcf9834e16d",
+            "text": "8, 17",
+            "is_correct": false
+          },
+          {
+            "id": "56569ca9-e2d7-5c94-aa61-f6d5e3839939",
+            "text": "12, 8",
+            "is_correct": false
+          },
+          {
+            "id": "1946fce3-5f25-59f6-86a4-9031633cd464",
+            "text": "Тек 7",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-023",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-023",
+        "source": {
+          "id": "saqbol-authored-20261112",
+          "location": "ALG-023: учебная редакция SAQBol; исходная ссылка Алгоритмы и структуры/24.png"
+        },
+        "source_digest": "a5b9a4d7b62c28a79505d3cfb863aa53fe28d4dd27137830079a38394531759f"
+      },
+      "review": {
+        "reason": "Дубликат определения цепочек заменён последовательностью вставки, удаления, дедупликации и поиска.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Хэш таблицы и Хэш функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-08",
+        "difficulty": "C",
+        "text": "Тізбектер әдісіндегі кестеде h(k)=k mod 5. Жаңа кілт тізбектің соңына қосылады; қайталанған кілт қайта қосылмайды. Бос кестеде insert(7), insert(12), insert(17), delete(12), insert(22), insert(7) орындалды. Сәтсіз search(27) 2-ұяшықтағы кілттерді ретімен салыстырады. Неше салыстыру жасалады?",
+        "explanation": "Тізбек алдымен [7,12,17], өшіруден кейін [7,17], 22 қосылғанда [7,17,22]. Соңғы 7 қайталанбайды. 27 жоқ, сондықтан үш кілттің бәрімен салыстырылады.",
+        "choices": [
+          {
+            "id": "32d60cf7-b381-5f30-b1ab-2ba17f87a297",
+            "text": "1",
+            "is_correct": false
+          },
+          {
+            "id": "43713195-1b52-50e8-b22c-6bb170ed8a26",
+            "text": "2",
+            "is_correct": false
+          },
+          {
+            "id": "bdcf7fdc-d314-5eca-9784-1fd32b3b627e",
+            "text": "3",
+            "is_correct": true
+          },
+          {
+            "id": "bc807e66-89e3-5d72-a5ef-9afb2e78bf91",
+            "text": "4",
+            "is_correct": false
+          },
+          {
+            "id": "5c6229c4-da65-535d-8be3-7f0f25862969",
+            "text": "5",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-024",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-024",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/25.png"
+        },
+        "source_digest": "b8bacfc7d35296198f1914d8c4ced7dccc843986a92050bf1f2275bdedb55e03"
+      },
+      "review": {
+        "reason": "Вместо перевода REMOVE — применение правила удаления в BST.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Дерево и двоичная куча.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-09",
+        "difficulty": "B",
+        "text": "Екілік іздеу ағашына 20, 10, 30, 25, 27 кілттері ретімен енгізілді. 25 түйінінің жалғыз баласы 27. 25 өшірілген соң 30 түйінінің сол баласы қандай болады?",
+        "explanation": "Жалғыз баласы бар түйін өшірілгенде оның орнын сол баласы алады. Сондықтан 30.left=27.",
+        "choices": [
+          {
+            "id": "3692e37c-99af-572d-ba71-44b84f1efc54",
+            "text": "10",
+            "is_correct": false
+          },
+          {
+            "id": "9536ba7a-1b7d-55c4-90a3-413022d0d2e4",
+            "text": "20",
+            "is_correct": false
+          },
+          {
+            "id": "29e71f87-eab1-513c-960f-c9d7f2eb5596",
+            "text": "25",
+            "is_correct": false
+          },
+          {
+            "id": "dcdb2db2-da9f-5011-9c2f-9980480dfb46",
+            "text": "27",
+            "is_correct": true
+          },
+          {
+            "id": "97426faf-a5d3-56b5-a80e-34c5ddfaff38",
+            "text": "Бала болмайды",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-025",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-025",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/26.png"
+        },
+        "source_digest": "5e1fbc7b0277b158e87dc3585d1edd598f21805f22207655498284a404bd9af0"
+      },
+      "review": {
+        "reason": "Применение свойства леса вместо определения.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Графы и графовые алгоритмы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-10",
+        "difficulty": "B",
+        "text": "Бағытталмаған қарапайым графта 9 төбе бар. Граф циклсіз және 3 байланыс компонентінен тұрады. Қабырғалар саны қанша?",
+        "explanation": "Әр компонент — ағаш. Компоненттер бойынша (v_i−1) қосындысы V−c=9−3=6.",
+        "choices": [
+          {
+            "id": "75c4e5cd-0bc8-5996-ba3d-dc1d1f525c88",
+            "text": "3",
+            "is_correct": false
+          },
+          {
+            "id": "fe437457-df82-558d-88f9-7a5e511bc99c",
+            "text": "5",
+            "is_correct": false
+          },
+          {
+            "id": "e22daaaa-ba1e-5fa1-8de3-e3675359c980",
+            "text": "6",
+            "is_correct": true
+          },
+          {
+            "id": "a3826aac-c10f-5217-9512-84e7ca15437a",
+            "text": "8",
+            "is_correct": false
+          },
+          {
+            "id": "09d1470f-48ac-568d-bcaa-980d980c2c72",
+            "text": "9",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-026",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-026",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/27.png"
+        },
+        "source_digest": "bdedc7d6db83bf42e0b9f81bf04cf40c767c3db883468674f1c31aec43cf0004"
+      },
+      "review": {
+        "reason": "Вместо определения AVL — распознавание LR и двойная ротация, уровень C.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Дерево и двоичная куча.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-09",
+        "difficulty": "C",
+        "text": "Бос AVL ағашына 30, 10, 20 кілттері ретімен енгізілді. Әр енгізуден кейін AVL теңгерімі қалпына келтіріледі. Соңғы түбір, сол бала және оң бала қандай?",
+        "explanation": "30 түйінінде сол-оң (LR) жағдайы пайда болады. Алдымен 10 маңында солға, кейін 30 маңында оңға бұрылыс жасалады. Түбір 20, сол бала 10, оң бала 30.",
+        "choices": [
+          {
+            "id": "cca10540-4ff3-5f52-b96e-695563d056e8",
+            "text": "30; 10; 20",
+            "is_correct": false
+          },
+          {
+            "id": "c7791d6c-1fdf-5a35-b082-3789e53c2cea",
+            "text": "10; 20; 30",
+            "is_correct": false
+          },
+          {
+            "id": "d4f9f08e-8f8b-59f5-ada9-cc918b169869",
+            "text": "20; 10; 30",
+            "is_correct": true
+          },
+          {
+            "id": "47b0f578-c9f1-59ad-924b-e09f07ea3d79",
+            "text": "20; 30; 10",
+            "is_correct": false
+          },
+          {
+            "id": "ef21f3d0-6eeb-56b9-99b0-0215d81220cd",
+            "text": "30; 20; 10",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-027",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-027",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/28.png"
+        },
+        "source_digest": "c5ccdc2a8d709b2e70e69bf855a984c81d6c6beb758973539415de76cb141fa9"
+      },
+      "review": {
+        "reason": "Применение леммы о рукопожатиях вместо названия ребра.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Графы и графовые алгоритмы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-10",
+        "difficulty": "B",
+        "text": "Бағытталмаған қарапайым графтың төбе дәрежелері 3, 2, 2, 1. Қабырғалар саны қанша?",
+        "explanation": "Дәрежелер қосындысы 8. Әр қабырға екі төбеге есептеледі, сондықтан E=8/2=4.",
+        "choices": [
+          {
+            "id": "45b8789e-e5e4-57bf-8d49-c0daa73e2542",
+            "text": "4",
+            "is_correct": true
+          },
+          {
+            "id": "3da8aa93-e01c-5536-bf39-81b0ad7489f5",
+            "text": "8",
+            "is_correct": false
+          },
+          {
+            "id": "42831308-9b45-51a3-930c-39b5c655e366",
+            "text": "3",
+            "is_correct": false
+          },
+          {
+            "id": "a01bcbc8-24cb-58f1-8476-cf0fd059405c",
+            "text": "5",
+            "is_correct": false
+          },
+          {
+            "id": "611a1a18-afe0-5d8c-a0df-877809a6e281",
+            "text": "2",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-028",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-028",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "ALG-028: учебная редакция SAQBol; исходная ссылка Алгоритмы и структуры/29.png"
+        },
+        "source_digest": "dfa51799fe45904c12fedd66579cb2e1c2959962ee1a3b83901dee0330869c8a"
+      },
+      "review": {
+        "reason": "Два последовательных удаления с inorder-successor вместо простого определения дерева.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Дерево и двоичная куча.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-09",
+        "difficulty": "C",
+        "text": "Екілік іздеу ағашына 40, 20, 60, 10, 30, 25, 35 кілттері ретімен енгізілді. Екі баласы бар түйінді өшіруде оны оң ішкі ағашының ең кіші кілтімен алмастырады. Алдымен 20, содан кейін 40 өшірілді. Соңғы түбір мен оның сол баласы қандай?",
+        "explanation": "20 орнына оң ішкі ағашының минимумы 25 келеді; ол 10 мен 30-ды сақтайды. 40 орнына оң ішкі ағашының минимумы 60 келеді. Соңында түбір 60, сол бала 25.",
+        "choices": [
+          {
+            "id": "c3ef122a-6a2b-55e0-8730-1654cd257183",
+            "text": "60 және 25",
+            "is_correct": true
+          },
+          {
+            "id": "be5a1e35-6680-552b-b070-34df4f071d4f",
+            "text": "25 және 10",
+            "is_correct": false
+          },
+          {
+            "id": "6f7e2238-b7e8-5804-b4ad-dc411f1843c0",
+            "text": "35 және 25",
+            "is_correct": false
+          },
+          {
+            "id": "865cc510-f1ba-5227-84aa-99c06abd6d3f",
+            "text": "60 және 30",
+            "is_correct": false
+          },
+          {
+            "id": "41f77eba-1639-5e0a-a034-377d7a6b99a1",
+            "text": "40 және 25",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-029",
+      "origin": {
+        "kind": "revision",
+        "source_id": "ALG-029",
+        "source": {
+          "id": "algorithms-archive",
+          "location": "Алгоритмы и структуры/30.png"
+        },
+        "source_digest": "2886eee6730e03718d5efe2e2dd9a4e0f71d95f10ec69b1ef06373588cdda148"
+      },
+      "review": {
+        "reason": "Повреждённая формулировка о весе заменена многошаговой релаксацией, уровень C.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Графы и графовые алгоритмы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-10",
+        "difficulty": "C",
+        "text": "Бағытталған графта салмақтар: S→A=4, S→B=1, B→A=2, A→T=1, B→T=6. Басқа қабырға жоқ. Дейкстра алгоритмін S-тен орындағанда T-ге ең қысқа қашықтық пен жол қандай?",
+        "explanation": "B үшін 1 алынады, одан A қашықтығы 3-ке, T қашықтығы 7-ге жаңарады. A-дан T мәні 4-ке жақсарады. Жол S→B→A→T.",
+        "choices": [
+          {
+            "id": "71b7a4d7-cd1a-570d-8cbf-90edd019d6d7",
+            "text": "7; S→B→T",
+            "is_correct": false
+          },
+          {
+            "id": "2b81897c-1498-5685-b9e2-7960970a4253",
+            "text": "5; S→A→T",
+            "is_correct": false
+          },
+          {
+            "id": "2adaa84a-201e-5b39-8a54-16027fd6d8da",
+            "text": "4; S→B→A→T",
+            "is_correct": true
+          },
+          {
+            "id": "78249a33-22da-56d7-b4f1-3317abbdceb9",
+            "text": "3; S→B→T",
+            "is_correct": false
+          },
+          {
+            "id": "8fcaa52d-23bb-56db-a2e8-783fb6082f72",
+            "text": "8; S→A→B→T",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ALG-030",
+      "origin": {
+        "kind": "source",
+        "source_id": "ALG-030",
+        "source": {
+          "id": "algorithms-extra",
+          "location": "Алгоритмы и структуры/30.jpg; добавлен пользователем из другого комплекта"
+        },
+        "source_digest": "a6ae55366b61e92a2bcb98122c21925c426a8a90214e7460519eeb759ba719ae"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Программирование различных структур алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-03",
+        "difficulty": "A",
+        "text": "C++ тілінде бағдарламаның негізгі бөлігі келтірілген. Нәтижесінде экранға шығатын жауап\n\n```cpp\ndouble x=3.5;\nint y;\nif(x==0) y=7*pow(x,3);\nelse y=2*pow(x,3);\ncout<<y;\n```",
+        "explanation": "x=3.5 нөл емес: 2×3.5³=85.75. y бүтін int болғандықтан бөлшек бөлігі тасталады да, экранға 85 шығады.",
+        "choices": [
+          {
+            "id": "1ddca103-1214-5b74-b6c5-b714064ecad3",
+            "text": "0",
+            "is_correct": false
+          },
+          {
+            "id": "092ca6be-4a9c-53f6-b375-b6accb96d0bf",
+            "text": "85.75",
+            "is_correct": false
+          },
+          {
+            "id": "3a084ada-4ac3-5ea5-94ad-83452dc92b49",
+            "text": "85",
+            "is_correct": true
+          },
+          {
+            "id": "d63478c4-fbaa-5e4e-b5a4-19f2b19c3790",
+            "text": "75",
+            "is_correct": false
+          },
+          {
+            "id": "4cb14f09-1f34-5c5f-abde-f5afffcc8b21",
+            "text": "54",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-001",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-001",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "DB-001: учебная редакция SAQBol; исходная ссылка Датабаза/1.png"
+        },
+        "source_digest": "bbdda7927ca4be1d8015fc379629f49cc65a9b6a4db8597c5e3811ded2643dc4"
+      },
+      "review": {
+        "reason": "Убрано пересечение общего и частного ответа «клиент-сервер».",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Архитектура СУБД. Архитектура «файл-сервер». Архитектура «клиент-сервер», трех-уровневая архитектура",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-03",
+        "difficulty": "A",
+        "text": "Клиент интерфейсі, қолданба логикасы бар сервер және деректер базасының сервері үш бөлек деңгейге бөлінген. Архитектураның ең нақты атауын таңдаңыз.",
+        "explanation": "Интерфейс, қолданба логикасы және деректер сақтау үш жеке деңгейге бөлінген. Бұл — үш деңгейлі клиент-сервер архитектурасы.",
+        "choices": [
+          {
+            "id": "528ca22d-0ba6-525b-a39e-3031cd2b19b9",
+            "text": "Файл-сервер архитектурасы",
+            "is_correct": false
+          },
+          {
+            "id": "d6971bde-9fa5-5700-ad36-6fea1b835957",
+            "text": "Бір деңгейлі архитектура",
+            "is_correct": false
+          },
+          {
+            "id": "a8f54f02-038f-5b89-bca9-44b13a8821e5",
+            "text": "Екі деңгейлі клиент-сервер архитектурасы",
+            "is_correct": false
+          },
+          {
+            "id": "df349d91-9188-5f88-b254-113b916444e0",
+            "text": "Үш деңгейлі клиент-сервер архитектурасы",
+            "is_correct": true
+          },
+          {
+            "id": "a4fe7c18-bf01-5138-936d-4d95ecef508d",
+            "text": "Тек тең құқықты тораптар архитектурасы",
+            "is_correct": false
+          },
+          {
+            "id": "a8e47bb8-0f6b-5dfa-ba45-c9083c3ec58a",
+            "text": "Серверсіз жергілікті файл",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-002",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-002",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/2.png"
+        },
+        "source_digest": "9e7ea299b51d9ee2e5e8dd28def83777619b4d24f4d60a38c79370d1acd217c9"
+      },
+      "review": {
+        "reason": "Указаны таблица, столбец и отсутствие NULL вместо неподтверждённой схемы Students.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Сортировка и группировка результатов SQL-запросов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-10",
+        "difficulty": "B",
+        "text": "students кестесінің name бағаны студенттің атын сақтайды және NULL болмайды. SELECT name FROM students сұранысына аттарды өсу ретімен сұрыптау үшін қай жалғаулар дұрыс? Бірнеше нұсқа таңдауға болады.",
+        "explanation": "ORDER BY name үшін ASC әдепкі бағыт болып саналады. B мен E бірдей өсу ретін береді; DESC кері бағытты береді.",
+        "choices": [
+          {
+            "id": "ceb61709-6269-55df-89db-46553ba59e8d",
+            "text": "ORDER BY name DESC",
+            "is_correct": false
+          },
+          {
+            "id": "d72a9d6b-cb58-5c88-bed5-6e65e8af40f6",
+            "text": "ORDER BY name",
+            "is_correct": true
+          },
+          {
+            "id": "648765b4-3c5c-528c-9877-64469d4792c7",
+            "text": "GROUP BY name ASC",
+            "is_correct": false
+          },
+          {
+            "id": "55d1cdea-2401-53b5-ac61-cf9cc983f3cd",
+            "text": "SORT BY name ASC",
+            "is_correct": false
+          },
+          {
+            "id": "4a4091f8-8336-5a9c-95ad-7728c3da52fc",
+            "text": "ORDER BY name ASC",
+            "is_correct": true
+          },
+          {
+            "id": "a1409bd0-d14d-53df-89db-df80c4853573",
+            "text": "ORDER name ASC",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-003",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-003",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/3.png"
+        },
+        "source_digest": "95f0063a2694fc46a9726b37bea8e5403b4d96d37d1049eafb8f85b242bff8df"
+      },
+      "review": {
+        "reason": "Иерархическая модель вне конкретных квот заменена вопросом по реляционной модели.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Реляционная модель данных, реляционная алгебра, реляционная исчисления",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-01",
+        "difficulty": "A",
+        "text": "Классикалық реляциялық модель туралы дұрыс тұжырымдарды таңдаңыз.",
+        "explanation": "Классикалық қатынас — кортеждер жиыны; рет маңызды емес және қайталанған кортеж бөлек элемент емес. Атрибуттардың домендері бар. SQL кестесінің қайталанатын жолдары бұл сұрақта қарастырылмайды.",
+        "choices": [
+          {
+            "id": "cacefc44-9e4e-557f-b108-ffd742359b48",
+            "text": "Қатынас кортеждер жиыны ретінде қарастырылады",
+            "is_correct": true
+          },
+          {
+            "id": "b3d47dcc-b15b-50e0-abb3-d712b73ad22f",
+            "text": "Қатынастағы жолдардың физикалық реті оның мағынасын анықтайды",
+            "is_correct": false
+          },
+          {
+            "id": "6b0a06c3-3fdf-55a9-bd60-31940dadd690",
+            "text": "Атрибут мәндері тиісті доменнен алынады",
+            "is_correct": true
+          },
+          {
+            "id": "be88eebc-9679-5237-8022-b43ef156a1e6",
+            "text": "Әр қатынас міндетті түрде бір ғана жолдан тұрады",
+            "is_correct": false
+          },
+          {
+            "id": "080db7e9-99e3-50a3-ab5d-5ef0419cb070",
+            "text": "Бірдей кортеждер математикалық қатынаста бөлек элемент болып саналмайды",
+            "is_correct": true
+          },
+          {
+            "id": "895bffc8-0ec8-5c3c-b22f-5b6c24b1aff0",
+            "text": "Реляциялық модель тек ағаш құрылымын қолданады",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-004",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-004",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "DB-004: учебная редакция SAQBol; исходная ссылка Датабаза/4.png"
+        },
+        "source_digest": "ff4d266f8837542bbd1029c30806581eac03507ec0b8142f4ef6dd65c2a4fb22"
+      },
+      "review": {
+        "reason": "Перечень продуктов заменён устойчивым понятием реляционной модели; не добавляет продуктовые утверждения.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Реляционная модель данных, реляционная алгебра, реляционная исчисления",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-01",
+        "difficulty": "A",
+        "text": "Реляциялық модельде R(A,B,C) қатынасы берілген. Атрибуттар жиынының кандидат кілт болуы үшін қандай екі қасиет қажет?",
+        "explanation": "Кандидат кілт — минимал суперкілт: бірегей ажыратады және одан бір атрибутты да алып тастау арқылы сол қасиетті сақтай алмаймыз.",
+        "choices": [
+          {
+            "id": "19b04a22-d83e-5bbc-8248-7acf7b1df3b4",
+            "text": "Барлық кортеждерді бірмәнді ажырату",
+            "is_correct": true
+          },
+          {
+            "id": "24cfe602-b829-567b-a850-298a9f8bf32a",
+            "text": "Барлық атрибуттарды міндетті түрде қамту",
+            "is_correct": false
+          },
+          {
+            "id": "a3d78f0b-f23e-5449-8f6e-3fad30db3cd5",
+            "text": "Бірмәнді ажырату қасиетін сақтайтын ешбір меншікті ішкі жиыны болмау",
+            "is_correct": true
+          },
+          {
+            "id": "5c582220-7983-546b-bbe6-b9bf9e1d7615",
+            "text": "Барлық мәндері мәтін болуы",
+            "is_correct": false
+          },
+          {
+            "id": "67829335-22c8-5a3e-8b00-b5ff7b5c85c0",
+            "text": "Әрқашан бір ғана атрибуттан тұру",
+            "is_correct": false
+          },
+          {
+            "id": "bb5d62a2-b532-5850-8d98-3e655f1b3de5",
+            "text": "Жолдардың физикалық ретін сақтау",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-005",
+      "origin": {
+        "kind": "source",
+        "source_id": "DB-005",
+        "source": {
+          "id": "saqbol-authored-20261112",
+          "location": "DB-005: учебная редакция SAQBol; исходная ссылка Датабаза/5.png"
+        },
+        "source_digest": "83db4452dc5a7204e3983f392fb1900b071692b6c9f4ce619314985f0fba720e"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Вложенные и связанные подзапросы SQL",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-13",
+        "difficulty": "C",
+        "text": "orders кестесінде order_amount сандық, order_date DATE типінде. Барлық тапсырыстардың орташа сомасынан қымбат және 2023-01-01 күнінен кейінгі тапсырыстарды қандай сұраныс қайтарады?",
+        "explanation": "Ішкі AVG барлық тапсырыстар бойынша есептеледі. Сыртқы WHERE сома сол орташадан үлкен және күн 2023-01-01-ден кейін болуын қатар талап етеді.",
+        "choices": [
+          {
+            "id": "b58e8231-e969-5781-bd9c-e58d4c9f8ff2",
+            "text": "SELECT * FROM orders WHERE order_amount < (SELECT AVG(order_amount) FROM orders) AND order_date < DATE '2023-01-01';",
+            "is_correct": false
+          },
+          {
+            "id": "9279d873-105d-5c1c-adcd-24d9dcde01d8",
+            "text": "SELECT * FROM orders WHERE order_amount = (SELECT AVG(order_amount) FROM orders) AND order_date >= DATE '2023-01-01';",
+            "is_correct": false
+          },
+          {
+            "id": "89acfac2-ec28-5fcc-a84d-11e09ac28ba0",
+            "text": "SELECT * FROM orders WHERE order_amount > (SELECT AVG(order_amount) FROM orders) AND order_date > DATE '2023-01-01';",
+            "is_correct": true
+          },
+          {
+            "id": "6f73d38e-3b8d-58cf-b6cc-44720bb6372a",
+            "text": "SELECT * FROM orders WHERE order_amount > (SELECT AVG(order_amount) FROM orders WHERE order_date < DATE '2023-01-01');",
+            "is_correct": false
+          },
+          {
+            "id": "47765ec2-51a1-5260-8b56-67cee374595b",
+            "text": "SELECT * FROM orders WHERE order_amount > (SELECT SUM(order_amount) FROM orders) AND order_date > DATE '2023-01-01';",
+            "is_correct": false
+          },
+          {
+            "id": "067f8c41-6aa7-571e-97b7-535f4c7f73fa",
+            "text": "SELECT * FROM orders WHERE order_amount > (SELECT MIN(order_amount) FROM orders) AND order_date > DATE '2023-01-01';",
+            "is_correct": false
+          },
+          {
+            "id": "06764e22-c051-5188-b088-884df694d6ce",
+            "text": "SELECT * FROM orders WHERE order_amount > (SELECT AVG(order_amount) FROM orders) AND order_date > DATE '2024-01-01';",
+            "is_correct": false
+          },
+          {
+            "id": "a302e2c1-627a-5b4b-a2be-d1f26916f798",
+            "text": "SELECT * FROM orders WHERE order_amount > (SELECT MAX(order_amount) FROM orders) AND order_date > DATE '2023-01-01';",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-006",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-006",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/6.png"
+        },
+        "source_digest": "a993f8b2644296fdf2d1594e1230ce17fd46a3002bd40f033d327f038c53da0e"
+      },
+      "review": {
+        "reason": "Узкие SQL Server wait types заменены физической архитектурой, вычислением и различением data/log.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Архитектура базы данных SQL Server. Архитектура базы данных на физическом уровне. Архитектура базы данных на логическом уровне",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-16",
+        "difficulty": "C",
+        "text": "SQL Server деректер файлы үшін 8 КБ бет және 8 беттен тұратын экстент қолданылады. Бір деректер файлы 3 толық экстент пен тағы 2 бетті алып тұр. Дұрыс тұжырымдарды таңдаңыз.",
+        "explanation": "3×8+2=26 бет, 26×8=208 КБ. Қосымша беттер де деректер файлына кіреді. Транзакция журналы деректер файлының 8 КБ беттері сияқты ұйымдастырылмайды.",
+        "choices": [
+          {
+            "id": "dd28d6e1-7687-5654-aeda-fbe654be429d",
+            "text": "Барлығы 26 бет",
+            "is_correct": true
+          },
+          {
+            "id": "8e7490aa-ca97-5b2b-825b-adfc4a81d375",
+            "text": "Барлығы 208 КБ",
+            "is_correct": true
+          },
+          {
+            "id": "3236a2df-5410-59e5-b985-0db4fea9632b",
+            "text": "Барлығы 192 КБ",
+            "is_correct": false
+          },
+          {
+            "id": "279ecd79-70a1-51fd-912a-64a23a739556",
+            "text": "Транзакция журналы осы деректер беттерімен бірдей құрылымға міндетті түрде бөлінеді",
+            "is_correct": false
+          },
+          {
+            "id": "abe75d00-776e-50e9-b192-1501119564b7",
+            "text": "Қосымша 2 бет те деректер файлына жатады",
+            "is_correct": true
+          },
+          {
+            "id": "d4c82572-d08e-5db4-8f36-1bae81edb79a",
+            "text": "Экстент 8 КБ ғана болады",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-007",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-007",
+        "source": {
+          "id": "saqbol-authored-20261112",
+          "location": "DB-007: учебная редакция SAQBol; исходная ссылка Датабаза/7.png"
+        },
+        "source_digest": "c8a58e48222e191b18eac3a9f8d7974995118592ca09dc2d91a44caf3a29c00c"
+      },
+      "review": {
+        "reason": "Вместо перечисления этапов — сопоставление трёх решений с уровнями проектирования.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Этапы проектирования проектирования баз данных. Концептуальное, логическое и физическое проектирование",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-14",
+        "difficulty": "C",
+        "text": "Тапсырыс пен Тауар арасында көпке-көп байланыс бар; әр жұп үшін quantity сақталуы керек. Жобада іздеу order_id бойынша жиі орындалады. Әр деңгейге сәйкес дұрыс шешімдерді таңдаңыз.",
+        "explanation": "Концептуалдық модель мәндер мен мағыналы байланысты сипаттайды. Байланыс quantity атрибутымен бірге логикалық OrderLine қатынасына өтеді; product_id жалғыз бірегей болса, бір тауардың бірнеше тапсырысқа енуі шектелер еді. Индексті таңдау — физикалық жобалау. Сұрақ индекс әрқашан пайдалы деп емес, оны бағалау туралы айтады.",
+        "choices": [
+          {
+            "id": "e4573d25-fbfd-54fd-8ac7-3e6cf7d063d4",
+            "text": "Концептуалдық деңгейде Тапсырыс–Тауар байланысы мен оның quantity атрибутын сипаттау",
+            "is_correct": true
+          },
+          {
+            "id": "567cb0fe-e160-53fe-ae23-030e7f25f71f",
+            "text": "Концептуалдық деңгейде міндетті түрде диск файлының нақты бетін таңдау",
+            "is_correct": false
+          },
+          {
+            "id": "ca36c761-ac3c-5a4d-ba63-610f4412bb71",
+            "text": "Логикалық деңгейде OrderLine(order_id,product_id,quantity) қатынасын және екі сыртқы кілтті анықтау",
+            "is_correct": true
+          },
+          {
+            "id": "2e8eca29-8722-508e-9784-85bb0f1f706c",
+            "text": "Логикалық деңгейде көпке-көп байланыс үшін product_id-ді міндетті түрде жалғыз бірегей кілт ету",
+            "is_correct": false
+          },
+          {
+            "id": "8807b297-275e-5a91-b23e-4024b15aa9b3",
+            "text": "Физикалық деңгейде жиі ізделетін order_id бойынша индекс құруды бағалау",
+            "is_correct": true
+          },
+          {
+            "id": "7fa1e4c2-ece6-5762-89f5-4c7169b235b3",
+            "text": "Физикалық деңгейде quantity мағынасын анықтаудың орнына екі мәннің бірін жою",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-008",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-008",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/8.png"
+        },
+        "source_digest": "ed2a7aeddc874ff3bd51ff50c36bc084ef90f9aeabc646a6f595799913b38bea"
+      },
+      "review": {
+        "reason": "Спорная классификация SELECT как DML заменена однозначным DDL.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Интерактивный режим работы с БД. Создание, редактирование и удаление таблиц.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-12",
+        "difficulty": "A",
+        "text": "SQL-де жаңа бос кестені құратын команданы таңдаңыз.",
+        "explanation": "CREATE TABLE кесте құрылымын жасайды. INSERT, UPDATE, DELETE деректерді өзгертеді, SELECT оқиды, DROP TABLE кестені жояды.",
+        "choices": [
+          {
+            "id": "9dcbc7f1-31f3-5d75-a3c4-885a4ad38757",
+            "text": "CREATE TABLE items (id INTEGER, title VARCHAR(100));",
+            "is_correct": true
+          },
+          {
+            "id": "f063b137-3c17-52a1-8ba9-d2515acf7749",
+            "text": "INSERT INTO items VALUES (1, 'A');",
+            "is_correct": false
+          },
+          {
+            "id": "f32bbdd5-5a9f-5ea3-aa4c-e2c67ebeec64",
+            "text": "SELECT * FROM items;",
+            "is_correct": false
+          },
+          {
+            "id": "b8661858-04b4-5ab2-87ac-9234e30eb708",
+            "text": "UPDATE items SET title='B';",
+            "is_correct": false
+          },
+          {
+            "id": "8cb5a586-176e-524b-9cb9-c882c0bdb755",
+            "text": "DELETE FROM items;",
+            "is_correct": false
+          },
+          {
+            "id": "836f742d-22f6-5d5e-813c-de53465776e2",
+            "text": "DROP TABLE items;",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-009",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-009",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/9.png"
+        },
+        "source_digest": "807e3b1d864abf30295a95d8b4e6ed9deb814394dc2b0108393a7b477a83082b"
+      },
+      "review": {
+        "reason": "HAVING проверяется на конкретных группах вместо определения.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Сортировка и группировка результатов SQL-запросов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-10",
+        "difficulty": "B",
+        "text": "orders(customer_id, amount) кестесінің жолдары: (1,40), (1,70), (2,80). Сұраныстың нәтижесі қандай?\n\n```sql\nSELECT customer_id, SUM(amount) AS total\nFROM orders\nGROUP BY customer_id\nHAVING SUM(amount) > 100\nORDER BY customer_id;\n```",
+        "explanation": "1-клиент сомасы 40+70=110, 2-клиент сомасы 80. HAVING тек сомасы 100-ден үлкен бірінші топты қалдырады.",
+        "choices": [
+          {
+            "id": "abeefab0-1335-5cb5-9335-f0f8320a9dd3",
+            "text": "Бір жол: (1,110)",
+            "is_correct": true
+          },
+          {
+            "id": "0a987c6d-90c5-528a-b796-5e03a8694241",
+            "text": "Бір жол: (2,80)",
+            "is_correct": false
+          },
+          {
+            "id": "880a2fed-3f89-5537-8f94-346f0d307598",
+            "text": "Екі жол: (1,110), (2,80)",
+            "is_correct": false
+          },
+          {
+            "id": "e8ad56da-534d-51be-8a8a-d71fa37b0ec0",
+            "text": "Ешбір жол жоқ",
+            "is_correct": false
+          },
+          {
+            "id": "4579533d-8d50-5657-9f46-fbecb7b53b57",
+            "text": "Бір жол: (1,70)",
+            "is_correct": false
+          },
+          {
+            "id": "d29ff804-b010-531c-b655-b8e12885efad",
+            "text": "Бір жол: (2,190)",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-010",
+      "origin": {
+        "kind": "source",
+        "source_id": "DB-010",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/10.png"
+        },
+        "source_digest": "d655a98a4e94c2448af48d3962f5b30fb61f81a6cf55d1d8285df6110b8e1fa4"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Операции реляционной алгебры: объединение, пересечение, разность и декартово произведение отношений, выборка, проекция, соединение",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-04",
+        "difficulty": "A",
+        "text": "Реляциялық алгебрадағы жиындарды біріктіру операциясы",
+        "explanation": "UNION — үйлесімді қатынастарды біріктіру. INTERSECT — қиылысу, EXCEPT/MINUS — айырма.",
+        "choices": [
+          {
+            "id": "c376ecfb-d28e-59af-8837-310328634347",
+            "text": "EXTEND",
+            "is_correct": false
+          },
+          {
+            "id": "41708205-433f-553b-aeee-98de771e6bc5",
+            "text": "WHERE",
+            "is_correct": false
+          },
+          {
+            "id": "cc8b8b47-f399-52de-9e1d-f2c13e0e7b49",
+            "text": "MINUS",
+            "is_correct": false
+          },
+          {
+            "id": "7cdb63eb-538c-5600-a213-fc48631c898f",
+            "text": "EXCEPT",
+            "is_correct": false
+          },
+          {
+            "id": "5f4711db-4443-59a5-8f4c-7c11f3002bdb",
+            "text": "PROJ",
+            "is_correct": false
+          },
+          {
+            "id": "1149c117-cb7b-571d-a530-5b375827bf07",
+            "text": "UNION",
+            "is_correct": true
+          },
+          {
+            "id": "f128146a-69e6-5082-8ad2-7fad2fd365bc",
+            "text": "INTERSECT",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-011",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-011",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/11.png"
+        },
+        "source_digest": "1f6a97ce3796ed4197d83582cade9b371c4d480b285ecae2bd92ec2a00f4ca89"
+      },
+      "review": {
+        "reason": "Фильтрация проверяется с границами и NULL; неоднозначный FILTER исключён.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Фильтрация и поиск данных в БД",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-09",
+        "difficulty": "B",
+        "text": "items(id, price) жолдары: (1,10), (2,NULL), (3,25), (4,40). Қай сұраныстар дәл 1 және 3 id мәндерін қайтарады?",
+        "explanation": "BETWEEN екі шекараны да қамтиды. NULL салыстырулары TRUE болмайды. E қосымша id=2 жолын да қайтарады.",
+        "choices": [
+          {
+            "id": "b31b25cd-283a-5b6c-8575-332271313b9e",
+            "text": "SELECT id FROM items WHERE price BETWEEN 10 AND 25;",
+            "is_correct": true
+          },
+          {
+            "id": "4b324711-3c2f-5188-9d3d-0a8a6ffa60ed",
+            "text": "SELECT id FROM items WHERE price >= 10 AND price <= 25;",
+            "is_correct": true
+          },
+          {
+            "id": "f599aba2-c029-5016-a5d2-12e930621937",
+            "text": "SELECT id FROM items WHERE price = NULL;",
+            "is_correct": false
+          },
+          {
+            "id": "d3767e71-8ec3-5e82-973b-e4124daa03f9",
+            "text": "SELECT id FROM items WHERE price < 25;",
+            "is_correct": false
+          },
+          {
+            "id": "3d2f1ad0-b841-57f4-8488-9cf8a87ba6ff",
+            "text": "SELECT id FROM items WHERE price >= 10 AND price <= 25 OR price IS NULL;",
+            "is_correct": false
+          },
+          {
+            "id": "b4166a1e-b1c5-58b2-b731-c0650618a25d",
+            "text": "SELECT id FROM items WHERE price > 25;",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-012",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-012",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/12.png"
+        },
+        "source_digest": "cfddc64aabd5cf88ff6d2e06a3750f41d2c81e5d8fd32d7844d5435c33385687"
+      },
+      "review": {
+        "reason": "Агрегация проверяется вычислением и обработкой NULL.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Агрегатные функции SQL",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-08",
+        "difficulty": "B",
+        "text": "t(x) бағанында 10, NULL, 20 мәндері бар. Дұрыс нәтижелерді таңдаңыз.",
+        "explanation": "COUNT(*) барлық үш жолды санайды. COUNT(x), SUM(x), AVG(x), MIN(x) NULL мәнін есепке алмайды: 2, 30, 15, 10.",
+        "choices": [
+          {
+            "id": "97778968-300b-59c8-91e4-c8b9969c5768",
+            "text": "COUNT(*) = 3",
+            "is_correct": true
+          },
+          {
+            "id": "4f619432-81fe-505b-87d4-bb64accaf5c9",
+            "text": "COUNT(x) = 3",
+            "is_correct": false
+          },
+          {
+            "id": "45b80aec-b8b6-5ef5-be7f-e6a4fc2d5fc2",
+            "text": "SUM(x) = 30",
+            "is_correct": true
+          },
+          {
+            "id": "5a6c3291-d9c3-5a69-9293-9bf41017f736",
+            "text": "AVG(x) = 10",
+            "is_correct": false
+          },
+          {
+            "id": "c93def05-9e85-54a1-ba55-988d36a3d195",
+            "text": "COUNT(x) = 2",
+            "is_correct": true
+          },
+          {
+            "id": "e6557ba9-1eed-589d-83c1-fcfd0dc86b68",
+            "text": "MIN(x) = NULL",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-013",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-013",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/13.png"
+        },
+        "source_digest": "d964c8f39b456c41714bc609e5e58c41be688b70fc8d139056e274995e037b51"
+      },
+      "review": {
+        "reason": "Повреждённые формулы многозначных зависимостей заменены анализом 2НФ/3НФ в пределах спецификации.",
+        "difficulty_basis": "C: многошаговый анализ с явно заданными условиями. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Методы проектирования баз данных. Нормализация таблиц – 0, 1, 2, 3 НФ. Денормализация",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-15",
+        "difficulty": "C",
+        "text": "R(student_id, course_id, teacher_id, teacher_phone) қатынасы 1НФ-та. Жалғыз кандидат кілт — (student_id, course_id). Функционалдық тәуелділіктер: (student_id,course_id)→teacher_id және teacher_id→teacher_phone. Кілттің жеке бөліктерінен басқа тәуелділік жоқ. Дұрыс тұжырымдарды таңдаңыз.",
+        "explanation": "Кілттің бөлігіне тәуелділік жоқ, сондықтан 2НФ орындалады. teacher_id суперкілт емес, teacher_phone кілттік емес; осы транзитивті тәуелділік 3НФ-ты бұзады. Берілген бөлу оны ажыратады.",
+        "choices": [
+          {
+            "id": "1c2d31ff-6f5a-5b9d-b425-4084b20eb737",
+            "text": "R 2НФ талабын орындайды",
+            "is_correct": true
+          },
+          {
+            "id": "538553e5-f4d1-5771-97bf-4da2ffb8695e",
+            "text": "R 3НФ талабын орындайды",
+            "is_correct": false
+          },
+          {
+            "id": "951cd2ce-f7c2-517f-b734-02eaa33544ae",
+            "text": "teacher_phone кілтке транзитивті тәуелді",
+            "is_correct": true
+          },
+          {
+            "id": "b366a5ca-bf07-5cf8-9e19-03db5f800304",
+            "text": "R-ді Enrolment(student_id,course_id,teacher_id) және Teacher(teacher_id,teacher_phone) түрінде бөлу транзитивті тәуелділікті ажыратады",
+            "is_correct": true
+          },
+          {
+            "id": "ba1d1add-24bd-5c46-95ab-345637c88a9b",
+            "text": "teacher_id автоматты түрде R-дің кандидат кілті болады",
+            "is_correct": false
+          },
+          {
+            "id": "74da7cc0-09de-5471-b4b2-e513a2857740",
+            "text": "Мұнда міндетті түрде көпмәнді тәуелділік қана қарастырылады",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-014",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-014",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/15.png"
+        },
+        "source_digest": "5fc136c1c91f55c0ddbfa2b67a006bb44d616358f623ebb81786a8b8fa34ff95"
+      },
+      "review": {
+        "reason": "Ссылочная целостность проверяется применением двух ограничений.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Обеспечение целостности данных. Целостность отношения. Доменная, ссылочная, семантическая виды целостности.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-02",
+        "difficulty": "B",
+        "text": "PostgreSQL-де parent(id PRIMARY KEY) кестесінде тек id=1 бар. child(parent_id INTEGER NOT NULL REFERENCES parent(id)) кестесі бастапқыда бос. Әр әрекет бөлек бастапқы күйде орындалады. Қай INSERT қабылданады?",
+        "explanation": "1 ата-аналық кестеде бар. Қалған сандар сыртқы кілтті, NULL болса NOT NULL талабын бұзады.",
+        "choices": [
+          {
+            "id": "666969a4-e70d-572f-8626-9e1fde0bc047",
+            "text": "INSERT INTO child VALUES (1);",
+            "is_correct": true
+          },
+          {
+            "id": "2d542c76-7a84-57cf-bbe8-9fef3ab7cdf0",
+            "text": "INSERT INTO child VALUES (2);",
+            "is_correct": false
+          },
+          {
+            "id": "326a2f98-f488-517f-ab1d-43a5945338c5",
+            "text": "INSERT INTO child VALUES (NULL);",
+            "is_correct": false
+          },
+          {
+            "id": "d8b8b84b-89dd-5e2f-9fe9-3e1a0399ace9",
+            "text": "INSERT INTO child VALUES (0);",
+            "is_correct": false
+          },
+          {
+            "id": "98a388d3-4cc1-59e8-842e-655430dabd3e",
+            "text": "INSERT INTO child VALUES (-1);",
+            "is_correct": false
+          },
+          {
+            "id": "a1066e1c-8107-5c93-9142-0fa94b2b484b",
+            "text": "INSERT INTO child VALUES (3);",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-015",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-015",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/16.png"
+        },
+        "source_digest": "f423258bfd2a01f37a4a9dd195d0ce5e6e334c5be4f843de956dc746ad9c9085"
+      },
+      "review": {
+        "reason": "SELECT * вместо неуказанной схемы заменён применением INNER/LEFT JOIN с явными данными.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Выборка данных из одной и нескольких таблиц (SQL). Функции агрегирования в запросах",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-11",
+        "difficulty": "B",
+        "text": "students(id,name): (1,'A'), (2,'B'); enrolments(student_id,course_id): (1,10), (1,20). Дұрыс тұжырымдарды таңдаңыз. Екі JOIN үшін де қосу шарты students.id=enrolments.student_id.",
+        "explanation": "Қосу шарты students.id=enrolments.student_id. A үшін екі сәйкестік бар. INNER JOIN тек сол екеуін, LEFT JOIN оған қоса B үшін NULL бар бір жолды қайтарады.",
+        "choices": [
+          {
+            "id": "0f830cd6-2337-5f0d-a756-739eb627ae87",
+            "text": "INNER JOIN екі жол қайтарады",
+            "is_correct": true
+          },
+          {
+            "id": "e8982c2c-22d5-5077-8d11-f8deb1967668",
+            "text": "LEFT JOIN үш жол қайтарады",
+            "is_correct": true
+          },
+          {
+            "id": "6547ba3b-2ff2-5e91-ae44-e6d47e1686c5",
+            "text": "LEFT JOIN-де B студенті үшін course_id NULL болады",
+            "is_correct": true
+          },
+          {
+            "id": "7cc4391c-8584-59b7-a917-c831632d7c02",
+            "text": "INNER JOIN B студентін міндетті түрде сақтайды",
+            "is_correct": false
+          },
+          {
+            "id": "4ade7da5-98b6-5c3d-a0c4-85687f5e019f",
+            "text": "LEFT JOIN әр студентке дәл бір жол ғана қайтарады",
+            "is_correct": false
+          },
+          {
+            "id": "3f642b4b-2f24-51ff-8194-fc4676007d88",
+            "text": "INNER JOIN үш жол қайтарады",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-016",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-016",
+        "source": {
+          "id": "saqbol-editorial-20261112",
+          "location": "DB-016: учебная редакция SAQBol; исходная ссылка Датабаза/17.png"
+        },
+        "source_digest": "7bd2c3dfba77d416aa2e9b27f67ade1e4ce1e34b6ffab5d451ccf9bd9b7f6a03"
+      },
+      "review": {
+        "reason": "ACID вне выбранных квот заменён доменной целостностью с CHECK и NOT NULL.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Обеспечение целостности данных. Целостность отношения. Доменная, ссылочная, семантическая виды целостности.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-02",
+        "difficulty": "B",
+        "text": "PostgreSQL-де t(qty INTEGER NOT NULL CHECK (qty >= 0)) кестесі бар. Әр INSERT бастапқы бос кестеде бөлек орындалады. Қай мәндер қабылданады?",
+        "explanation": "CHECK теріс мәндерді қабылдамайды, NOT NULL бос мәнді қабылдамайды. 0 және 5 екі талапқа да сай.",
+        "choices": [
+          {
+            "id": "bd79d6fd-9314-5201-bca2-dc69afc26ff6",
+            "text": "0",
+            "is_correct": true
+          },
+          {
+            "id": "420b052c-792b-5e74-af23-7faba4a14869",
+            "text": "-1",
+            "is_correct": false
+          },
+          {
+            "id": "b10e6d54-f0c5-5e33-b853-db217a542bc3",
+            "text": "NULL",
+            "is_correct": false
+          },
+          {
+            "id": "8481dda6-297a-5535-8384-236c3c3e5ca3",
+            "text": "5",
+            "is_correct": true
+          },
+          {
+            "id": "531c7051-b887-5e86-9871-9647658921d6",
+            "text": "-10",
+            "is_correct": false
+          },
+          {
+            "id": "646be1f5-eb60-5cec-8f7e-53b72e4aae80",
+            "text": "-2",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-017",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-017",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/18.png"
+        },
+        "source_digest": "f8b1d6a42a523ffcfa5fc676675267ed0a2e27c87e35b859074d390ffde32c21"
+      },
+      "review": {
+        "reason": "Неясное определение внешнего ключа заменено конкретной связью и ограничением.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Типы связей между отношениями, добавление внешнего ключа",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-07",
+        "difficulty": "B",
+        "text": "departments(id PRIMARY KEY) және employees(id PRIMARY KEY, department_id) кестелері берілген. Бір қызметкер бір бөлімге жатады; бір бөлімде бірнеше қызметкер болуы мүмкін. Қай шектеу байланыс бағытын дұрыс орнатады?",
+        "explanation": "Көп жақтағы employees.department_id бір жақтағы departments.id кілтіне сілтейді. UNIQUE мұнда бірнеше қызметкердің бір бөлімге жатуына кедергі жасар еді.",
+        "choices": [
+          {
+            "id": "268fb9b7-3714-5723-b8aa-c81ecaf6318e",
+            "text": "employees.department_id REFERENCES departments(id)",
+            "is_correct": true
+          },
+          {
+            "id": "77353d8e-6166-5bb5-aaf1-d88656d4465e",
+            "text": "departments.id REFERENCES employees(id)",
+            "is_correct": false
+          },
+          {
+            "id": "1b1e57fd-8ebb-5ec7-90c7-12332edc385a",
+            "text": "employees.id REFERENCES departments(id)",
+            "is_correct": false
+          },
+          {
+            "id": "1315d45c-2a67-547a-a410-aa73e65a5048",
+            "text": "employees.department_id UNIQUE",
+            "is_correct": false
+          },
+          {
+            "id": "c64490bf-2689-5f8d-8172-eb8aa6909340",
+            "text": "departments.id CHECK (id > 0)",
+            "is_correct": false
+          },
+          {
+            "id": "8c6c7e9a-b16a-57ea-9032-b9e0f7aa3a23",
+            "text": "employees.id NOT NULL",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-018",
+      "origin": {
+        "kind": "source",
+        "source_id": "DB-018",
+        "source": {
+          "id": "saqbol-authored-20261112",
+          "location": "DB-018: учебная редакция SAQBol; исходная ссылка Датабаза/19.png"
+        },
+        "source_digest": "c7c22c781cd12366d7dff6ad2be46911ca67f5dbb04cc936b6377b3d8ea22bd1"
+      },
+      "review": {
+        "reason": "Понятие соответствует теме; ключ перепроверен.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Интерактивный режим работы с БД. Создание, редактирование и удаление таблиц.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-12",
+        "difficulty": "A",
+        "text": "SQL-де кестенің құрылымын анықтайтын немесе өзгертетін командалар қайсысы?",
+        "explanation": "CREATE TABLE құрылым жасайды, ALTER TABLE өзгертеді, DROP TABLE кестені жояды. SELECT, INSERT, UPDATE, DELETE кестедегі деректермен жұмыс істейді.",
+        "choices": [
+          {
+            "id": "13c26d9a-073c-57bd-b07c-bafb5d70ab78",
+            "text": "CREATE TABLE",
+            "is_correct": true
+          },
+          {
+            "id": "912d4351-e7fe-5557-a292-e64143d62c64",
+            "text": "SELECT",
+            "is_correct": false
+          },
+          {
+            "id": "f455d0f0-48e5-511a-9358-175f444334f5",
+            "text": "INSERT",
+            "is_correct": false
+          },
+          {
+            "id": "eb483a6d-ddb4-5e55-b3be-6b7d5d2bec58",
+            "text": "ALTER TABLE",
+            "is_correct": true
+          },
+          {
+            "id": "a5e49f66-8395-5816-bf3a-455d9b54282b",
+            "text": "UPDATE",
+            "is_correct": false
+          },
+          {
+            "id": "e99e9d2e-be14-565e-b45a-3d69fa44ea6d",
+            "text": "DELETE",
+            "is_correct": false
+          },
+          {
+            "id": "72eba746-9377-5ec0-aeeb-eca9e3756de9",
+            "text": "DROP TABLE",
+            "is_correct": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-019",
+      "origin": {
+        "kind": "replacement",
+        "source_id": "DB-019",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/20.png"
+        },
+        "source_digest": "e94ebfbae15e3f2676e42e183fcc1e8d4525e8ca96a51ea157bb22a2a0d91937"
+      },
+      "review": {
+        "reason": "Узкий InterBase и учебный пароль не копируются; вместо них ER-сущности и связь из спецификации.",
+        "difficulty_basis": "A: распознавание или одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "E/R модель данных, сущностей, Элементы ER-диаграммы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-05",
+        "difficulty": "A",
+        "text": "ER-модельде Студент және Курс мәндері бар; бір студент бірнеше курсқа, бір курс бірнеше студентке қатысты болуы мүмкін. Қай тұжырымдар дұрыс?",
+        "explanation": "Екі бағытта да бірнеше сәйкестік бар. Байланыстыру қатынасы екі мәннің кілттерін сақтап, әр жұпты көрсете алады.",
+        "choices": [
+          {
+            "id": "5daf59fa-6370-520f-88ee-d3382a8d7ba5",
+            "text": "Бұл — көпке-көп байланыс",
+            "is_correct": true
+          },
+          {
+            "id": "ee29c443-af96-5fc3-bc5c-5b67a382d59a",
+            "text": "Реляциялық схемаға көшкенде StudentCourse(student_id,course_id) байланыстыру кестесін қолдануға болады",
+            "is_correct": true
+          },
+          {
+            "id": "9572983a-d61e-568e-8b85-4d457f5b4dfe",
+            "text": "Студент әрқашан дәл бір курсқа ғана жатады",
+            "is_correct": false
+          },
+          {
+            "id": "f58ca0d6-b35e-5abe-935c-d97b7b7e23db",
+            "text": "Курс мәнін міндетті түрде жою керек",
+            "is_correct": false
+          },
+          {
+            "id": "6fd82e1f-3a54-503b-bd93-dd3d82443bf8",
+            "text": "StudentCourse екі жаққа сыртқы кілт сақтай алады",
+            "is_correct": true
+          },
+          {
+            "id": "5bad0baa-967b-5226-b51e-36cc6eeac7be",
+            "text": "Бұл тек бір-бірге байланыс",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "DB-020",
+      "origin": {
+        "kind": "revision",
+        "source_id": "DB-020",
+        "source": {
+          "id": "database-archive",
+          "location": "Датабаза/21.png"
+        },
+        "source_digest": "de9a8fe998041abf5d9622c97fef606432591d5e61258e33e225ec0162bf8865"
+      },
+      "review": {
+        "reason": "Явно задано направление связи вместо неясных множеств A/B.",
+        "difficulty_basis": "B: применение понятия или последовательности действий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Типы связей между отношениями, добавление внешнего ключа",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-07",
+        "difficulty": "B",
+        "text": "Әр тапсырыс дәл бір клиентке тиесілі, ал бір клиентте бірнеше тапсырыс болуы мүмкін. Тапсырыстардан клиенттерге қарай байланыстың түрі қандай?",
+        "explanation": "Көп тапсырыс бір клиентке сәйкес келеді. Бағыт тапсырыстан клиентке берілгендіктен жауап — көпке бір.",
+        "choices": [
+          {
+            "id": "4ecad508-33c9-5f4f-a417-8b745b584f18",
+            "text": "Бірге бір",
+            "is_correct": false
+          },
+          {
+            "id": "07c7ada5-22d9-5c80-9435-8f7a5253f836",
+            "text": "Көпке көп",
+            "is_correct": false
+          },
+          {
+            "id": "bd8b686f-4cb9-5cb3-9e98-fd8a4d253562",
+            "text": "Көпке бір",
+            "is_correct": true
+          },
+          {
+            "id": "ce2b944c-a5ca-5ed6-8088-e7e19f4f1fb8",
+            "text": "Бірге көп",
+            "is_correct": false
+          },
+          {
+            "id": "c362f01f-dfd2-5d9e-8761-ddc4a781b9ce",
+            "text": "Екіге екі",
+            "is_correct": false
+          },
+          {
+            "id": "ab01803f-70b6-5d01-bc61-83b693e67538",
+            "text": "Байланыс жоқ",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-01-B",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "B: применение нескольких условий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Базовый процедурно-ориентированный алгоритмический язык.",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-01",
+        "difficulty": "B",
+        "text": "C++ кодынан кейін a және b мәндері қандай?\n\n```cpp\nint a=7, b=3;\na=a/b;\nb=a+b%2;\n```",
+        "explanation": "Бүтін бөлу 7/3=2. Кейін b=2+(3%2)=3.",
+        "choices": [
+          {
+            "id": "72237756-74c8-50f6-b01c-01f443492227",
+            "text": "a=2, b=3",
+            "is_correct": true
+          },
+          {
+            "id": "6487bf10-9a85-57f2-af1c-f4f7f7c8f73b",
+            "text": "a=2, b=1",
+            "is_correct": false
+          },
+          {
+            "id": "cc10b3dc-454a-58bf-b1f8-0d73070de018",
+            "text": "a=3, b=2",
+            "is_correct": false
+          },
+          {
+            "id": "bbb7ba75-badd-5693-b05d-732da300cc9b",
+            "text": "a=2, b=4",
+            "is_correct": false
+          },
+          {
+            "id": "eaf9a423-e7f3-50d6-be4b-4405cc1fdc0e",
+            "text": "a=7, b=3",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-03-A",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "A: одно прямое действие. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Программирование различных структур алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-03",
+        "difficulty": "A",
+        "text": "C++ коды не шығарады?\n\n```cpp\nint s=0;\nfor(int i=1;i<=3;++i) s+=i;\ncout << s;\n```",
+        "explanation": "s=1+2+3=6.",
+        "choices": [
+          {
+            "id": "c8bbc0ed-7f8f-52c4-9de8-b98fa2149956",
+            "text": "3",
+            "is_correct": false
+          },
+          {
+            "id": "fa39514b-2e95-581b-90c4-477f3056ae8f",
+            "text": "4",
+            "is_correct": false
+          },
+          {
+            "id": "48a28af6-5f39-5df7-8b48-f3e4600f68cc",
+            "text": "5",
+            "is_correct": false
+          },
+          {
+            "id": "578c4d09-b6e0-5257-8bb5-436bc3c07fab",
+            "text": "6",
+            "is_correct": true
+          },
+          {
+            "id": "d69752f8-a30d-51b3-b4e1-6333f6fd3682",
+            "text": "7",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-06-C",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Оценка сложности алгоритмов",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-06",
+        "difficulty": "C",
+        "text": "n≥2, бүтін және n екі дәрежесі. Ішкі циклдегі ++count неше рет орындалады? Ең тығыз асимптоталық бағаны таңдаңыз.\n\n```cpp\nfor(int i=1;i<=n;i*=2)\n  for(int j=0;j<i;++j)\n    ++count;\n```",
+        "explanation": "Ішкі әрекеттер саны 1+2+4+...+n=2n−1. Сыртқы цикл log n рет болғанымен жалпы жұмыс Θ(n).",
+        "choices": [
+          {
+            "id": "97e7b177-5cec-5782-ac11-8e38093f75f1",
+            "text": "Θ(log n)",
+            "is_correct": false
+          },
+          {
+            "id": "507e03d6-38c2-5961-a459-1fcf6b6853f4",
+            "text": "Θ(n)",
+            "is_correct": true
+          },
+          {
+            "id": "25df9a7a-0dcc-5aa3-a1e5-a2c6e93b82b9",
+            "text": "Θ(n log n)",
+            "is_correct": false
+          },
+          {
+            "id": "77e87f51-7454-5893-898b-4bf2271bbb62",
+            "text": "Θ(n²)",
+            "is_correct": false
+          },
+          {
+            "id": "5283d464-f7cb-5fe4-9b03-75b815d8291c",
+            "text": "Θ(1)",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-07-C1",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Линейные структуры данных",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-07",
+        "difficulty": "C",
+        "text": "Кіріс тізбегі 1,2,3,4 ретімен беріледі. Бір ғана бос стек бар: келесі кіріс элементін push етуге немесе стектің жоғарғы элементін шығысқа pop етуге болады. 2,4,3,1 шығыс ретін алу үшін стектің ең кіші сыйымдылығы қандай?",
+        "explanation": "Алдымен 1 мен 2 қосылып, 2 шығарылады. Кейін 3 пен 4 қосылғанда стек [1,3,4] болады: кемінде 3 орын қажет. Одан 4,3,1 шығады, сондықтан 3 орын жеткілікті.",
+        "choices": [
+          {
+            "id": "b0b1ec06-5c3b-5be1-a91e-c175cede4f07",
+            "text": "1",
+            "is_correct": false
+          },
+          {
+            "id": "4c429f2b-7359-5ec4-9f9b-bdc0890fcf51",
+            "text": "2",
+            "is_correct": false
+          },
+          {
+            "id": "18ed034d-e357-55d1-b96f-a418bd0b5efd",
+            "text": "3",
+            "is_correct": true
+          },
+          {
+            "id": "6ccb0333-b53c-556c-9dc7-9358fc027fe2",
+            "text": "4",
+            "is_correct": false
+          },
+          {
+            "id": "0bb6063f-f3b5-5ee1-b79b-0bf0340d8898",
+            "text": "Бұл ретке жету мүмкін емес",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-07-C2",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Линейные структуры данных",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-07",
+        "difficulty": "C",
+        "text": "Сақиналы кезектің сыйымдылығы 5. head — алғашқы элемент индексі, size — элемент саны; жаңа элемент (head+size) mod 5 ұяшығына жазылады. Бастапқыда head=3, size=3 және реті [A,B,C]. dequeue, enqueue(D), enqueue(E), dequeue орындалды. Соңғы head, size және кезек реті қандай?",
+        "explanation": "Алғашқы dequeue head=4,size=2 етеді. Екі қосу size=4 етеді. Екінші dequeue head=(4+1)%5=0,size=3. Реті [C,D,E].",
+        "choices": [
+          {
+            "id": "60e863f5-0bbf-5bfb-81cb-1e44f00063ee",
+            "text": "head=0; size=3; [C,D,E]",
+            "is_correct": true
+          },
+          {
+            "id": "3076cfb5-4e2b-5ed9-8de2-f592877c30dc",
+            "text": "head=4; size=3; [B,D,E]",
+            "is_correct": false
+          },
+          {
+            "id": "e62a1db6-dee3-5b7c-8ab0-ee763df26221",
+            "text": "head=0; size=4; [C,D,E,A]",
+            "is_correct": false
+          },
+          {
+            "id": "73908439-ebfa-539e-9000-9763f6db4e21",
+            "text": "head=3; size=3; [A,D,E]",
+            "is_correct": false
+          },
+          {
+            "id": "476dbb03-6e2d-5410-85b7-3b4b7d0f456b",
+            "text": "head=1; size=2; [D,E]",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-08-C",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Хэш таблицы и Хэш функции",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-08",
+        "difficulty": "C",
+        "text": "Ашық адрестеуде h(k)=k mod 7, сызықтық тексеру (h+i) mod 7 қолданылады. Бос кестеге 10,17,24 енгізіліп, 17 өшірілді. Өшіру ұяшыққа DELETED белгісін қояды, іздеу бұл белгіде тоқтамайды. search(24) неше ұяшықты тексереді және неге?",
+        "explanation": "10,17,24 тиісінше 3,4,5 ұяшықтарына түседі. 4-тегі DELETED іздеуді тоқтатпайды: 3-тегі 10, 4-тегі белгі, 5-тегі 24 тексеріледі.",
+        "choices": [
+          {
+            "id": "1e700219-0ec0-5912-a28d-43784b98930e",
+            "text": "1: бірден 24 ұяшығына өтеді",
+            "is_correct": false
+          },
+          {
+            "id": "d7bdd753-df00-5420-9f42-490ed13f3485",
+            "text": "2: DELETED белгісінде тоқтайды",
+            "is_correct": false
+          },
+          {
+            "id": "11d2a520-6d01-5bdf-bd76-2cf8898d68c9",
+            "text": "3: 3,4,5 ұяшықтарын тексеріп, 24-ті табады",
+            "is_correct": true
+          },
+          {
+            "id": "4f0d5f08-48a1-5c1f-84ed-a8355f2ff260",
+            "text": "4: барлық ұяшық бос",
+            "is_correct": false
+          },
+          {
+            "id": "6a133985-a78e-5998-966b-72146e1edb76",
+            "text": "7: әрқашан бүкіл кестені қарайды",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-ADS-10-C",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "first_subject",
+        "topic": "Графы и графовые алгоритмы",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "ADS-10",
+        "difficulty": "C",
+        "text": "Бағытталған графтың көршілері осы ретпен берілген: A:[B,C], B:[D], C:[D,E], D:[F], E:[F], F:[]. BFS A-дан басталады, төбе кезекке қосылғанда бірден белгіленеді. Дұрыс шығу реті және A→F ең қысқа жолының қабырға саны қандай?",
+        "explanation": "B,C бірінші қабатта, D,E екінші қабатта, F үшінші қабатта. Бірден белгілеу D мен F-ті қайталап қосудан сақтайды. Қашықтық 3.",
+        "choices": [
+          {
+            "id": "69a2b9c1-a53f-5bda-bcd8-864198ff7fac",
+            "text": "A,B,C,D,E,F; 3",
+            "is_correct": true
+          },
+          {
+            "id": "bea35c61-942d-5756-9134-9c2f19532a54",
+            "text": "A,B,D,F,C,E; 3",
+            "is_correct": false
+          },
+          {
+            "id": "5319400c-adf1-52ac-a559-20201c6e9c82",
+            "text": "A,C,E,F,B,D; 2",
+            "is_correct": false
+          },
+          {
+            "id": "d28a7996-865b-5e19-94fb-d9e6ef941609",
+            "text": "A,B,C,D,F,E; 4",
+            "is_correct": false
+          },
+          {
+            "id": "3418407b-a168-5ad6-aa60-600e05048a80",
+            "text": "A,B,C,D,E,F; 2",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-DB-06-B",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "B: применение нескольких условий. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Понятие функциональной зависимости и процесс выделения первичного ключа из потенциального ключа",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-06",
+        "difficulty": "B",
+        "text": "R(A,B,C) үшін тек A→B және B→C тәуелділіктері берілген. Тривиал тәуелділіктер мен осы екеуінің салдарларын ғана есептеңіз. Дұрыс тұжырымдарды таңдаңыз.",
+        "explanation": "A-дан B, одан C алынады, сондықтан A барлық атрибутты анықтайды және минимал кілт. B⁺={B,C}, C⁺={C}.",
+        "choices": [
+          {
+            "id": "17f74c40-123b-584d-b11c-983ab1fca1fc",
+            "text": "A⁺={A,B,C}",
+            "is_correct": true
+          },
+          {
+            "id": "9d09306c-76b6-5a11-8a06-e219c993736e",
+            "text": "B⁺={A,B,C}",
+            "is_correct": false
+          },
+          {
+            "id": "01889575-46ea-53a2-a568-3da506feadb1",
+            "text": "A — кандидат кілт",
+            "is_correct": true
+          },
+          {
+            "id": "e19878dc-b6e3-5ca6-908d-6d07a0e2c778",
+            "text": "B — кандидат кілт",
+            "is_correct": false
+          },
+          {
+            "id": "7c848053-5daf-5344-b881-b0c7c29dfd23",
+            "text": "A→C туындайды",
+            "is_correct": true
+          },
+          {
+            "id": "f13a50fd-24c6-532d-be56-884ea82304a2",
+            "text": "C→A міндетті түрде туындайды",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-DB-13-C",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Вложенные и связанные подзапросы SQL",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-13",
+        "difficulty": "C",
+        "text": "employees(id,dept_id,salary) жолдары: (1,10,100), (2,10,200), (3,20,300), (4,20,100). Сұраныс туралы дұрыс тұжырымдарды таңдаңыз.\n\n```sql\nSELECT e.id\nFROM employees e\nWHERE e.salary > (\n  SELECT AVG(x.salary)\n  FROM employees x\n  WHERE x.dept_id = e.dept_id\n)\nORDER BY e.id;\n```",
+        "explanation": "10-бөлім орташа мәні 150, 20-бөлімдікі 200. Өз бөлімінің орташасынан жоғары жалақысы барлар — 2 және 3; ішкі сұраныс корреляцияланған.",
+        "choices": [
+          {
+            "id": "28212bb0-0f2c-5fb5-bcf8-bbda4c0a0510",
+            "text": "Нәтиже id: 2 және 3",
+            "is_correct": true
+          },
+          {
+            "id": "4cf89b35-7a0a-51ec-9ad6-e5c196e98ab5",
+            "text": "Нәтиже id: тек 3",
+            "is_correct": false
+          },
+          {
+            "id": "10d74816-6499-5f18-906b-293d024cad4d",
+            "text": "Ішкі сұраныс сыртқы жолдың бөліміне тәуелді",
+            "is_correct": true
+          },
+          {
+            "id": "80e9b3df-b0b2-5f65-96fb-006d1f3768b5",
+            "text": "Екі бөлімнің орташа жалақылары тиісінше 150 және 200",
+            "is_correct": true
+          },
+          {
+            "id": "f9d5173b-fd23-5592-a3d5-98622fc7f396",
+            "text": "Ішкі AVG әр жол үшін барлық бөлімді бірге есептейді",
+            "is_correct": false
+          },
+          {
+            "id": "3a804387-5b2c-5060-abaa-5d4eb41e317e",
+            "text": "Нәтиже id: 1 және 4",
+            "is_correct": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADD-DB-15-C",
+      "origin": {
+        "kind": "authored",
+        "author": "SAQBol / AI-assisted editorial, 2026-12-11"
+      },
+      "review": {
+        "reason": "Авторское дополнение отсутствующей квоты; не вопрос НЦТ.",
+        "difficulty_basis": "C: многошаговый анализ. Уровень — редакторская гипотеза, не официальная оценка НЦТ и не результат калибровки."
+      },
+      "payload": {
+        "subject": "second_subject",
+        "topic": "Методы проектирования баз данных. Нормализация таблиц – 0, 1, 2, 3 НФ. Денормализация",
+        "language": "kk",
+        "usage": "exam",
+        "exam_topic_code": "DB-15",
+        "difficulty": "C",
+        "text": "R(student_id,course_id,student_name,grade) қатынасы 1НФ-та. Жалғыз кандидат кілт (student_id,course_id). Тәуелділіктер student_id→student_name және (student_id,course_id)→grade. Басқа тәуелділік жоқ. Дұрыс тұжырымдарды таңдаңыз.",
+        "explanation": "student_name тек student_id-ге тәуелді, сондықтан бастапқы қатынас 2НФ-та емес. Бөлу есім қайталануын ажыратады; ортақ student_id Student қатынасының кілті болғандықтан қосу жоғалтусыз. Қалған тәуелділіктер толық кілттен шығады.",
+        "choices": [
+          {
+            "id": "166bce0e-eb9a-5932-aeea-02b28e81ed6f",
+            "text": "student_name кілттің бір бөлігіне тәуелді",
+            "is_correct": true
+          },
+          {
+            "id": "a2209d59-8233-5088-b97d-ff9c8e0c8dc2",
+            "text": "Бастапқы R 2НФ-та",
+            "is_correct": false
+          },
+          {
+            "id": "be829a2d-ce83-5db5-879d-7c625cfea386",
+            "text": "Student(student_id,student_name) және Enrolment(student_id,course_id,grade) түрінде бөлу жартылай тәуелділікті ажыратады",
+            "is_correct": true
+          },
+          {
+            "id": "38146ff4-cb6c-5f6c-a754-bdc8a56e087b",
+            "text": "Берілген тәуелділіктер бойынша екі жаңа қатынас 3НФ талабына сай",
+            "is_correct": true
+          },
+          {
+            "id": "57edca5a-f2dd-59e7-91c9-fd56d7a217bd",
+            "text": "grade тек student_id-ге тәуелді",
+            "is_correct": false
+          },
+          {
+            "id": "db0af7d4-92f9-5186-8a3e-6997937bc495",
+            "text": "Кез келген бөлу міндетті түрде дерек жоғалтады",
+            "is_correct": false
+          }
+        ]
+      }
+    }
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL 15 — Constraints",
+      "url": "https://www.postgresql.org/docs/15/ddl-constraints.html"
+    },
+    {
+      "title": "SQL Server — Page and extent architecture",
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/pages-and-extents-architecture-guide?view=sql-server-ver16"
+    },
+    {
+      "title": "C++ — std::queue",
+      "url": "https://en.cppreference.com/cpp/container/queue"
+    },
+    {
+      "title": "C++ — floating-integral conversions",
+      "url": "https://en.cppreference.com/cpp/language/implicit_conversion"
+    }
+  ]
+}

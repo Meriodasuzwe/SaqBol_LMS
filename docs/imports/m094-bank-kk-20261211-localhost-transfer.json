@@ -1,0 +1,582 @@
+{
+  "package_id": "m094-bank-kk-20261211-v1",
+  "mode": "apply",
+  "items": 60,
+  "would_create": 60,
+  "created": 60,
+  "reused": 0,
+  "targets": [
+    {
+      "item_id": "ALG-001",
+      "bank_id": 57,
+      "request_id": "61162d0c-022f-5613-b236-2295f063a3bf"
+    },
+    {
+      "item_id": "ALG-002",
+      "bank_id": 58,
+      "request_id": "e666ff92-0a8c-52c1-bdf0-67168a048367"
+    },
+    {
+      "item_id": "ALG-003",
+      "bank_id": 59,
+      "request_id": "e6c04085-f1d8-5279-8c8f-98ec6ad46ac8"
+    },
+    {
+      "item_id": "ALG-004",
+      "bank_id": 60,
+      "request_id": "dcc4303e-f445-5e27-a88c-ee7f4e02c5e9"
+    },
+    {
+      "item_id": "ALG-005",
+      "bank_id": 61,
+      "request_id": "2a333f29-caa2-57a0-ab4c-91e818574867"
+    },
+    {
+      "item_id": "ALG-006",
+      "bank_id": 62,
+      "request_id": "fe254846-a5cc-50e0-9c46-7237f559473b"
+    },
+    {
+      "item_id": "ALG-007",
+      "bank_id": 63,
+      "request_id": "728c992d-96c1-5a71-a0eb-f0679098cb73"
+    },
+    {
+      "item_id": "ALG-008",
+      "bank_id": 64,
+      "request_id": "d02db6f5-15f5-5a7e-a2b4-abc881434409"
+    },
+    {
+      "item_id": "ALG-009",
+      "bank_id": 65,
+      "request_id": "24e802ed-ac22-52df-8121-8269ebe1fd33"
+    },
+    {
+      "item_id": "ALG-010",
+      "bank_id": 66,
+      "request_id": "af6cd281-0e3f-5d28-8496-18d6fcce8801"
+    },
+    {
+      "item_id": "ALG-011",
+      "bank_id": 67,
+      "request_id": "562f7438-fd16-5090-bad7-d98d4011d18b"
+    },
+    {
+      "item_id": "ALG-012",
+      "bank_id": 68,
+      "request_id": "653b69a9-0f66-5d40-8edf-5a664ecb6dd9"
+    },
+    {
+      "item_id": "ALG-013",
+      "bank_id": 69,
+      "request_id": "d8920742-0f11-52ab-ae4b-00358b980b63"
+    },
+    {
+      "item_id": "ALG-014",
+      "bank_id": 70,
+      "request_id": "4229036b-1073-5cb6-b28a-1987c0bb9a29"
+    },
+    {
+      "item_id": "ALG-015",
+      "bank_id": 71,
+      "request_id": "c02aa475-3a82-58c0-8592-96e5368a8b53"
+    },
+    {
+      "item_id": "ALG-016",
+      "bank_id": 72,
+      "request_id": "edc928a8-9629-5c43-be28-8e722651f4a7"
+    },
+    {
+      "item_id": "ALG-017",
+      "bank_id": 73,
+      "request_id": "b82c98d4-35f2-5f20-8790-b5478695a510"
+    },
+    {
+      "item_id": "ALG-018",
+      "bank_id": 74,
+      "request_id": "df2baea8-bf97-52ff-9567-5a1461bfc124"
+    },
+    {
+      "item_id": "ALG-019",
+      "bank_id": 75,
+      "request_id": "b5cec491-19c2-57e8-9fd0-8af40bba0679"
+    },
+    {
+      "item_id": "ALG-020",
+      "bank_id": 76,
+      "request_id": "16249b7f-6344-51a9-8d13-189993d1f07e"
+    },
+    {
+      "item_id": "ALG-021",
+      "bank_id": 77,
+      "request_id": "e04b4b14-ec44-5aa5-b5e9-d3d6cc183d77"
+    },
+    {
+      "item_id": "ALG-022",
+      "bank_id": 78,
+      "request_id": "e9ddad12-315a-5b55-aad9-7bf3cf54cf79"
+    },
+    {
+      "item_id": "ALG-023",
+      "bank_id": 79,
+      "request_id": "e25f4213-7fae-5b59-bb68-5f181b234918"
+    },
+    {
+      "item_id": "ALG-024",
+      "bank_id": 80,
+      "request_id": "a93828f2-f417-5895-9bf6-1e9869266646"
+    },
+    {
+      "item_id": "ALG-025",
+      "bank_id": 81,
+      "request_id": "6305d7e0-efa0-5304-922c-305782128ea1"
+    },
+    {
+      "item_id": "ALG-026",
+      "bank_id": 82,
+      "request_id": "9b5f0aaf-9fd0-5a7a-8eb4-1941823eeb82"
+    },
+    {
+      "item_id": "ALG-027",
+      "bank_id": 83,
+      "request_id": "fe9eb8b2-65c8-5aa2-9524-1385cc0de53b"
+    },
+    {
+      "item_id": "ALG-028",
+      "bank_id": 84,
+      "request_id": "25102de6-ed1f-59e2-9e43-80b15ff36655"
+    },
+    {
+      "item_id": "ALG-029",
+      "bank_id": 85,
+      "request_id": "b0f36ea3-dbfa-5d3e-9aff-674f77bf0cee"
+    },
+    {
+      "item_id": "ALG-030",
+      "bank_id": 86,
+      "request_id": "b0e658c7-0e36-55ce-80ff-9328061d4c06"
+    },
+    {
+      "item_id": "DB-001",
+      "bank_id": 87,
+      "request_id": "9c911d38-b146-5fcb-8336-23cfc9ce4162"
+    },
+    {
+      "item_id": "DB-002",
+      "bank_id": 88,
+      "request_id": "e40d977c-cd0c-534d-b687-5decb0964acd"
+    },
+    {
+      "item_id": "DB-003",
+      "bank_id": 89,
+      "request_id": "eb84a575-93c1-5099-9590-cbe090c53175"
+    },
+    {
+      "item_id": "DB-004",
+      "bank_id": 90,
+      "request_id": "d1ed0398-2997-5e2c-a63a-79ad08748963"
+    },
+    {
+      "item_id": "DB-005",
+      "bank_id": 91,
+      "request_id": "49a67ddb-48b3-5464-a049-511df572a3b7"
+    },
+    {
+      "item_id": "DB-006",
+      "bank_id": 92,
+      "request_id": "88e43566-ac40-582e-93ed-54da0e5212d1"
+    },
+    {
+      "item_id": "DB-007",
+      "bank_id": 93,
+      "request_id": "db292d43-19f1-5b7d-be56-93fd9ce4dfca"
+    },
+    {
+      "item_id": "DB-008",
+      "bank_id": 94,
+      "request_id": "64da4a08-9738-5efd-a96b-0055e8bc9d6c"
+    },
+    {
+      "item_id": "DB-009",
+      "bank_id": 95,
+      "request_id": "701537ce-8877-51d9-897b-d3395c622d04"
+    },
+    {
+      "item_id": "DB-010",
+      "bank_id": 96,
+      "request_id": "13d95971-3834-5c34-a69b-08b0cbc93202"
+    },
+    {
+      "item_id": "DB-011",
+      "bank_id": 97,
+      "request_id": "f903135c-609e-5102-b056-6745fb822ceb"
+    },
+    {
+      "item_id": "DB-012",
+      "bank_id": 98,
+      "request_id": "eafc1155-7952-5279-b43d-5cb790473663"
+    },
+    {
+      "item_id": "DB-013",
+      "bank_id": 99,
+      "request_id": "58efece4-e402-56f7-9f13-aede970e49f0"
+    },
+    {
+      "item_id": "DB-014",
+      "bank_id": 100,
+      "request_id": "3d7ae66b-81ea-5e9a-ba11-2142fc0d37f6"
+    },
+    {
+      "item_id": "DB-015",
+      "bank_id": 101,
+      "request_id": "e40dff7a-14f0-5cd1-a7b3-510d02f560ee"
+    },
+    {
+      "item_id": "DB-016",
+      "bank_id": 102,
+      "request_id": "037896a4-88d3-5987-85b2-70e4236dd1f4"
+    },
+    {
+      "item_id": "DB-017",
+      "bank_id": 103,
+      "request_id": "9e6f2c2f-e6b7-5871-af28-f13a246724cd"
+    },
+    {
+      "item_id": "DB-018",
+      "bank_id": 104,
+      "request_id": "1cece6ad-b44a-5014-bb67-c4a87266968e"
+    },
+    {
+      "item_id": "DB-019",
+      "bank_id": 105,
+      "request_id": "c4afc784-65f1-51b5-bb97-c98b315f9711"
+    },
+    {
+      "item_id": "DB-020",
+      "bank_id": 106,
+      "request_id": "95c824ed-8ae7-53f4-acc0-ab505158d0bf"
+    },
+    {
+      "item_id": "ADD-ADS-01-B",
+      "bank_id": 107,
+      "request_id": "47e10faa-322c-5b37-a69b-a49caa6dde4b"
+    },
+    {
+      "item_id": "ADD-ADS-03-A",
+      "bank_id": 108,
+      "request_id": "206fb03f-a985-599e-9768-793fcc7f6a7f"
+    },
+    {
+      "item_id": "ADD-ADS-06-C",
+      "bank_id": 109,
+      "request_id": "0e6e2e60-ad48-5983-bf03-8dbce55359d6"
+    },
+    {
+      "item_id": "ADD-ADS-07-C1",
+      "bank_id": 110,
+      "request_id": "a018cd5e-eae8-5c9e-95fd-6745315e66c8"
+    },
+    {
+      "item_id": "ADD-ADS-07-C2",
+      "bank_id": 111,
+      "request_id": "384234eb-2d2f-5a7c-a070-cd09039dd6f5"
+    },
+    {
+      "item_id": "ADD-ADS-08-C",
+      "bank_id": 112,
+      "request_id": "1259c2ca-2b93-5d29-8108-5aae0df19842"
+    },
+    {
+      "item_id": "ADD-ADS-10-C",
+      "bank_id": 113,
+      "request_id": "85aff79c-4420-521c-85a2-fd91edf10417"
+    },
+    {
+      "item_id": "ADD-DB-06-B",
+      "bank_id": 114,
+      "request_id": "aab64baa-e66e-5021-87fd-5e23d5e6896b"
+    },
+    {
+      "item_id": "ADD-DB-13-C",
+      "bank_id": 115,
+      "request_id": "ab761000-ec6e-5129-bf69-7a6e2c74eea9"
+    },
+    {
+      "item_id": "ADD-DB-15-C",
+      "bank_id": 116,
+      "request_id": "d9a21574-5ae8-5c5a-9a98-97b2c16c0c38"
+    }
+  ],
+  "source_unchanged": true,
+  "source_digest": "b7b0aa43275695a6e14daaa37cb176752ef35f3c31bc3d1599a77463df7725d0",
+  "bank_total": 64,
+  "kk_ready": true,
+  "kk_missing": 0,
+  "quotas": [
+    {
+      "code": "ADS-01",
+      "level": "A",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-01",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "ADS-02",
+      "level": "A",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-02",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "ADS-03",
+      "level": "A",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-03",
+      "level": "B",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-04",
+      "level": "A",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-04",
+      "level": "B",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-05",
+      "level": "A",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "ADS-05",
+      "level": "B",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-06",
+      "level": "A",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-06",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "ADS-06",
+      "level": "C",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "ADS-07",
+      "level": "B",
+      "required": 1,
+      "available": 3,
+      "missing": 0
+    },
+    {
+      "code": "ADS-07",
+      "level": "C",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-08",
+      "level": "B",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-08",
+      "level": "C",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-09",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "ADS-09",
+      "level": "C",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-10",
+      "level": "B",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "ADS-10",
+      "level": "C",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-01",
+      "level": "A",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-02",
+      "level": "B",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-03",
+      "level": "A",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-04",
+      "level": "A",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-05",
+      "level": "A",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-06",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-07",
+      "level": "B",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-08",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-09",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-10",
+      "level": "B",
+      "required": 2,
+      "available": 3,
+      "missing": 0
+    },
+    {
+      "code": "DB-11",
+      "level": "B",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-12",
+      "level": "A",
+      "required": 1,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-13",
+      "level": "C",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-14",
+      "level": "C",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    },
+    {
+      "code": "DB-15",
+      "level": "C",
+      "required": 2,
+      "available": 2,
+      "missing": 0
+    },
+    {
+      "code": "DB-16",
+      "level": "C",
+      "required": 1,
+      "available": 1,
+      "missing": 0
+    }
+  ],
+  "existing_rows_unchanged": true,
+  "existing_rows": 4,
+  "repeat_created": 0,
+  "repeat_reused": 60,
+  "exam_source_mode": "legacy_quiz",
+  "package_checksum": "018a1d9603258f229fee43cbd692f849b3bdd5135fc5ff6241c58d0e8c93885f"
+}

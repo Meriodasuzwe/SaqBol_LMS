@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import timedelta
 import os
+import json
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -277,3 +278,11 @@ TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN')
 # AI is opt-in; disabling it must not block the core learning workflows.
 AI_ENABLED = os.environ.get('AI_ENABLED', 'False').lower() in ('true', '1', 'yes')
 AI_SERVICE_URL = os.environ.get('AI_SERVICE_URL', 'http://ai_service:8000').rstrip('/')
+
+# Explicit per-profile opt-in; deployments without the variable keep fixed Quiz.
+# Invalid JSON is intentionally passed as an invalid mapping so exam_config
+# blocks the affected profiles instead of silently changing the content source.
+try:
+    EXAM_SOURCE_MODES = json.loads(os.environ.get('EXAM_SOURCE_MODES', '{}'))
+except json.JSONDecodeError:
+    EXAM_SOURCE_MODES = None
