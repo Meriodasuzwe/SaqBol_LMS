@@ -9,7 +9,7 @@ import Navbar from '../../src/Navbar.jsx';
 import api from '../../src/api';
 import './preview.css';
 
-function DevPanel() {
+function DevPanel({ bankMode }) {
     const location = useLocation();
     const attemptId = location.pathname.match(/^\/exams\/attempts\/([^/]+)/)?.[1];
     const [message, setMessage] = useState('');
@@ -23,7 +23,7 @@ function DevPanel() {
             if (!response.ok) throw new Error();
             setMessage(command === 'deadline_in_five_seconds'
                 ? 'Тестовый дедлайн установлен. Обновите страницу: сервер завершит попытку по сохранённым ответам через 5 секунд.'
-                : 'Следующий указанный запрос проверит выбранный сбой транспорта.');
+                : command === 'fill_bank' ? 'Искусственный банк заполнен. Обновите страницу выбора формата.' : command === 'mutate_bank' ? 'Изменены только искусственные записи банка. Снимки попыток не изменялись.' : 'Следующий указанный запрос проверит выбранный сбой транспорта.');
         } catch { setMessage('Команда стенда не выполнена. Для дедлайна нужна активная попытка.'); }
     }
     async function readState() {
@@ -39,6 +39,7 @@ function DevPanel() {
         <summary>Инструменты разработки · изолированный стенд</summary>
         <p>Настоящие API и оценивание работают в одноразовой SQLite. Данные исчезнут при остановке процесса. Это служебная панель, она не входит в приложение.</p>
         <div className="flex flex-wrap gap-2">
+            {bankMode && <><button type="button" className="btn btn-sm" onClick={() => control('fill_bank')}>Заполнить искусственный банк</button><button type="button" className="btn btn-sm" onClick={() => control('mutate_bank')}>Изменить искусственный банк</button></>}
             <button type="button" className="btn btn-sm" onClick={readState}>Прочитать сохранённое состояние</button>
             <button type="button" className="btn btn-sm" onClick={() => control('offline_saves')}>Включить / выключить обрыв сохранений</button>
             <button type="button" className="btn btn-sm" onClick={() => control('lose_next_save_response')}>Потерять ответ сохранения</button>
@@ -54,6 +55,7 @@ function DevPanel() {
 
 function Preview() {
     const [authenticated, setAuthenticated] = useState(false);
+    const [bankMode, setBankMode] = useState(false);
     const [error, setError] = useState('');
     useEffect(() => {
         let live = true;
@@ -69,7 +71,7 @@ function Preview() {
             });
             localStorage.setItem('access', data.access);
             localStorage.setItem('refresh', data.refresh);
-            if (live) setAuthenticated(true);
+            if (live) { setBankMode(fixture.bank_mode === true); setAuthenticated(true); }
         }
         login().catch(() => { if (live) setError('Не удалось войти в изолированный стенд. Проверьте процесс превью.'); });
         return () => { live = false; };
@@ -95,7 +97,7 @@ function Preview() {
                     <Link className="link link-primary" to="/exams">Вернуться к пробному тестированию</Link>
                 </div>} />
             </Routes></main>
-            <DevPanel />
+            <DevPanel bankMode={bankMode} />
         </BrowserRouter>}
         <ToastContainer position="bottom-right" autoClose={4000} />
     </div>;
