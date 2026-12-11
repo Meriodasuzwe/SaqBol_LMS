@@ -12,6 +12,8 @@ const tests = dirname(fileURLToPath(import.meta.url));
 const frontend = resolve(tests, '..');
 const core = resolve(frontend, '../core_service');
 const quizRecovery = process.argv.includes('--quiz-recovery');
+const bankPreview = process.argv.includes('--bank');
+if (quizRecovery && bankPreview) throw new Error('Choose only one isolated preview mode.');
 const root = resolve(tests, quizRecovery ? 'quiz-recovery-preview' : 'exam-preview');
 const port = Number(process.argv[2] || 4181);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid preview port.');
@@ -21,7 +23,7 @@ const backend = spawn('docker', [
     'run', '--rm', '-i', '--name', containerName, '--pull', 'never', '--network', 'none', '--read-only',
     '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m',
     '--mount', `type=bind,source=${core},target=/source,readonly`,
-    '--entrypoint', 'python', 'saqbol_lms-core_service:latest', quizRecovery ? '/source/tests/run_quiz_recovery_preview.py' : '/source/tests/run_exam_preview.py',
+    '--entrypoint', 'python', 'saqbol_lms-core_service:latest', quizRecovery ? '/source/tests/run_quiz_recovery_preview.py' : bankPreview ? '/source/tests/run_exam_bank_preview.py' : '/source/tests/run_exam_preview.py',
 ], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
 
 let sequence = 0, server, closing = false, backendReady = false, backendFinished = false, shutdownPromise;
@@ -163,7 +165,7 @@ process.once('SIGTERM', shutdown);
 
 try {
     const fixture = await ready;
-    if (!fixture.isolated || fixture.course_id !== 901) throw new Error('Unexpected backend fixture.');
+    if (!fixture.isolated || fixture.course_id !== 901 || (bankPreview && !fixture.bank_mode)) throw new Error('Unexpected backend fixture.');
     server = await createServer({
         configFile: false, envDir: false, envPrefix: '__SAQBOL_ROUNDTRIP_UNUSED_ENV__',
         root, publicDir: false, cacheDir: resolve(root, '.vite-cache'),
@@ -188,7 +190,7 @@ try {
                                 faults[data.command] = data.command === 'offline_saves' ? !faults[data.command] : true;
                                 return json(response, 200, { isolated: true, armed: data.command });
                             }
-                            if (data?.command === 'deadline_in_five_seconds') {
+                            if (data?.command === 'deadline_in_five_seconds' || (bankPreview && ['fill_bank','mutate_bank','audit_attempt'].includes(data?.command))) {
                                 const result = await callBackend({ control: data.command, attempt_id: data.attempt_id });
                                 return json(response, result.status, result.data);
                             }
