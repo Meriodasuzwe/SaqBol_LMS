@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Clock3, Check, BookOpen, RotateCcw } from 'lucide-react';
 import api from '../api';
-import { DemoNotice, ExamLoading, formatDate } from './ExamPrimitives';
+import { DemoNotice, ExamDialog, ExamLoading, formatDate } from './ExamPrimitives';
+
+function resumableRows(data, configurationId) {
+  if (!Array.isArray(data?.results) || data.results.some(row => typeof row?.id !== 'string' || row.status !== 'active' || row.configuration?.id !== configurationId)) throw new Error('Invalid active-attempt response');
+  return data.results;
+}
 
 function AttemptList({ type, c, language }) {
   const [data, setData] = useState({ results: [], next_offset: null });
@@ -43,6 +48,9 @@ export default function ExamSetup({ c, language }) {
   const [error, setError] = useState(false);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
+  const [resumeState, setResumeState] = useState(null);
+  const [resumeReload, setResumeReload] = useState(0);
+  const [confirmNew, setConfirmNew] = useState(null);
   const startIds = useRef(new Map());
   const startBusy = useRef(false);
   const settingsRef = useRef(null);
@@ -58,14 +66,38 @@ export default function ExamSetup({ c, language }) {
   const selected = configurations.find(config => config.id === selectedId);
   const demo = configurations.find(config => config.is_demo && config.available);
   const formats = configurations.filter(config => !config.is_demo);
-  const start = async () => {
-    if (startBusy.current || !selected?.available) return;
+  useEffect(() => {
+    if (!selectedId) return;
+    let live = true;
+    setConfirmNew(null);
+    setResumeState({configurationId:selectedId, state:'loading'});
+    api.get('exams/attempts/', {params:{status:'active', configuration_id:selectedId}}).then(({data}) => {
+      const items=resumableRows(data,selectedId);
+      if(live)setResumeState({configurationId:selectedId,state:'ready',items});
+    }).catch(() => {if(live)setResumeState({configurationId:selectedId,state:'error'})});
+    return () => {live=false};
+  }, [selectedId,resumeReload]);
+  const resumeReady=resumeState?.configurationId===selectedId&&resumeState.state==='ready';
+  const resumeFailed=resumeState?.configurationId===selectedId&&resumeState.state==='error';
+  const existing=resumeReady?resumeState.items[0]:null;
+  const start = async (confirmed=false) => {
+    if (startBusy.current || !selected?.available || !resumeReady) return;
     startBusy.current = true; setStarting(true); setStartError('');
-    if (!startIds.current.has(selected.id)) startIds.current.set(selected.id, crypto.randomUUID());
+    let checked=false;
     try {
+      // Recheck on click: an attempt may have been started in another tab.
+      const {data:activeData}=await api.get('exams/attempts/',{params:{status:'active',configuration_id:selected.id}});
+      const items=resumableRows(activeData,selected.id);
+      checked=true;setResumeState({configurationId:selected.id,state:'ready',items});
+      if(items.length&&(!confirmed||confirmNew?.configurationId!==selected.id)){
+        setConfirmNew({configurationId:selected.id,attempt:items[0]});return;
+      }
+      if (!startIds.current.has(selected.id)) startIds.current.set(selected.id, crypto.randomUUID());
       const { data } = await api.post('exams/attempts/', { configuration_id: selected.id, request_id: startIds.current.get(selected.id) });
+      setConfirmNew(null);
       navigate('/exams/attempts/' + data.id + (data.status === 'completed' ? '/result' : ''));
     } catch (failure) {
+      if(!checked){setResumeState({configurationId:selected.id,state:'error'});setConfirmNew(null);return;}
       const detail = failure.response?.data?.configuration_id;
       setStartError(typeof detail === 'string' ? detail : c.startError);
     } finally { startBusy.current = false; setStarting(false); }
@@ -90,11 +122,21 @@ export default function ExamSetup({ c, language }) {
             <p className="exam-rules">{c.rules} {selected.duration_seconds !== null && c.timerRule}</p>
             {!selected.available && <p className="exam-notice">{selected.unavailable_reason || c.notAvailable}</p>}
             {startError && <p className="exam-notice is-error" role="alert">{startError}</p>}
-            <div className="exam-start-actions"><span><Clock3 size={17} aria-hidden="true" />{selected.duration_seconds === null ? c.noTimer : selected.duration_seconds / 60 + ' ' + c.minutes}</span><button className="exam-button exam-button-primary" disabled={starting || !selected.available} onClick={start}>{starting ? c.starting : c.start}<ArrowRight size={18} aria-hidden="true" /></button></div>
+            {existing&&<div className="exam-resume-prompt"><strong>{c.existingAttempt}</strong><p>{c.resumeHint}</p><p className="exam-muted">{c.startDate}: {formatDate(existing.started_at,language)}{existing.deadline&&<> · {c.timerRule}</>}</p></div>}
+            {resumeFailed&&<div className="exam-notice is-error" role="alert"><p>{c.resumeCheckError}</p><button type="button" className="exam-button" onClick={()=>setResumeReload(n=>n+1)}>{c.retry}</button></div>}
+            <div className="exam-start-actions"><span><Clock3 size={17} aria-hidden="true" />{selected.duration_seconds === null ? c.noTimer : selected.duration_seconds / 60 + ' ' + c.minutes}</span><div className="exam-start-buttons">
+              {existing&&<Link className="exam-button exam-button-primary" to={'/exams/attempts/'+existing.id}>{c.resume}<ArrowRight size={18} aria-hidden="true" /></Link>}
+              <button type="button" className={'exam-button'+(existing?' exam-button-quiet':' exam-button-primary')} disabled={starting || !selected.available || !resumeReady} onClick={()=>start(false)}>{starting ? c.starting : !resumeReady&&!resumeFailed ? c.checkingAttempts : existing ? c.newAttempt : c.start}{!existing&&<ArrowRight size={18} aria-hidden="true" />}</button>
+            </div></div>
           </section>
         </> : <p className="exam-notice">{c.notAvailable}</p>}
       </>}
     </section>
+    <ExamDialog open={!!confirmNew} title={c.newAttemptTitle} onClose={()=>setConfirmNew(null)} locked={starting} closeLabel={c.close}>
+      <p>{c.newAttemptHint}</p>{confirmNew?.attempt.deadline&&<p>{c.timerRule}</p>}
+      {startError&&<p role="alert">{startError}</p>}
+      <div className="exam-dialog-actions"><button type="button" className="exam-button" disabled={starting} onClick={()=>start(true)}>{starting?c.starting:c.confirmNewAttempt}</button><Link className="exam-button exam-button-primary" to={'/exams/attempts/'+confirmNew?.attempt.id} onClick={event=>{if(starting)event.preventDefault();else setConfirmNew(null)}}>{c.resume}</Link></div>
+    </ExamDialog>
     <details className="exam-history"><summary><BookOpen size={19} aria-hidden="true" />{c.history}</summary><AttemptList type="completed" c={c} language={language} /></details>
   </div>;
 }
