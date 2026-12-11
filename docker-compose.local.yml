@@ -8,3 +8,5 @@ services:
       CORS_ALLOWED_ORIGINS: http://localhost,http://127.0.0.1
       CORS_ALLOW_ALL_ORIGINS: "False"
       FRONTEND_URL: http://localhost
+      # Only the populated Kazakh M094 pool is enabled locally.
+      EXAM_SOURCE_MODES: '{"m094_profile_kk_v1":"question_bank"}'
