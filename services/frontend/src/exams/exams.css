@@ -269,3 +269,5 @@
 @media (prefers-reduced-motion: reduce) {
   .exam-page *, .exam-dialog * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+.exam-resume-prompt{margin-top:20px;padding-block:16px;border-block:1px solid var(--exam-line)}.exam-resume-prompt p{max-width:70ch;margin-top:8px;line-height:1.6}.exam-start-buttons{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}.exam-start-buttons .exam-button{white-space:normal;text-align:center}@media(max-width:600px){.exam-start-buttons{width:100%;flex-direction:column}.exam-start-buttons .exam-button{width:100%}}
