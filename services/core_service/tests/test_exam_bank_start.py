@@ -2,6 +2,7 @@
 from copy import deepcopy
 from collections import Counter
 from datetime import timedelta
+from random import Random
 from unittest.mock import patch
 from uuid import uuid4
 import pytest
@@ -41,6 +42,74 @@ def graph(settings):
 
 def start(client, key=None):
     return client.post(START,{'configuration_id':CONFIG,'request_id':str(key or uuid4())},format='json')
+
+
+def draw(client):
+    # Identical entropy at every start makes accidental repeats reproducible.
+    with patch('quizzes.exam_bank_selection.SystemRandom', return_value=Random(42)):
+        response = start(client)
+    assert response.status_code == 201, response.content
+    snapshot = ExamAttempt.objects.get(pk=response.data['id']).content_snapshot
+    ids = {q['source_bank_id'] for q in snapshot['questions']}
+    assert len(ids) == len(snapshot['questions']) == 50
+    assert Counter((q['exam_topic_code'], q['difficulty']) for q in snapshot['questions']) == {
+        (rule['code'], level): count for rule in TOPIC_RULES for level, count in rule['quotas'].items()
+    }
+    return ids
+
+
+def test_new_starts_rotate_unseen_then_oldest_within_each_quota(graph):
+    client, _, _, _ = graph
+    # Every cell has quota + 2 candidates, enough for two disjoint exams.
+    first = draw(client)
+    second = draw(client)
+    assert len(first & second) == 0
+    third = draw(client)
+    assert not second & third
+    assert first | second | third == set(BankQuestion.objects.values_list('pk', flat=True))
+    singles = set(BankQuestion.objects.filter(exam_topic_code='DB-01').values_list('pk', flat=True))
+    fourth = draw(client)
+    assert fourth & singles == first & singles
+
+
+def test_minimum_pool_repeats_only_necessary_items_and_prioritizes_additions(graph):
+    client, _, _, _ = graph
+    first = draw(client)
+    BankQuestion.objects.exclude(pk__in=first).update(exam_status='draft')
+    assert draw(client) == first
+    extra = BankQuestion.objects.filter(exam_topic_code='DB-02', exam_status='draft').last()
+    extra.exam_status = 'approved'
+    extra.save(update_fields=['exam_status'])
+    third = draw(client)
+    assert extra.pk in third and len(first & third) == 49
+    # With two seats for three candidates, the one omitted last time must return.
+    fourth = draw(client)
+    assert first - third <= fourth and len(third & fourth) == 49
+
+
+def test_completed_history_is_personal_and_scoped_to_bank_configuration(graph):
+    client, _, student, other = graph
+    first = draw(client)
+    attempt = ExamAttempt.objects.get(student=student)
+    finished = client.post(START + str(attempt.pk) + '/finish/', {
+        'request_id': str(uuid4()), 'revision': 0, 'answers': [],
+    }, format='json')
+    assert finished.status_code == 200, finished.content
+    client.force_authenticate(other)
+    assert draw(client) == first
+    client.force_authenticate(student)
+    assert not draw(client) & first
+
+
+@pytest.mark.parametrize('change', [
+    {'configuration_key': 'm094_profile_ru_v1'},
+    {'configuration_snapshot': {'content_source': 'legacy_quiz'}},
+])
+def test_unrelated_attempt_does_not_affect_selection(graph, change):
+    client, _, student, _ = graph
+    first = draw(client)
+    ExamAttempt.objects.filter(student=student).update(**change)
+    assert draw(client) == first
 
 def assert_redacted(value):
     if isinstance(value,dict):

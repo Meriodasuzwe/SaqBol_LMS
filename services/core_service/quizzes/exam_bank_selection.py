@@ -1,4 +1,4 @@
-"""Read-only preparation for dynamic exams. Does not replace live exam sources."""
+"""Bank validation and selection for exam starts and editorial previews."""
 from collections import defaultdict
 from copy import deepcopy
 from random import SystemRandom
@@ -80,8 +80,18 @@ def readiness(language):
     return pool(language)[1]
 
 
+def _sample_quota(rows, required, last_draw, rng):
+    if not last_draw:
+        return rng.sample(rows, required)
+    # Stable sorting keeps random tie breaks. Rank zero means never issued.
+    candidates = list(rows)
+    rng.shuffle(candidates)
+    candidates.sort(key=lambda row: last_draw.get(row.pk, 0))
+    return candidates[:required]
+
+
 @transaction.atomic
-def select_profile_content(language, *, rng=None):
+def select_profile_content(language, *, last_draw=None, rng=None):
     """Sample without replacement per topic/level; IDs are local to this snapshot.
 
     rng is a Python-only test seam. No public seed or answer-key override exists.
@@ -94,7 +104,8 @@ def select_profile_content(language, *, rng=None):
     selected = defaultdict(list)
     for rule in TOPIC_RULES:
         for difficulty, required in rule['quotas'].items():
-            selected[rule['subject']].extend(rng.sample(buckets[(rule['code'],difficulty)],required))
+            rows = buckets[(rule['code'], difficulty)]
+            selected[rule['subject']].extend(_sample_quota(rows, required, last_draw, rng))
     frozen, keys, next_choice = [], {'first_subject':{},'second_subject':{}}, 1
     for subject in ('first_subject','second_subject'):
         rng.shuffle(selected[subject])

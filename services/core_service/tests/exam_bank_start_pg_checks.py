@@ -75,7 +75,17 @@ def run_checks():
         pair=[future.result(timeout=30) for future in futures]
     assert [r[0] for r in pair]==[201,201] and pair[0][1]['id']!=pair[1][1]['id'],pair
     assert ExamAttempt.objects.count()==before+2 and len(sample_queries)==samples_before+2
-    observations.append({'case':'concurrent_explicit_new_bank_starts','statuses':[201,201],'attempts_created':2})
+    # The second concurrent start must see the first one's committed draw.
+    attempts = ExamAttempt.objects.filter(student=student, configuration_key=key).order_by('started_at', 'pk')
+    draws = []
+    for attempt in attempts:
+        assert_quotas(attempt.content_snapshot)
+        draws.append({q['source_bank_id'] for q in attempt.content_snapshot['questions']})
+    assert len(draws) == 3
+    assert not draws[0] & draws[1] and not draws[1] & draws[2]
+    assert set.union(*draws) == {row.pk for row in rows}
+    observations.append({'case':'concurrent_explicit_new_bank_starts','statuses':[201,201],'attempts_created':2,
+                         'consecutive_repeats':0,'covered_bank_ids':len(set.union(*draws))})
 
     # An exact pool makes the edited question necessary in every selection.
     for rule in TOPIC_RULES:
