@@ -68,6 +68,7 @@ def main():
             "tests/test_kt_integration.py",
             "tests/test_kt_variant_import.py",
             "tests/test_question_bank.py",
+            "tests/test_bank_import.py",
             "tests/test_exam_drafts.py",
             "tests/test_exam_bank_selection.py",
             "tests/test_exam_bank_start.py",
@@ -118,7 +119,8 @@ def main():
         return pytest.main([
             "-p", "django", "-p", "no:cacheprovider", "--ds=core.test_settings",
             "--confcutdir", str(work), "-v", "-s", "--tb=short",
-            *(["tests/test_exam_source_configuration.py"] if "--exam-source-config-only" in sys.argv else ["tests/test_exam_bank_start.py"] if "--exam-bank-start-only" in sys.argv else ["tests/test_exam_bank_selection.py"] if "--exam-bank-only" in sys.argv else ["tests/test_text_step_version.py"] if "--text-step-only" in sys.argv else [
+            *(["tests/test_bank_import.py"] if "--bank-import-only" in sys.argv else
+              ["tests/test_exam_source_configuration.py"] if "--exam-source-config-only" in sys.argv else ["tests/test_exam_bank_start.py"] if "--exam-bank-start-only" in sys.argv else ["tests/test_exam_bank_selection.py"] if "--exam-bank-only" in sys.argv else ["tests/test_text_step_version.py"] if "--text-step-only" in sys.argv else [
             "tests/test_training_audit.py", "tests/test_sql_selection_fixture.py",
             "tests/test_quiz_workflows.py",
             "tests/test_builder_atomic_save.py",
@@ -134,6 +136,7 @@ def main():
             "tests/test_kt_integration.py",
             "tests/test_kt_variant_import.py",
             "tests/test_question_bank.py",
+            "tests/test_bank_import.py",
             "tests/test_exam_drafts.py",
             "tests/test_exam_bank_selection.py",
             "tests/test_exam_bank_start.py",

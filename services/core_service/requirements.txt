@@ -11,3 +11,5 @@ pytest
 pytest-django
 google-auth==2.27.0
 stripe
+openpyxl==3.1.5
+defusedxml==0.7.1

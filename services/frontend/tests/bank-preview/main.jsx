@@ -15,6 +15,7 @@ let loseNextCreate=false,loseNextReview=false,failReviewRead=false,previewManage
 const fail=(status,data)=>{throw {response:{status,data}}};
 const client={
  async get(url){
+  if(url.includes('/bank/import/'))fail(404,{detail:'Use runBankPreview.mjs --excel'});
   if(url.includes('/exam-pool/')){
    if(!previewManager)fail(403,{detail:'Нет прав проверки'});
    if(readinessScenario==='error')fail(503,{detail:'Искусственная ошибка сводки'});
@@ -33,6 +34,7 @@ const client={
   return {data:{count:rows.length,results:structuredClone(rows),next:null,previous:null}};
  },
  async post(url,data,config){
+  if(url.includes('/bank/import/'))fail(404,{detail:'Use runBankPreview.mjs --excel'});
   const review=url.match(/bank\/(\d+)\/exam-review\/$/);
   if(review){
    if(!previewManager)fail(403,{detail:'Нет прав проверки'});
