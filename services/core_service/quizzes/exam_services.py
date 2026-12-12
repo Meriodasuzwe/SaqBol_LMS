@@ -9,8 +9,8 @@ import hashlib
 import json
 
 from django.contrib.auth import get_user_model
-from django.db import transaction
-from django.db.models import Prefetch
+from django.db import connection, transaction
+from django.db.models import Func, JSONField, Prefetch, Value
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
@@ -253,6 +253,29 @@ def _replay_start(attempt, data):
     return attempt, False, None
 
 
+def _bank_last_draw(user, configuration_key):
+    """Rank previous draws from oldest to newest, including unfinished exams."""
+    attempts = ExamAttempt.objects.filter(
+        student=user, configuration_key=configuration_key,
+        configuration_snapshot__content_source='question_bank',
+    ).order_by('started_at', 'pk')
+    if connection.vendor == 'postgresql':
+        # Return just the stable bank IDs, not full question/choice snapshots.
+        ids = Func('content_snapshot', Value('$.questions[*].source_bank_id'),
+                   function='jsonb_path_query_array', output_field=JSONField())
+        draws = attempts.values_list(ids, flat=True).iterator(chunk_size=128)
+    else:
+        snapshots = attempts.values_list('content_snapshot__questions', flat=True)
+        draws = ([q['source_bank_id'] for q in questions]
+                 for questions in snapshots.iterator(chunk_size=16))
+
+    last_draw = {}
+    for rank, bank_ids in enumerate(draws, start=1):
+        for bank_id in bank_ids:
+            last_draw[bank_id] = rank
+    return last_draw
+
+
 @transaction.atomic
 def start_attempt(user, data):
     existing = ExamAttempt.objects.select_for_update().filter(student=user, start_id=data['request_id']).first()
@@ -269,7 +292,8 @@ def start_attempt(user, data):
             return _replay_start(existing, data)
         from .exam_bank_selection import select_profile_content, InsufficientExamPool
         try:
-            content = select_profile_content(config['language'])
+            last_draw = _bank_last_draw(user, config['id'])
+            content = select_profile_content(config['language'], last_draw=last_draw)
         except InsufficientExamPool as error:
             # Editorial levels and invalid row IDs remain in the manager API.
             raise ValidationError({'configuration_id': _BANK_UNAVAILABLE}) from error

@@ -296,6 +296,12 @@ with tempfile.TemporaryDirectory(prefix='saqbol-reviewed-bank-') as temporary:
         redacted(response.data)
         keys.append(key);new_starts.append(saved);selections.append(tuple(q['source_bank_id'] for q in questions))
     check('five real starts each have exact quotas unique questions and no answer-key leak')
+    # Two draws of k out of n share at least max(0, 2k-n) items in each cell.
+    minimum = sum(max(0, 2*r['required'] - r['available']) for r in readiness('kk')['requirements'])
+    overlaps = [len(set(a) & set(b)) for a, b in zip(selections, selections[1:])]
+    check('consecutive exams share only quota-forced questions', overlaps == [minimum] * 4)
+    check('five exams cover every eligible question in this package', len(set().union(*selections)) == 60)
+    print(json.dumps({'minimum_overlap':minimum, 'consecutive_overlaps':overlaps}), flush=True)
     check('observed different random selections/order',len(set(selections))>1)
     observed_sets=len({frozenset(ids) for ids in selections})
     print(json.dumps({'observed_distinct_sets_in_5_starts':observed_sets,'not_a_guarantee_every_next_attempt_is_unique':True}),flush=True)
