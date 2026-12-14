@@ -1,5 +1,6 @@
 ﻿param(
-    [string]$Source = (Split-Path -Parent $PSScriptRoot)
+    [string]$Source = (Split-Path -Parent $PSScriptRoot),
+    [string]$CoreImage = 'saqbol_lms-core_service:latest'
 )
 $ErrorActionPreference = 'Stop'
 $runId = [Guid]::NewGuid().ToString('N').Substring(0, 12)
@@ -26,7 +27,7 @@ try {
     }
     if (-not $ready) { throw 'Disposable PostgreSQL did not become ready.' }
     $coreRequested = $true
-    docker run --rm --pull never --name $core --network $network --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount "type=bind,source=$Source,target=/source,readonly" --entrypoint python saqbol_lms-core_service:latest /source/tests/run_exam_lifecycle_concurrency.py
+    docker run --rm --pull never --name $core --network $network --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount "type=bind,source=$Source,target=/source,readonly" --entrypoint python $CoreImage /source/tests/run_exam_lifecycle_concurrency.py
     if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL exam lifecycle assertions failed.' }
 } finally {
     try {

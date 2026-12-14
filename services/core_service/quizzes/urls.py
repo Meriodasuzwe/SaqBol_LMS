@@ -1,6 +1,7 @@
 from .exam_bank_selection import BankExamReview, BankExamPool, BankExamSelection
 from .exam_drafts import ExamDraftList, ExamDraftDetail
 from .question_bank import BankList, BankDetail, BankMetadata
+from .bank_import import BankImportTemplate, BankImportPreview, BankImportConfirm
 from django.urls import path
 from .views import (
     QuizListView, # Общий список тестов, может использоваться для админки или общих целей
@@ -13,6 +14,9 @@ from .views import (
 )
 # Здесь будут определены все URL для тестов
 urlpatterns = [
+    path('bank/import/template/', BankImportTemplate.as_view(), name='bank-import-template'),
+    path('bank/import/preview/', BankImportPreview.as_view(), name='bank-import-preview'),
+    path('bank/import/confirm/', BankImportConfirm.as_view(), name='bank-import-confirm'),
     path('exam-drafts/', ExamDraftList.as_view(), name='exam-draft-list'),
     path('exam-drafts/<int:pk>/', ExamDraftDetail.as_view(), name='exam-draft-detail'),
     path('bank/exam-pool/', BankExamPool.as_view(), name='bank-exam-pool'),

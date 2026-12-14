@@ -1,0 +1,89 @@
+.qbi-actions,.qbi-head,.qbi-file,.qbi-plan,.qbi-done div,.qbi-busy {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.qbi-actions { flex-shrink:0 }
+.qbi-actions .btn,.qbi .btn { min-height:44px; height:auto; padding-block:9px; white-space:normal }
+.qbi {
+  --ink:var(--color-base-content);
+  --paper:var(--color-base-100);
+  --muted:color-mix(in srgb,var(--ink) 76%,var(--paper));
+  --accent:color-mix(in srgb,#2563eb 74%,var(--ink));
+  --line:color-mix(in srgb,var(--ink) 18%,var(--paper));
+  max-width:960px; margin-inline:auto; line-height:1.55; overflow-wrap:anywhere;
+  scroll-margin-block-start:90px; font-variant-numeric:tabular-nums;
+}
+.qbi .qb-back { cursor:pointer; min-height:40px }
+.qbi .qbi-head { justify-content:space-between; margin:20px 0 14px }
+.qbi .qbi-head+p { max-width:72ch; color:var(--muted) }
+.qbi .qbi-drop {
+  display:grid; justify-items:center; gap:6px; text-align:center; padding:48px 16px; margin-block:26px 18px;
+  border:1.5px dashed color-mix(in srgb,#2563eb 70%,var(--paper)); border-radius:14px;
+  background:color-mix(in srgb,#2563eb 4%,var(--paper));
+}
+.qbi .qbi-drop.is-over { border-style:solid; background:color-mix(in srgb,#2563eb 12%,var(--paper)) }
+.qbi-drop>svg,.qbi-file>svg,.qbi-done>svg { color:var(--accent) }
+.qbi-drop strong { font-size:1.18rem; margin-top:7px }
+.qbi-drop span,.qbi-row-num,.qbi-question span,.qbi-detail>p { font-size:.88rem; color:var(--muted) }
+.qbi-drop .btn { margin-top:14px }
+.qbi-help summary,.qbi-list summary { cursor:pointer }
+.qbi-help summary { font-weight:650; padding-block:10px }
+.qbi-help ul { padding-left:22px; list-style:disc; margin-bottom:10px }
+.qbi-help li { padding-block:4px }
+.qbi-help p { color:var(--muted) }
+.qbi-file { margin-block:24px; padding:10px 14px; background:var(--color-base-200); border-radius:10px }
+.qbi-file strong { flex:1; min-width:8rem }
+.qbi-busy { padding:18px 0 }
+.qbi-warning { padding:16px; background:color-mix(in srgb,var(--color-error) 9%,var(--paper)); border-radius:10px }
+.qbi-warning>*+* { margin-top:8px }
+.qbi-plan { justify-content:space-between; padding:8px 0 18px }
+.qbi-plan>div { flex:1 1 370px }
+.qbi-plan h2,.qbi-done h2 { margin-bottom:4px }
+.qbi-plan p { max-width:58ch; color:var(--muted) }
+.qbi-list { scroll-margin-top:96px }
+.qb .qbi :is(h1,.qbi-result,.qbi-list):focus-visible { outline:2px solid var(--accent); outline-offset:5px; border-radius:4px }
+.qbi-count { padding:8px 4px; font-size:.9rem; color:var(--muted); border-bottom:1px solid var(--line) }
+.qbi-list summary>svg { grid-column:-2; grid-row:1 }
+.qbi-filters { display:flex; flex-wrap:wrap; column-gap:18px; margin-block:12px 0; border-bottom:1px solid var(--line) }
+.qbi-filters button { cursor:pointer; min-height:44px; border-bottom:3px solid transparent; font-size:.92rem; font-weight:600; color:var(--muted) }
+.qbi-filters button:hover,.qbi-filters button[aria-pressed=true] { color:var(--accent); border-color:currentColor }
+.qbi-filters b { margin-left:3px }
+.qbi-list>ul>li { border-bottom:1px solid var(--line) }
+.qbi-issue,.qbi-list summary { display:grid; align-items:start; gap:12px; grid-template-columns:90px minmax(0,1fr) auto 20px; padding:16px 10px }
+.qbi-issue { grid-template-columns:90px minmax(0,1fr) }
+.qbi-list summary::-webkit-details-marker { display:none }
+.qbi-list summary:hover,.qbi-list details[open] summary { background:var(--color-base-200) }
+.qbi-list summary svg { margin-top:4px }
+.qbi-list details[open] summary svg { transform:rotate(180deg) }
+.qbi-question strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-weight:600 }
+.qbi-question span { display:block; margin-top:3px }
+.qbi-action { font-size:.86rem; font-weight:650; color:var(--muted) }
+.qbi-create { color:var(--accent) }
+.qbi-detail { padding:16px 40px 24px 112px; min-width:0 }
+.qbi-detail>p { margin-bottom:14px }
+.qbi-detail h3 { margin:18px 0 6px }
+.qbi-detail li { display:grid; grid-template-columns:20px minmax(0,1fr) 20px; gap:12px; padding:10px; align-items:baseline }
+.qbi-key { background:color-mix(in srgb,#2563eb 8%,var(--paper)); border-radius:8px }
+.qbi-key b,.qbi-key svg { color:var(--accent) }
+.qbi-done { padding-block:32px }
+.qbi-done h2 { margin-top:16px }
+.qbi-done div { margin-top:24px }
+.qbi ::selection { background:color-mix(in srgb,#2563eb 28%,var(--paper)); color:var(--ink) }
+@media (max-width:920px) {
+  .qb .qb-heading:has(.qbi-actions) { flex-direction:column; align-items:flex-start; gap:16px }
+}
+@media (max-width:620px) {
+  .qbi .qbi-head { margin-top:12px }
+  .qbi-actions,.qbi-head,.qbi-file,.qbi-plan { gap:8px }
+  .qbi-actions .btn { flex:1 1 145px }
+  .qbi .qbi-drop { padding-block:28px }
+  .qbi-drop strong { display:none }
+  .qbi-file .btn { padding-inline:4px }
+  .qbi-file { margin-block:16px }
+  .qbi-plan { padding:0 0 10px }
+  .qbi-plan .btn { width:100%; margin-top:4px }
+  .qbi-filters { column-gap:12px }
+  .qbi-issue,.qbi-list summary { grid-template-columns:minmax(0,1fr) auto 20px; gap:6px; padding:14px 4px }
+  .qbi-question,.qbi-issue div { grid-column:1/-1; grid-row:2 }
+  .qbi-detail { padding:14px 4px 20px }
+  .qbi-detail li { gap:6px; padding-inline:6px }
+}

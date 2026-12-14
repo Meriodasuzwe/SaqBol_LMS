@@ -1,17 +1,22 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {Plus,Search,ArrowLeft,Trash2} from 'lucide-react';
+import {Plus,Search,ArrowLeft,Trash2,FileSpreadsheet} from 'lucide-react';
 import api from '../api';
 import {ExamText} from '../exams/ExamPrimitives';
 import {bankCopy} from './copy';
 import {newDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
 import {reviewQuestion} from './reviewQuestion';
 import BankReadiness from './BankReadiness';
+import BankExcelImport from './BankExcelImport';
+import {excelCopy} from './excelCopy';
 import './question-bank.css';
 
 export default function QuestionBankPage({apiClient=api}) {
  const {i18n}=useTranslation(), c=bankCopy(i18n.resolvedLanguage||i18n.language);
+ const excel=excelCopy(i18n.resolvedLanguage||i18n.language);
+ const [importing,setImporting]=useState(false);
+ const importButton=useRef(null);
  const [draft,setDraft]=useState(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false);
  const [rows,setRows]=useState([]),[count,setCount]=useState(0),[hasNext,setHasNext]=useState(false);
  const [filters,setFilters]=useState({search:'',subject:'',usage:'',language:''}),[page,setPage]=useState(1),[reload,setReload]=useState(0);
@@ -105,9 +110,18 @@ export default function QuestionBankPage({apiClient=api}) {
  const classificationReady=classifiedForExam(draft,examTopics);
  const approved=draft.exam_status==='approved'&&!dirty;
  const subjectName=value=>value==='first_subject'?c.first:c.second;
- return <section className="qb" aria-labelledby="bank-title">
+ return <section className="qb" aria-labelledby={importing?'qbi-title':'bank-title'}>
+  {importing&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
+   onImported={()=>{setPage(1);setReload(n=>n+1)}}
+   onBack={()=>{setImporting(false);requestAnimationFrame(()=>importButton.current?.focus())}}/>}
+  <div hidden={importing}>
   <Link className="qb-back" to="/profile" onClick={e=>{if(saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
-  <header className="qb-heading"><div><h1 id="bank-title">{c.title}</h1><p>{c.intro}</p></div><button className="btn btn-primary" onClick={()=>open()} disabled={!storageKey||saving||!!pendingCreate}><Plus size={18}/>{c.new}</button></header>
+  <header className="qb-heading"><div><h1 id="bank-title">{c.title}</h1><p>{c.intro}</p></div>
+   <div className="qbi-actions">
+    <button type="button" className="btn btn-outline" ref={importButton} onClick={()=>setImporting(true)} disabled={!storageKey||saving||!!pendingCreate}><FileSpreadsheet size={18}/>{excel.title}</button>
+    <button className="btn btn-primary" onClick={()=>open()} disabled={!storageKey||saving||!!pendingCreate}><Plus size={18}/>{c.new}</button>
+   </div>
+  </header>
   <Link className="btn btn-outline mb-4" to="/teacher/exam-drafts">{i18n.language?.startsWith('kk')?'Сынақ жинағын құрастыру':i18n.language?.startsWith('en')?'Assemble mock exam':'Собрать пробник'}</Link>
   <p className="qb-notice">{c.notice}</p>
   {canReview&&<BankReadiness apiClient={apiClient} topics={examTopics} uiLanguage={i18n.language} revision={reload} onAddQuestion={startForQuota} addDisabled={!storageKey||saving||!!pendingCreate}/> }
@@ -169,6 +183,7 @@ export default function QuestionBankPage({apiClient=api}) {
     </section>}
     <details className="qb-preview"><summary>{c.preview}</summary><ExamText text={draft.text||c.noPreview}/><ol type="A">{draft.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<small>{c.correct}</small>}</li>)}</ol><h3>{c.explanation}</h3><ExamText text={draft.explanation}/></details>
    </div>
+  </div>
   </div>
  </section>;
 }
