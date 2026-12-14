@@ -43,6 +43,55 @@ def populate(author, *, surplus=2):
     BankQuestion.objects.bulk_create(rows)
     return rows
 
+def test_bulk_review_full_page_filters_readiness_and_withdraw(graph):
+    client, author, admin, _ = graph
+    populate(author, surplus=0)
+    BankQuestion.objects.update(exam_status='draft')
+    BankQuestion.objects.create(owner=author, **dict(question_body(), usage='training'))
+    client.force_authenticate(admin)
+    query = {'exam_status':'draft', 'for_exam':'true', 'page_size':50}
+    questions = client.get(BANK, query).json()['results']
+    assert len(questions) == 50 and not readiness('kk')['ready']
+    subset = client.get(BANK, dict(query, exam_topic_code='ADS-01', difficulty='A')).json()
+    assert subset['count'] == 2
+    items = [{'id': q['id'], 'revision': q['revision']} for q in questions]
+    url = BANK + 'exam-review/'
+    result = client.post(url, {'action':'approve', 'items':items}, format='json')
+    assert result.status_code == 200 and result.data['status'] == 'approved'
+    assert len(result.data['items']) == 50 and readiness('kk')['ready']
+    assert client.get(BANK, query).json()['count'] == 0
+    assert client.post(url, {'action':'approve', 'items':items}, format='json').status_code == 409
+    assert BankQuestion.objects.filter(exam_status='approved', revision=2).count() == 50
+    withdrawn = client.post(url, {'action':'withdraw', 'items':result.data['items'][:2]}, format='json')
+    assert withdrawn.status_code == 200 and not readiness('kk')['ready']
+    assert BankQuestion.objects.filter(exam_status='draft', revision=3).count() == 2
+    assert not ExamAttempt.objects.exists()
+
+
+@pytest.mark.parametrize('problem', ['stale','missing','training','unclassified','duplicate','bool','extra','empty','large'])
+def test_bulk_review_never_partially_approves(graph, problem):
+    client, author, admin, _ = graph
+    first, second = [BankQuestion.objects.create(owner=author, **question_body()) for _ in range(2)]
+    client.force_authenticate(admin)
+    items = [{'id': first.pk, 'revision':1}, {'id':second.pk, 'revision':1}]
+    if problem == 'stale': BankQuestion.objects.filter(pk=second.pk).update(revision=2)
+    if problem == 'missing': items[1]['id'] += 100
+    if problem == 'training': BankQuestion.objects.filter(pk=second.pk).update(usage='training')
+    if problem == 'unclassified': BankQuestion.objects.filter(pk=second.pk).update(difficulty='')
+    if problem == 'duplicate': items.append(items[0])
+    if problem == 'bool': items[1]['revision'] = True
+    if problem == 'extra': items[0]['text'] = 'change'
+    if problem == 'empty': items = []
+    if problem == 'large': items = [{'id':i+1,'revision':1} for i in range(51)]
+    result = client.post(BANK+'exam-review/', {'action':'approve','items':items}, format='json')
+    assert result.status_code == (409 if problem in ('stale', 'missing') else 400)
+    if problem == 'stale': assert result.data['stale'] == [second.pk]
+    if problem in ('training','unclassified'): assert result.data['invalid'] == [second.pk]
+    assert not BankQuestion.objects.exclude(exam_status='draft').exists()
+    first.refresh_from_db()
+    assert first.revision == 1
+
+
 def test_transcribed_specification_totals_and_normalization_quota():
     counts = Counter()
     for rule in TOPIC_RULES:
@@ -92,6 +141,8 @@ def test_pool_keys_and_review_are_private_to_managers(graph, role):
     client, author, admin, student = graph
     row = BankQuestion.objects.create(owner=author, **question_body())
     client.force_authenticate(student if role=='student' else author if role=='teacher' else None)
+    batch = {'action':'approve', 'items':[{'id':row.pk, 'revision':1}]}
+    assert client.post(BANK+'exam-review/', batch, format='json').status_code in (401,403)
     assert client.get(BANK+'exam-pool/', {'language':'kk'}).status_code in (401,403)
     assert client.post(BANK+'exam-selection/', {'language':'kk'}, format='json').status_code in (401,403)
     assert client.post(BANK+str(row.pk)+'/exam-review/', {'revision':1,'action':'approve'}, format='json').status_code in (401,403)

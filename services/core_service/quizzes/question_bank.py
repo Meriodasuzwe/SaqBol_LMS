@@ -101,6 +101,8 @@ class BankSerializer(serializers.ModelSerializer):
 
 class BankPagination(PageNumberPagination):
     page_size = 20
+    page_size_query_param = 'page_size'
+    max_page_size = 50
 
 
 class BankAccess:
@@ -117,7 +119,7 @@ class BankList(BankAccess, generics.ListCreateAPIView):
 
     def get_queryset(self):
         query = super().get_queryset()
-        for field in ('subject', 'usage', 'language'):
+        for field in ('subject', 'usage', 'language', 'exam_status', 'exam_topic_code', 'difficulty'):
             if self.request.query_params.get(field):
                 query = query.filter(**{field: self.request.query_params[field]})
         if self.request.query_params.get('for_training') == 'true':
