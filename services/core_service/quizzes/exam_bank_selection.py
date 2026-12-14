@@ -3,6 +3,7 @@ from collections import defaultdict
 from copy import deepcopy
 from random import SystemRandom
 from django.db import transaction
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import BasePermission, IsAuthenticated
@@ -147,6 +148,55 @@ class BankExamReview(APIView):
             row.revision += 1
             row.save(update_fields=['exam_status','revision','updated_at'])
         return Response(BankSerializer(row).data)
+
+
+class BankBulkReview(APIView):
+    """Moderate an explicit page selection, never an implicit filter."""
+    permission_classes = [IsAuthenticated, CanReviewExamBank]
+
+    @transaction.atomic
+    def post(self, request):
+        data = request.data
+        if (type(data) is not dict or set(data) != {'action', 'items'}
+                or data['action'] not in ('approve', 'withdraw')
+                or type(data['items']) is not list or not 1 <= len(data['items']) <= 50):
+            raise ValidationError({'detail': 'Нужны действие и от 1 до 50 вопросов.'})
+        versions = {}
+        for item in data['items']:
+            if (type(item) is not dict or set(item) != {'id', 'revision'}
+                    or any(type(v) is not int or not 0 < v < 2**63 for v in item.values())
+                    or item['id'] in versions):
+                raise ValidationError({'detail': 'Проверьте номера и версии вопросов.'})
+            versions[item['id']] = item['revision']
+
+        # Match the lock order used by the exam sampler. Validate the whole
+        # selection before writing, including when another reviewer got here first.
+        rows = list(BankQuestion.objects.select_for_update().filter(pk__in=versions).order_by('pk'))
+        wanted = 'approved' if data['action'] == 'approve' else 'draft'
+        stale = set(versions) - {row.pk for row in rows}
+        invalid = []
+        for row in rows:
+            if row.revision != versions[row.pk] or row.exam_status == wanted:
+                stale.add(row.pk)
+            elif row.usage not in ('exam', 'both'):
+                invalid.append(row.pk)
+            elif wanted == 'approved':
+                try:
+                    validate_candidate(row)
+                except ValidationError:
+                    invalid.append(row.pk)
+        if stale or invalid:
+            return Response({'stale': sorted(stale), 'invalid': invalid}, status=409 if stale else 400)
+
+        now = timezone.now()
+        for row in rows:
+            row.exam_status = wanted
+            row.revision += 1
+            row.updated_at = now
+        BankQuestion.objects.bulk_update(rows, ['exam_status', 'revision', 'updated_at'])
+        return Response({'status': wanted, 'items': [
+            {'id': row.pk, 'revision': row.revision} for row in rows
+        ]})
 
 
 class BankExamPool(APIView):

@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, Check, ChevronDown, CircleCheck, Download, FileSpreadsheet, Upload} from 'lucide-react';
-import {ExamText} from '../exams/ExamPrimitives';
+import {ArrowLeft, ChevronDown, CircleCheck, Download, FileSpreadsheet, Upload} from 'lucide-react';
+import QuestionDetails from './QuestionDetails';
 import {downloadTemplate, fileProblem, submitWorkbook} from './excelImport';
 import './bank-excel.css';
 
@@ -11,7 +11,6 @@ function PreviewRow({item, c, bank, mixed}) {
     {number}
     <div>{fields.map(([name, text]) => <p key={name}><strong>{name}</strong> · {text}</p>)}</div>
   </li>;
-  const letter = i => String.fromCharCode(65 + i);
   return <li>
     <details>
       <summary>
@@ -23,15 +22,7 @@ function PreviewRow({item, c, bank, mixed}) {
         {mixed && <span className={'qbi-action qbi-' + action}>{action === 'create' ? c.newRow : c.skip}</span>}
         <ChevronDown size={17} aria-hidden="true"/>
       </summary>
-      <div className="qbi-detail">
-        <p>{data.subject === 'first_subject' ? bank.first : bank.second} · {data.topic}</p>
-        <ExamText text={data.text}/>
-        <h3>{c.answers} · {data.choices.flatMap((option, i) => option.is_correct ? [letter(i)] : []).join(', ')}</h3>
-        <ol>{data.choices.map((option, i) => <li key={option.id} className={option.is_correct ? 'qbi-key' : ''}>
-          <b>{letter(i)}</b><ExamText text={option.text}/>{option.is_correct && <Check size={18} aria-label={bank.correct}/>}
-        </li>)}</ol>
-        {data.explanation && <><h3>{bank.explanation}</h3><ExamText text={data.explanation}/></>}
-      </div>
+      <QuestionDetails data={data} bank={bank} answers={c.answers}/>
     </details>
   </li>;
 }

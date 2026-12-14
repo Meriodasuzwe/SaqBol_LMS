@@ -1,0 +1,72 @@
+.qb .qbm { max-width:1060px; padding-bottom:20px; }
+.qbm h1 { margin:18px 0 10px; scroll-margin-top:94px }
+.qbm-intro { max-width:70ch; color:var(--muted); margin-bottom:20px }
+.qbm .qbi-filters { gap:24px }
+.qbm .qbi-filters button { font-size:1rem; min-height:48px }
+.qbm-filter-toggle { display:none }
+.qbm-filters {
+  display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr);
+  align-items:end; gap:14px 18px; padding-block:20px 24px; border-bottom:1px solid var(--line);
+}
+.qbm-buttons,.qbm-tools,.qbm-bar,.qbm-success,.qb label.qbm-select { display:flex; align-items:center; gap:12px }
+.qbm-buttons { gap:4px; flex-wrap:wrap }
+.qbm-buttons .btn { flex:auto; padding-inline:10px }
+.qbm .qbm-tools { flex-wrap:wrap; padding:8px 0; color:var(--muted); font-size:.9rem; gap:4px 20px }
+.qbm-tools button { margin-left:auto; color:var(--accent) }
+.qbm-success { background:var(--color-base-200); color:var(--ink); padding:14px; font-weight:600 }
+.qbm-success svg { color:var(--accent) }
+.qbm-list { padding:0; margin:0; list-style:none; border-top:1px solid var(--line) }
+.qbm-list>li { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:start; border-bottom:1px solid var(--line) }
+.qbm-list>li.is-selected { background:color-mix(in srgb,#2563eb 7%,var(--paper)) }
+.qbm-list>li:hover { background:color-mix(in srgb,#2563eb 4%,var(--paper)) }
+.qbm input[type=checkbox] { width:20px; height:20px; accent-color:#2563eb; cursor:pointer; flex:none }
+.qb label.qbm-box { display:grid; place-items:center; height:52px; cursor:pointer }
+.qb label.qbm-select { padding-left:14px; min-height:44px; color:var(--ink); cursor:pointer }
+.qbm-summary { display:flex; justify-content:space-between; align-items:center; width:100%; padding:14px 16px 16px 4px; gap:12px; text-align:left; cursor:pointer; line-height:1.55 }
+.qbm-summary strong { display:block; font-size:1rem; font-weight:600; margin-top:3px; white-space:pre-wrap }
+.qbm-summary>svg { flex:none; color:var(--muted) }
+.qbm-summary[aria-expanded=true]>svg { transform:rotate(180deg) }
+.qbm-meta,.qbm-help { display:block; color:var(--muted); font-size:.83rem }
+.qbm-help { font-weight:650; margin-top:4px }
+.qbm-content { min-width:0; scroll-margin-block:100px }
+.qbm-content .qbi-detail { padding:0 28px 24px 4px; max-width:80ch; overflow-wrap:anywhere }
+.qbm-content .qbi-detail li { align-items:start }
+.qbm-content .qbi-detail svg { margin-top:4px }
+.qbm .qbm-bar {
+  position:sticky; bottom:12px; z-index:4; padding:12px 16px; margin-block:14px; border-radius:12px;
+  background:var(--paper); box-shadow:0 4px 24px color-mix(in srgb,var(--ink) 18%,transparent); flex-wrap:wrap;
+}
+.qbm-bar strong { margin-right:auto }
+.qbm .btn { font-weight:600 }
+.qbm :is(input,button,select) { scroll-margin-block:110px 150px }
+@media(max-width:920px) {
+  .qbm-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  .qbm-search,.qbm-topic { grid-column:1/-1 }
+}
+@media(max-width:570px) {
+  .qbm-filter-toggle { display:flex; align-items:center; gap:10px; min-height:48px; width:100%; font-weight:600; border-bottom:1px solid var(--line) }
+  .qbm-filter-toggle svg:last-child { margin-left:auto }
+  .qbm-filter-toggle[aria-expanded=true] svg:last-child { transform:rotate(180deg) }
+  .qbm-filters:not(.is-open) { display:none }
+  .qbm h1 { margin-top:10px; font-size:1.65rem }
+  .qbm-intro { font-size:.92rem; margin-bottom:8px }
+  .qbm .qbm-filters select,.qbm .qbm-filters input { font-size:1rem }
+  .qbm-buttons { grid-column:1/-1 }
+  .qbm-level { grid-column:1/-1 }
+  .qbm .qbm-tools { gap:0 10px; justify-content:space-between }
+  .qbm-tools button { margin-left:0; padding:0 }
+  .qbm-list>li { grid-template-columns:38px minmax(0,1fr) }
+  .qb label.qbm-select { padding-left:9px }
+  .qbm-summary { padding-right:3px; gap:4px }
+  .qbm-content .qbi-detail { padding:0 4px 14px 0; margin-left:-30px }
+  .qbm .qbm-bar { gap:4px 8px; padding:6px 12px 12px; bottom:6px }
+  .qbm .qbm-bar .btn-primary { width:100% }
+  .qbm .qbm-bar .btn-ghost { padding-inline:4px }
+  .qbm .qbi-filters { gap:14px }
+  .qbm .qbi-filters button { font-size:.94rem }
+}
+.qb-heading:has(.qbm-entry) .qbi-actions { flex-shrink:1; justify-content:flex-end }
+@media(max-width:850px) {
+  .qb-heading:has(.qbm-entry) { flex-direction:column; align-items:start }
+  .qb-heading:has(.qbm-entry) .qbi-actions { justify-content:flex-start }
+}

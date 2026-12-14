@@ -1,4 +1,4 @@
-from .exam_bank_selection import BankExamReview, BankExamPool, BankExamSelection
+from .exam_bank_selection import BankExamReview, BankBulkReview, BankExamPool, BankExamSelection
 from .exam_drafts import ExamDraftList, ExamDraftDetail
 from .question_bank import BankList, BankDetail, BankMetadata
 from .bank_import import BankImportTemplate, BankImportPreview, BankImportConfirm
@@ -21,6 +21,7 @@ urlpatterns = [
     path('exam-drafts/<int:pk>/', ExamDraftDetail.as_view(), name='exam-draft-detail'),
     path('bank/exam-pool/', BankExamPool.as_view(), name='bank-exam-pool'),
     path('bank/exam-selection/', BankExamSelection.as_view(), name='bank-exam-selection'),
+    path('bank/exam-review/', BankBulkReview.as_view(), name='bank-bulk-review'),
     path('bank/<int:pk>/exam-review/', BankExamReview.as_view(), name='bank-exam-review'),
     path('bank/', BankList.as_view(), name='question-bank'),
     path('bank/topics/', BankMetadata.as_view(), name='question-bank-topics'),

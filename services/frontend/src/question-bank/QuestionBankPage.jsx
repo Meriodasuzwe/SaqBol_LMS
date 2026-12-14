@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {Plus,Search,ArrowLeft,Trash2,FileSpreadsheet} from 'lucide-react';
+import {Plus,Search,ArrowLeft,Trash2,FileSpreadsheet,ListChecks} from 'lucide-react';
+import BankModeration from './BankModeration';
+import {moderationCopy} from './moderationCopy';
 import api from '../api';
 import {ExamText} from '../exams/ExamPrimitives';
 import {bankCopy} from './copy';
@@ -17,6 +19,9 @@ export default function QuestionBankPage({apiClient=api}) {
  const excel=excelCopy(i18n.resolvedLanguage||i18n.language);
  const [importing,setImporting]=useState(false);
  const importButton=useRef(null);
+ const moderation=moderationCopy(i18n.resolvedLanguage||i18n.language);
+ const [moderating,setModerating]=useState(false);
+ const reviewButton=useRef(null);
  const [draft,setDraft]=useState(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false);
  const [rows,setRows]=useState([]),[count,setCount]=useState(0),[hasNext,setHasNext]=useState(false);
  const [filters,setFilters]=useState({search:'',subject:'',usage:'',language:''}),[page,setPage]=useState(1),[reload,setReload]=useState(0);
@@ -110,14 +115,23 @@ export default function QuestionBankPage({apiClient=api}) {
  const classificationReady=classifiedForExam(draft,examTopics);
  const approved=draft.exam_status==='approved'&&!dirty;
  const subjectName=value=>value==='first_subject'?c.first:c.second;
- return <section className="qb" aria-labelledby={importing?'qbi-title':'bank-title'}>
+ return <section className="qb" aria-labelledby={moderating?'qbm-title':importing?'qbi-title':'bank-title'}>
+  {canReview&&moderating&&<BankModeration apiClient={apiClient} topics={examTopics} bank={c} c={moderation} answers={excel.answers}
+   onChange={items=>{
+    if(!dirty&&items.some(item=>item.id===draft.id)){setDraft(newDraft());setMessage('');setError('')}
+    setPage(1);setReload(n=>n+1);
+   }}
+   onBack={()=>{setModerating(false);requestAnimationFrame(()=>reviewButton.current?.focus())}}/>}
   {importing&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
    onImported={()=>{setPage(1);setReload(n=>n+1)}}
    onBack={()=>{setImporting(false);requestAnimationFrame(()=>importButton.current?.focus())}}/>}
-  <div hidden={importing}>
+  <div hidden={importing||moderating}>
   <Link className="qb-back" to="/profile" onClick={e=>{if(saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
   <header className="qb-heading"><div><h1 id="bank-title">{c.title}</h1><p>{c.intro}</p></div>
    <div className="qbi-actions">
+    {canReview&&<button type="button" className="btn btn-outline qbm-entry" ref={reviewButton}
+     disabled={!storageKey||saving||!!pendingCreate||!!(dirty&&draft.id)} onClick={()=>setModerating(true)}><ListChecks size={18}/>{moderation.title}</button>}
+    {canReview&&dirty&&draft.id&&<small>{moderation.savedOnly}</small>}
     <button type="button" className="btn btn-outline" ref={importButton} onClick={()=>setImporting(true)} disabled={!storageKey||saving||!!pendingCreate}><FileSpreadsheet size={18}/>{excel.title}</button>
     <button className="btn btn-primary" onClick={()=>open()} disabled={!storageKey||saving||!!pendingCreate}><Plus size={18}/>{c.new}</button>
    </div>

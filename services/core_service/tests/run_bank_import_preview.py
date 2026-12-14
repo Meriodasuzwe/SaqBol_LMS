@@ -21,7 +21,7 @@ def seed():
 
 def dispatch(_, message, requests, faults):
     path = message['path']
-    if not re.fullmatch(r'/quizzes/bank/(?:topics/|exam-pool/|import/(?:preview|confirm|template)/|\d+/(?:exam-review/)?)?',
+    if not re.fullmatch(r'/quizzes/bank/(?:topics/|exam-pool/|exam-review/|import/(?:preview|confirm|template)/|\d+/(?:exam-review/)?)?',
                         urlsplit(path).path) or message['method'] not in ('GET', 'POST', 'PUT'):
         return 403, {}
     response = client.generic(message['method'], path, data=base64.b64decode(message['body'], validate=True),
