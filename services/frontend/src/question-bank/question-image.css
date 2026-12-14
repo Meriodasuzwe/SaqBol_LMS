@@ -1,0 +1,12 @@
+.sq-image-editor {display:grid;gap:.6rem;min-width:0;padding:1rem;border:1px dashed color-mix(in srgb,currentColor 28%,transparent);border-radius:.75rem}
+.sq-image-editor input[hidden]{display:none}
+.sq-image-editor [role=alert]{color:var(--color-error)}
+.sq-illustration {margin-block:.75rem;min-width:0}
+.sq-illustration .sq-enlarge {display:grid;max-width:100%;gap:.5rem;cursor:zoom-in;text-align:left}
+.sq-illustration .sq-enlarge img {max-width:100%;max-height:22rem;object-fit:contain;background:white;border-radius:.5rem}
+.sq-illustration .sq-enlarge span {display:flex;align-items:center;gap:.375rem;font-size:.875rem;font-weight:600}
+.sq-illustration dialog {margin:auto;max-width:95vw;max-height:95dvh;border-radius:.75rem;padding:.75rem;background:var(--color-base-100);color:inherit}
+.sq-illustration dialog::backdrop {background:rgb(10 20 40 / 70%)}
+.sq-illustration dialog>div {overflow:auto;max-height:78dvh;margin-top:.5rem}
+.sq-illustration dialog img {max-width:none;width:auto;height:auto}
+.sq-illustration button:focus-visible,.sq-image-editor button:focus-visible {outline:3px solid #2563eb;outline-offset:3px}

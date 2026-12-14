@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Clock3, Flag, List, LogOut, RefreshCw } from 'lucide-react';
+import QuestionImage from '../question-bank/QuestionImage';
 import api from '../api';
 import BugReportWidget from '../BugReportWidget';
 import useExamSession from './useExamSession';
@@ -136,7 +137,7 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
     <div className="exam-columns"><aside className="exam-desktop-navigation">{nav}{!isReview && <button className="exam-button exam-button-quiet exam-exit" onClick={() => { leaveAction.current = null; leaveTo.current = '/exams'; setModal('exit'); }}><LogOut size={17} aria-hidden="true" />{c.exit}</button>}</aside>
       <div className="exam-question-area"><div className="exam-section-heading"><h1>{section.title}</h1><p>{c.answeredLabel}: {answered.answered} {c.of} {answered.total}</p></div>
         <section className="exam-question" aria-labelledby="exam-question-heading"><div className="exam-question-top"><h2 id="exam-question-heading" ref={heading} tabIndex={-1}>{c.question} {question.number} {c.of} {section.questions.length}</h2>{!isReview && <button className={'exam-button exam-button-quiet exam-flag ' + (currentFlag ? 'is-flagged' : '')} disabled={!session.editable} aria-pressed={currentFlag} onClick={() => session.toggleFlag(question.id)}><Flag size={16} aria-hidden="true" />{currentFlag ? c.unflag : c.flag}</button>}</div>
-          <div id="exam-question-text"><ExamText text={question.text} /></div>
+          <div id="exam-question-text"><ExamText text={question.text} /><QuestionImage item={question} attemptId={attemptId}/></div>
           <fieldset className="exam-options" disabled={!isReview && !session.editable} aria-describedby="exam-question-text"><legend>{isReview ? c.reviewOptions : section.response_type === 'single' ? c.single : c.multiple}</legend>{question.choices.map((choice, index) => {
             const chosen = selected.includes(choice.id);
             const right = correct.includes(choice.id);

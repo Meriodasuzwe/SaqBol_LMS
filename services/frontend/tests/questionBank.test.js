@@ -48,3 +48,13 @@ test('real bank save handler retries the original request after a lost response'
  scope.draft.text='Changed local text';await save({preventDefault(){}});
  assert.deepEqual(calls[0],calls[1]);assert.ok(calls[0].config.headers['Idempotency-Key']);assert.equal(calls[1].body.text,'Original question');assert.equal(scope.pendingCreate,null);assert.equal(scope.draft.id,42);
 });
+test('image changes survive draft recovery and omit server-only identifiers',()=>{
+ const d={...newDraft(),id:4,revision:2,image_id:crypto.randomUUID()};
+ assert.ok(!('image_id' in payload(d)) && !('image_data' in payload(d)));
+ const data=new Map();
+ const storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)};
+ for(const image_data of ['cGljdHVyZQ==',null]){
+  assert.ok(storeDraft(storage,'key',{...d,image_data},true));
+  assert.equal(payload(restoreDraft(storage,'key')).image_data,image_data);
+ }
+});

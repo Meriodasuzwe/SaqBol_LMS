@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {Plus,ArrowLeft,Trash2,FileSpreadsheet,ListChecks,LibraryBig,ChartNoAxesColumn,FilePenLine} from 'lucide-react';
+import {ImagePlus,Plus,ArrowLeft,Trash2,FileSpreadsheet,ListChecks,LibraryBig,ChartNoAxesColumn,FilePenLine} from 'lucide-react';
 import BankModeration from './BankModeration';
 import {moderationCopy} from './moderationCopy';
 import api from '../api';
@@ -12,6 +12,10 @@ import {reviewQuestion} from './reviewQuestion';
 import BankReadiness from './BankReadiness';
 import BankExcelImport from './BankExcelImport';
 import {excelCopy} from './excelCopy';
+import QuestionImage,{ImageEditor,hasImage} from './QuestionImage';
+import ScreenshotQueue,{ShotSource} from './ScreenshotQueue';
+import {shotCopy} from './shotCopy';
+import {finishShot} from './shotQueue';
 import QuestionLibrary from './QuestionLibrary';
 import {bankCounts, emptyFilters, libraryCopy, libraryQuery} from './library';
 import './question-bank.css';
@@ -22,6 +26,8 @@ export default function QuestionBankPage({apiClient=api}) {
  const excel=excelCopy(i18n.resolvedLanguage||i18n.language);
  const language=i18n.resolvedLanguage||i18n.language;
  const t=libraryCopy(language);
+ const shots=shotCopy(language);
+ const [queueMessage,setQueueMessage]=useState('');
  const [view,setView]=useState('library');
  const [panel,setPanel]=useState(null);
  const [stats,setStats]=useState(null);
@@ -114,6 +120,20 @@ export default function QuestionBankPage({apiClient=api}) {
   heading.current?.focus();
   return true;
  };
+ function editShot(record){
+  if(draft._shot?.hash!==record.hash){
+   if(dirty&&!window.confirm(c.discard))return;
+   setDraft({...newDraft(),_shot:record});setDirty(true);
+   setMessage('');setError('');
+  }
+  setQueueMessage('');
+  setPanel('editor');
+  requestAnimationFrame(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})});
+ }
+ function leaveEditor(){
+  if(!draft._shot)return closePanel();
+  setPanel('shots');window.scrollTo(0,0);
+ }
  const save=async e=>{
   e.preventDefault();if(!storageKey||inflight.current)return;setMessage('');setError('');
   if(!pendingCreate&&!validDraft(draft)){setError(c.invalid);return;}
@@ -127,6 +147,13 @@ export default function QuestionBankPage({apiClient=api}) {
   try {
    const response=draft.id?await apiClient.put('/quizzes/bank/'+draft.id+'/',payload(draft)):await apiClient.post('/quizzes/bank/',operation.body,{headers:{'Idempotency-Key':operation.key}});
    setDraft(response.data);setPendingCreate(null);setDirty(false);setMessage(c.saved);setReload(n=>n+1);
+   if(draft._shot){
+    try {
+     await finishShot(storageKey,draft._shot,response.data.id);
+     setQueueMessage(c.saved+' '+draft._shot.name);
+    } catch {setQueueMessage(shots.done)}
+    setPanel('shots');window.scrollTo(0,0);
+   }
   } catch(e){
    if(e.response?.status===400)setPendingCreate(null);
    const detail=e.response?.data;setError(detail?Object.entries(detail).map(([field,value])=>(c[field]||field)+': '+(Array.isArray(value)?value.join(' '):String(value))).join(' · '):operation?c.pendingCreate:c.saveError);
@@ -171,6 +198,7 @@ export default function QuestionBankPage({apiClient=api}) {
     </div>
     <div className="qbw-actions">
      <button className="btn btn-outline" disabled={blocked} onClick={e=>leave()&&showPanel('import',e.currentTarget)}><FileSpreadsheet size={18}/>{excel.title}</button>
+     <button className="btn btn-outline sq-trigger" disabled={blocked} onClick={e=>{if(leave()){setQueueMessage('');showPanel('shots',e.currentTarget)}}}><ImagePlus size={18}/>{shots.title}</button>
      <button className="btn btn-primary" disabled={blocked} onClick={e=>leave()&&open(null,e.currentTarget)}><Plus size={19}/>{c.new}</button>
     </div>
    </header>
@@ -189,6 +217,9 @@ export default function QuestionBankPage({apiClient=api}) {
   </>;
  }
  return <section className="qb qbw" aria-label={c.title}>
+  {panel==='shots'&&<ScreenshotQueue owner={storageKey} c={{...shots,resume:t.resume}} back={closePanel} start={editShot}
+   discardDraft={c.discard} forgetDraft={()=>{setDraft(newDraft());setDirty(false);setError('');setMessage('')}}
+   locked={blocked} current={draft._shot?.hash} message={queueMessage}/>}
   {panel==='import'&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
    onImported={()=>{setPage(1);setReload(n=>n+1)}}
    reviewLabel={t.goReview}
@@ -210,14 +241,17 @@ export default function QuestionBankPage({apiClient=api}) {
       if(startForQuota(quota,lang))showPanel('editor',document.activeElement);
      }}/>}
   </div>
-  {panel==='editor' && <div className="qb-editor">
-    <button type="button" className="qb-back" disabled={saving} onClick={closePanel}><ArrowLeft size={16}/>{excel.back}</button>
+  {panel==='editor' && <div className={draft._shot?'sq-work':undefined}>
+   {draft._shot&&<ShotSource owner={storageKey} record={draft._shot} c={shots} disabled={blocked}
+    onAttach={image_data=>change({image_data,usage:'exam'})}/>}
+   <div className="qb-editor">
+    <button type="button" className="qb-back" disabled={saving} onClick={leaveEditor}><ArrowLeft size={16}/>{draft._shot?shots.queue:excel.back}</button>
     <h1 ref={heading} tabIndex={-1}>{draft.id?c.edit:c.new}</h1><p className="qb-help">{c.required}</p>
     <form onSubmit={save}>
      <fieldset disabled={!storageKey||saving||!!pendingCreate} className="qb-fields">
       <div className="qb-pair"><label><span>{c.subject} *</span><select value={draft.subject} onChange={e=>change({subject:e.target.value,topic:'',exam_topic_code:'',difficulty:'',choices:draft.choices.map(o=>({...o,is_correct:false}))})}><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option></select></label>
       <label><span>{c.language} *</span><select value={draft.language} onChange={e=>change({language:e.target.value})}><option value="kk">Қазақша</option><option value="ru">Русский</option></select></label></div>
-      <label><span>{c.usage} *</span><select value={draft.usage} onChange={e=>change({usage:e.target.value,...(e.target.value==='training'?{exam_topic_code:'',difficulty:''}:{})})}>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
+      <label><span>{c.usage} *</span><select disabled={hasImage(draft)||!!draft._shot} value={draft.usage} onChange={e=>change({usage:e.target.value,...(e.target.value==='training'?{exam_topic_code:'',difficulty:''}:{})})}>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
       {examUsage?<fieldset className="qb-classification"><legend>{c.examClassification}</legend>
        <p className="qb-help">{c.classificationHelp}</p>
        <label><span>{c.specTopic} *</span><select required value={selectedTopic?.code||''} onChange={e=>change(chooseExamTopic(draft,e.target.value,examTopics))} aria-describedby="exam-topic-help"><option value="">{c.chooseSpecTopic}</option>{examTopics.filter(rule=>rule.subject===draft.subject).map(rule=><option key={rule.code} value={rule.code}>{rule.title}</option>)}</select></label>
@@ -228,6 +262,7 @@ export default function QuestionBankPage({apiClient=api}) {
        </div>}
       </fieldset>:<><label><span>{c.topic} *</span><input required maxLength={255} value={draft.topic} list="bank-topics" onChange={e=>change({topic:e.target.value})} placeholder={c.selectTopic} aria-describedby="topic-help"/><small id="topic-help">{c.topicHint}</small></label><datalist id="bank-topics">{(topics[draft.subject]||[]).map(t=><option key={t} value={t}/>)}</datalist></>}
       <label><span>{c.text} *</span><textarea required rows={7} maxLength={50000} value={draft.text} onChange={e=>change({text:e.target.value})}/></label>
+      <ImageEditor item={draft} change={change} setBusy={setSaving}/>
       <fieldset className="qb-options"><legend>{c.options} *</legend><p className="qb-help">{draft.subject==='first_subject'?c.single:c.multiple}</p>
       {draft.choices.map((option,index)=><div key={option.id} className={'qb-option'+(option.is_correct?' is-correct':'')}>
        <label className="qb-correct"><input type={draft.subject==='first_subject'?'radio':'checkbox'} name="correct" checked={option.is_correct} onChange={e=>{setDraft(selectCorrect(draft,option.id,e.target.checked));setDirty(true);setMessage('');setError('')}} aria-label={c.correct+' '+String.fromCharCode(65+index)}/><span aria-hidden="true">{String.fromCharCode(65+index)}</span></label>
@@ -250,8 +285,9 @@ export default function QuestionBankPage({apiClient=api}) {
       {!approved&&(!draft.id||dirty||!classificationReady)&&<p className="qb-help">{!classificationReady?c.classifyFirst:c.saveFirst}</p>}
      </>}
     </section>}
-    <details className="qb-preview"><summary>{c.preview}</summary><ExamText text={draft.text||c.noPreview}/><ol type="A">{draft.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<small>{c.correct}</small>}</li>)}</ol><h3>{c.explanation}</h3><ExamText text={draft.explanation}/></details>
-    <button type="button" className="btn btn-outline" disabled={saving} onClick={closePanel}>{t.saved}</button>
+    <details className="qb-preview"><summary>{c.preview}</summary><ExamText text={draft.text||c.noPreview}/><QuestionImage item={draft}/><ol type="A">{draft.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<small>{c.correct}</small>}</li>)}</ol><h3>{c.explanation}</h3><ExamText text={draft.explanation}/></details>
+    <button type="button" className="btn btn-outline" disabled={saving} onClick={leaveEditor}>{draft._shot?shots.queue:t.saved}</button>
+   </div>
   </div>}
  </section>;
 }

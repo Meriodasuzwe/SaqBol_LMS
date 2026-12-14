@@ -95,7 +95,7 @@ def _parse(raw):
 
 def _matches(question, data):
     # The same question entered manually may have unrelated option UUIDs.
-    return (all(getattr(question, k) == v for k, v in data.items() if k != 'choices')
+    return (not question.image_id and all(getattr(question, k) == v for k, v in data.items() if k != 'choices')
             and [(c['text'], c['is_correct']) for c in question.choices] ==
                 [(c['text'], c['is_correct']) for c in data['choices']])
 

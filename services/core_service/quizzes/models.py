@@ -132,8 +132,16 @@ class ExamAttempt(models.Model):
         indexes = [models.Index(fields=['status', 'deadline'], name='exam_status_deadline_idx')]
 
 
+class QuestionImage(models.Model):
+    """Append-only. A snapshot may still refer to a replaced image."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    content = models.BinaryField()
+
+
 class BankQuestion(models.Model):
     """Author-owned draft, independent of course quizzes and exam snapshots."""
+    image = models.ForeignKey(QuestionImage, null=True, blank=True, editable=False, on_delete=models.PROTECT)
+
     class Usage(models.TextChoices):
         EXAM = 'exam', 'Пробники'
         TRAINING = 'training', 'Тренировки'

@@ -1,0 +1,40 @@
+const ru={
+  title:'Скриншоты', pick:'Выбрать файлы', queue:'К очереди', open:'Оформить',
+  intro:'Выберите изображения или ZIP. Один скриншот — один вопрос. Текст, варианты и правильные ответы вводятся вручную.',
+  limits:'PNG, JPEG, WebP до 8 МБ каждый. За раз до 500 файлов, всего до 256 МБ.',
+  privacy:'Очередь хранится в этом браузере. После сохранения вопроса исходник удаляется из очереди.',
+  progress:'Обработка', waiting:'Осталось', saved:'В банке', added:'Добавлено', duplicate:'Повторы', skipped:'Не загружены',
+  source:'Исходный скриншот', hint:'Студенты не увидят исходник. Прикрепляйте только изображения без отмеченных ответов и личных данных.',
+  attach:'Прикрепить к вопросу', confirm:'Проверили, что на скриншоте нет подсказок и личных данных? Текущая иллюстрация будет заменена.',
+  clear:'Очистить очередь', remove:'Убрать', discard:'Удалить из локальной очереди? Сохранённые вопросы останутся в банке.',
+  storage:'Нет доступа к локальной очереди или закончилось место. Проверьте хранилище браузера.',
+  archive:'Не удалось прочитать ZIP. Используйте обычный архив без пароля с методами Store или Deflate.',
+  limit:'Пустой набор или превышен лимит. Проверьте количество и размер файлов.',
+  busy:'Сначала завершите или отмените редактирование текущего вопроса.', back:'Назад',cancel:'Остановить',
+  done:'Вопрос сохранён в банке. Очередь не обновилась. Проверьте список перед повтором.',
+};
+const kk={
+  title:'Скриншоттар',pick:'Файлдарды таңдау',queue:'Кезекке',open:'Толтыру',
+  intro:'Суреттерді немесе ZIP таңдаңыз. Бір скриншотқа бір сұрақ. Мәтін, нұсқалар және дұрыс жауаптар қолмен енгізіледі.',
+  limits:'PNG, JPEG, WebP, әрқайсысы 8 МБ дейін. Бір жолы 500 файлға, жалпы 256 МБ дейін.',
+  privacy:'Кезек осы браузерде сақталады. Сұрақты сақтағаннан кейін бастапқы сурет кезектен жойылады.',
+  progress:'Өңделуде',waiting:'Қалды',saved:'Банкте',added:'Қосылды',duplicate:'Қайталанған',skipped:'Жүктелмеді',
+  source:'Бастапқы скриншот',hint:'Студенттер бастапқы суретті көрмейді. Белгіленген жауаптар мен жеке деректері жоқ суреттерді ғана тіркеңіз.',
+  attach:'Сұраққа тіркеу',confirm:'Суретте жауаптар мен жеке деректер жоқ па? Қазіргі сурет ауыстырылады.',
+  clear:'Кезекті тазалау',remove:'Алып тастау',discard:'Жергілікті кезектен жоясыз ба? Сақталған сұрақтар банкте қалады.',
+  storage:'Браузер жадын және бос орынды тексеріңіз.',archive:'Құпиясөзсіз Store немесе Deflate ZIP архивін қолданыңыз.',limit:'Бос жинақ немесе шектен асты. Файл саны мен көлемін тексеріңіз.',
+  busy:'Алдымен ағымдағы сұрақты өңдеуді аяқтаңыз.',back:'Артқа',cancel:'Тоқтату',done:'Сұрақ сақталды. Кезек жаңартылмады. Қайталау алдында тізімді тексеріңіз.',
+};
+const en={
+  title:'Screenshots',pick:'Choose files',queue:'Back to queue',open:'Create question',
+  intro:'Select images or ZIP files. One question per screenshot. Enter the text, options and answer key manually.',
+  limits:'PNG, JPEG, WebP up to 8 MB each. Up to 500 files and 256 MB total per batch.',
+  privacy:'The queue stays in this browser. Saving a question removes its source image from the queue.',
+  progress:'Processing',waiting:'Remaining',saved:'Saved',added:'Added',duplicate:'Duplicates',skipped:'Skipped',
+  source:'Source screenshot',hint:'Students cannot see the source. Only attach images without answer markings or personal data.',
+  attach:'Attach to question',confirm:'Have you checked for hints and personal information? This replaces the current illustration.',
+  clear:'Clear queue',remove:'Remove',discard:'Remove from local queue? Saved questions will remain in the bank.',
+  storage:'Storage unavailable or full. Check browser storage.',archive:'Use a standard, unencrypted ZIP with Store or Deflate.',limit:'Empty batch or limit exceeded. Check file count and sizes.',
+  busy:'Finish or discard the current draft first.',back:'Back',cancel:'Stop',done:'Question saved but queue update failed. Check before retrying.',
+};
+export const shotCopy=language=>language.startsWith('kk')?kk:language.startsWith('en')?en:ru;

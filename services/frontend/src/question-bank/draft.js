@@ -7,6 +7,7 @@ export function payload(draft) {
  const data = Object.fromEntries(['subject','topic','language','usage','text','explanation','choices'].map(k=>[k,draft[k]]));
  if(typeof draft.exam_topic_code==='string') data.exam_topic_code=draft.exam_topic_code;
  if(typeof draft.difficulty==='string') data.difficulty=draft.difficulty;
+ if(draft.image_data!==undefined) data.image_data=draft.image_data;
  if(draft.id) data.revision=draft.revision;
  return data;
 }
@@ -30,7 +31,7 @@ export function storeDraft(storage,key,draft,dirty) {
 }
 
 export function creationRequest(draft, pending = null) {
- return pending || {key:crypto.randomUUID(),body:structuredClone(payload(draft))};
+ return pending || {key:draft._shot?.key||crypto.randomUUID(),body:structuredClone(payload(draft))};
 }
 
 // Resolve the browser storage inside each call: even access to localStorage can throw.

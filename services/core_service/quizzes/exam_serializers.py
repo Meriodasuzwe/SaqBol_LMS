@@ -67,6 +67,8 @@ def attempt_data(attempt, *, review=False):
             if question['section_id'] != section['id']:
                 continue
             item = {key: question[key] for key in ('id', 'position', 'number', 'text')}
+            if question.get('image_id'):
+                item['image_id'] = question['image_id']
             item['choices'] = [{'id': choice['id'], 'text': choice['text']} for choice in question['choices']]
             if review:
                 points = graded.get(str(question['id']), graded.get(question['id']))
