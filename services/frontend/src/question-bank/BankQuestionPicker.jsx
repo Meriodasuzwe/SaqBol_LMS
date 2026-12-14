@@ -1,3 +1,4 @@
+import QuestionImage from './QuestionImage';
 import {useEffect,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import api from '../api';
@@ -31,7 +32,7 @@ export default function BankQuestionPicker({onAdd,onClose,existingIds=[],apiClie
   <div className="bank-picker-selection"><span role="status">{c.selected}: {selected.size}</span><button type="button" disabled={!selected.size} className="btn btn-sm bank-picker-add" onClick={()=>onAdd([...selected.values()].filter(q=>!existing.has(q.id)))}>{c.add}</button></div>
   {loading?<p role="status">{c.loading}</p>:error?<div role="alert"><p>{c.error}</p><button type="button" className="btn btn-sm" onClick={()=>setReload(n=>n+1)}>{c.retry}</button></div>:rows.length===0?<p className="bank-picker-empty">{c.empty}</p>:<ul className="bank-picker-rows">{rows.map(item=><li key={item.id}>
    <label className="bank-picker-question"><input type="checkbox" disabled={existing.has(item.id)} checked={existing.has(item.id)||selected.has(item.id)} onChange={()=>toggle(item)} aria-label={c.choose+' '+item.id}/><span><strong>{item.topic}</strong><small>{item.subject==='first_subject'?c.first:c.second} · {item.language.toUpperCase()}</small><ExamText text={item.text}/></span></label>
-   <details><summary>{c.details}</summary><ol type="A">{item.choices.map(option=><li key={option.id}><ExamText text={option.text}/>{option.is_correct&&<strong>{c.correct}</strong>}</li>)}</ol><ExamText text={item.explanation}/></details>
+   <details><summary>{c.details}</summary><QuestionImage item={item}/><ol type="A">{item.choices.map(option=><li key={option.id}><ExamText text={option.text}/>{option.is_correct&&<strong>{c.correct}</strong>}</li>)}</ol><ExamText text={item.explanation}/></details>
   </li>)}</ul>}
   <nav className="bank-picker-pages" aria-label={c.page}><button type="button" className="btn btn-sm" disabled={loading||page===1} onClick={()=>setPage(n=>n-1)}>{c.prev}</button><span>{c.page} {page}</span><button type="button" className="btn btn-sm" disabled={loading||!next} onClick={()=>setPage(n=>n+1)}>{c.next}</button></nav>
  </section>;

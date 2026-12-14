@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {ArrowUp,ArrowDown,X} from 'lucide-react';
+import QuestionImage from './QuestionImage';
 import api from '../api';
 import BankQuestionPicker from './BankQuestionPicker';
 import {ExamText} from '../exams/ExamPrimitives';
@@ -52,7 +53,7 @@ export default function ExamDraftPage({apiClient=api}){
    <h2>{subject==='first_subject'?c.first:c.second} <span>{counts[subject]}/{limits[subject]}</span></h2>
    {!counts[subject]?<p>{c.empty}</p>:<ol>{items.filter(q=>q.subject===subject).map((q,index,section)=><li key={q.id}>
     <div className="assembly-row"><div><small>{q.topic}</small><p>{index+1}. {q.text}</p></div>{!saved&&<div className="assembly-order"><button type="button" className="btn btn-ghost btn-square btn-sm" disabled={locked||index===0} aria-label={c.up+' '+(index+1)+' '+subject} onClick={()=>setItems(moveQuestion(items,q.id,-1))}><ArrowUp size={18}/></button><button type="button" className="btn btn-ghost btn-square btn-sm" disabled={locked||index===section.length-1} aria-label={c.down+' '+(index+1)+' '+subject} onClick={()=>setItems(moveQuestion(items,q.id,1))}><ArrowDown size={18}/></button><button type="button" className="btn btn-ghost btn-square btn-sm" disabled={locked} aria-label={c.remove+' '+(index+1)+' '+subject} onClick={()=>setItems(items.filter(item=>item.id!==q.id))}><X size={18}/></button></div>}</div>
-    <details><summary>{c.details}</summary><ExamText text={q.text}/><ol type="A">{q.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<strong>{c.correct}</strong>}</li>)}</ol><ExamText text={q.explanation}/></details>
+    <details><summary>{c.details}</summary><ExamText text={q.text}/><QuestionImage item={q}/><ol type="A">{q.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<strong>{c.correct}</strong>}</li>)}</ol><ExamText text={q.explanation}/></details>
    </li>)}</ol>}
   </section>)}</div>
   <section className="assembly-recent"><h2>{c.recent}</h2>{listLoading?<p role="status">{c.loading}</p>:listError?<p role="alert">{c.error} <button type="button" className="btn btn-sm" onClick={()=>setReload(n=>n+1)}>{c.retry}</button></p>:!recent.length?<p>{c.noSaved}</p>:<ul>{recent.map(d=><li key={d.id}><button type="button" disabled={!key||saving||!!pending} onClick={()=>open(d.id)}>{d.title} · {d.language.toUpperCase()} · #{d.id}</button></li>)}</ul>}<nav><button type="button" className="btn btn-sm" disabled={page===1||listLoading} onClick={()=>setPage(n=>n-1)}>{c.prev}</button><span>{page}</span><button type="button" className="btn btn-sm" disabled={!hasNext||listLoading} onClick={()=>setPage(n=>n+1)}>{c.next}</button></nav></section>

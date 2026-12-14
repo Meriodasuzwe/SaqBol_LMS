@@ -1,0 +1,22 @@
+.sq-queue {display:grid;gap:1rem;margin-block:1rem;overflow-wrap:anywhere}
+.sq-queue>* ,.sq-batch>*,.sq-work>* {min-width:0}
+.sq-upload,.sq-total {display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
+.sq-total {justify-content:space-between}
+.sq-upload {padding:1.25rem;border-radius:14px;background:color-mix(in srgb,#2563eb 7%,var(--color-base-100))}
+.sq-upload input[hidden]{display:none}
+.sq-upload strong {font-size:.9rem}
+.sq-batch,.sq-work {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2rem;align-items:start}
+.sq-batch {grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.sq-files {max-height:60vh;overflow:auto;padding:4px}
+.sq-files button {display:block;text-align:left;width:100%;padding:.75rem;border-bottom:1px solid var(--color-base-300)}
+.sq-files button[aria-pressed=true] {background:color-mix(in srgb,#2563eb 10%,var(--color-base-100));box-shadow:inset 3px 0 #2563eb;font-weight:650}
+.sq-source {position:sticky;top:5rem;overflow-wrap:anywhere}
+.sq-source .btn {margin-top:1rem}
+.sq-work .qb-editor {width:100%}
+.sq-source .sq-enlarge img {max-height:52vh}
+@media(max-width:850px){
+ .sq-work,.sq-batch {grid-template-columns:minmax(0,1fr);gap:1rem}
+ .sq-source {position:static}
+ .sq-files {max-height:10rem}
+ .qbw-actions .sq-trigger {flex-basis:100%}
+}

@@ -85,6 +85,8 @@ def assemble(user,data):
             key[next_choice]=choice['is_correct'];next_choice+=1
         keys[q.subject][index+1]=key
         frozen.append({'source_bank_id':q.pk,'source_revision':q.revision,'subject':q.subject,'topic':q.topic,'text':q.text,'explanation':q.explanation,'choices':deepcopy(q.choices)})
+        if q.image_id:
+            frozen[-1]['image_id'] = str(q.image_id)
     try:
         calculate_kt_profile_score(keys['first_subject'],keys['second_subject'],[])
     except ValueError as error:

@@ -27,6 +27,10 @@ function loadJsx(name, dependencies = {}) {
   }, { timeout: 1000 });
   return module.exports;
 }
+const illustration = loadJsx('../question-bank/QuestionImage', {
+  'react-i18next': {useTranslation: () => ({i18n:{language:'ru'}})},
+  '../api': {}, './question-image.css': {},
+});
 const primitives = loadJsx('ExamPrimitives');
 const navigation = loadJsx('ExamNavigation', { './examSession': examSession });
 const renderText = text => renderToStaticMarkup(React.createElement(primitives.ExamText, { text }));
@@ -61,6 +65,7 @@ function renderAttempt(question, { mode = 'active', responseType = 'single' } = 
       useSearchParams: () => [new URLSearchParams(), empty],
     },
     '../api': { get: () => { throw new Error('Rendering must not call an API'); } },
+    '../question-bank/QuestionImage': illustration,
     '../BugReportWidget': empty,
     './useExamSession': () => session,
     './examSession': examSession,
@@ -83,6 +88,13 @@ const question = {
   explanation: 'Пояснение по шагам:\n    Значение сохраняется.\n\n```python\nif x < 3:\n    print("Да")\n```\nСоңы.',
   selected_choice_ids: [201], correct_choice_ids: [202], answer_state: 'incorrect', earned_points: 0, max_points: 1,
 };
+
+test('active and review screens mount the illustration only for illustrated questions', () => {
+  for (const mode of ['active','review']) {
+    assert.match(renderAttempt({...question,image_id:'synthetic'}, {mode}), /Загрузка изображения/);
+    assert.doesNotMatch(renderAttempt(question,{mode}), /Загрузка изображения/);
+  }
+});
 
 test('imported Cyrillic, blank lines and code reach the real active question and choice labels', () => {
   for (const responseType of ['single', 'multiple']) {

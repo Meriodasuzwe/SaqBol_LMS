@@ -123,6 +123,8 @@ def select_profile_content(language, *, last_draw=None, rng=None):
                            'text':row.text,'explanation':row.explanation,'choices':choices,'correct_choice_ids':correct,
                            'source_bank_id':row.pk,'source_revision':row.revision,'exam_topic_code':row.exam_topic_code,
                            'difficulty':row.difficulty,'topic':row.topic})
+            if row.image_id:
+                frozen[-1]['image_id'] = str(row.image_id)
     calculate_kt_profile_score(keys['first_subject'],keys['second_subject'],[])
     return {'quiz':{'id':None,'title':'M094 — подбор по спецификации 2024'},
             'blueprint_version':VERSION,'language':language,'questions':deepcopy(frozen)}

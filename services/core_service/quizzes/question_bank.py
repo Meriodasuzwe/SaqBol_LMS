@@ -1,5 +1,6 @@
 """Draft question editing only; never publishes or mutates a live Quiz."""
 from uuid import UUID
+import base64
 import hashlib
 import json
 from django.contrib.auth import get_user_model
@@ -11,7 +12,8 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import BankQuestion, BankCreateReceipt
+from .models import BankQuestion, BankCreateReceipt, QuestionImage
+from .question_images import clean_image
 from .bank_topics import TOPICS
 from .exam_blueprint import VERSION, TOPIC_RULES, classification_error
 
@@ -31,15 +33,29 @@ class BankSerializer(serializers.ModelSerializer):
     text = serializers.CharField(trim_whitespace=False, max_length=50000)
     explanation = serializers.CharField(trim_whitespace=False, allow_blank=True, required=False, max_length=50000)
     choices = serializers.JSONField()
+    image_id = serializers.UUIDField(read_only=True)
+    image_data = serializers.JSONField(required=False, write_only=True, allow_null=True)
+
+    def validate_image_data(self, value):
+        return None if value is None else clean_image(value)
+
+    def save(self, **kwargs):
+        # Both writes are atomic. Allocate only after revision and retry checks.
+        if 'image_data' in self.validated_data:
+            encoded = self.validated_data.pop('image_data')
+            kwargs['image'] = QuestionImage.objects.create(content=base64.b64decode(encoded)) if encoded else None
+        return super().save(**kwargs)
 
     class Meta:
         model = BankQuestion
-        fields = ['id', 'subject', 'topic', 'language', 'usage', 'text', 'explanation', 'choices', 'revision', 'updated_at', 'exam_topic_code', 'difficulty', 'exam_status']
+        fields = ['id', 'image_id', 'image_data', 'subject', 'topic', 'language', 'usage', 'text', 'explanation', 'choices', 'revision', 'updated_at', 'exam_topic_code', 'difficulty', 'exam_status']
         read_only_fields = ['id', 'updated_at', 'exam_status']
 
     def to_internal_value(self, data):
         if not isinstance(data, dict):
             raise ValidationError({'non_field_errors': ['Ожидается объект JSON.']})
+        if 'image_id' in data:
+            raise ValidationError({'image_id': ['Загрузите файл вместо идентификатора.']})
         if 'exam_status' in data:
             raise ValidationError({'exam_status':['Проверка выполняется отдельным действием администратора.']})
         for name in ('text', 'topic', 'explanation', 'exam_topic_code', 'difficulty'):
@@ -66,6 +82,8 @@ class BankSerializer(serializers.ModelSerializer):
                 raise ValidationError({'revision': ['Вопрос изменён. Обновите список перед редактированием.']})
         elif 'revision' in attrs:
             raise ValidationError({'revision': ['Версию нового вопроса назначает сервер.']})
+        if attrs.get('image_data', getattr(self.instance, 'image_id', None)) and value('usage') != 'exam':
+            raise ValidationError({'image_data': ['Иллюстрации доступны только для пробников.']})
         if not value('text') or not value('text').strip():
             raise ValidationError({'text': ['Введите текст вопроса.']})
         choices = value('choices')

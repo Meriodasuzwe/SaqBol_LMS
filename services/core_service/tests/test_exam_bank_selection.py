@@ -43,6 +43,63 @@ def populate(author, *, surplus=2):
     BankQuestion.objects.bulk_create(rows)
     return rows
 
+
+def test_illustration_survives_replacement_and_is_private(graph, settings):
+    import base64
+    from io import BytesIO
+    from PIL import Image
+    from quizzes.models import QuestionImage
+
+    def picture(color):
+        buffer = BytesIO()
+        Image.new('RGB', (80, 40), color).save(buffer, 'PNG')
+        return base64.b64encode(buffer.getvalue()).decode()
+
+    client, author, admin, student = graph
+    config = 'm094_profile_kk_v1'
+    settings.EXAM_SOURCE_MODES = {config: 'question_bank'}
+    for invalid in ['broken', 'YWJj', False, 'X' * 700001]:
+        assert client.post(BANK, dict(question_body(), image_data=invalid), format='json').status_code == 400
+    body = dict(question_body(), image_data=picture('blue'))
+    assert client.post(BANK, dict(body, usage='both'), format='json').status_code == 400
+    assert not QuestionImage.objects.exists()
+    populate(author, surplus=0)[0].delete()
+    key = str(uuid4())
+    for status in [201, 200]:
+        created = client.post(BANK, body, format='json', HTTP_IDEMPOTENCY_KEY=key)
+        assert created.status_code == status, created.data
+    assert QuestionImage.objects.count() == 1
+    row = created.json()
+    assert 'image_data' not in row
+    url = BANK + str(row['id']) + '/'
+    path = BANK + 'images/' + row['image_id'] + '/'
+    original = client.get(path).json()['webp']
+    assert Image.open(BytesIO(base64.b64decode(original))).format == 'WEBP'
+    client.force_authenticate(admin)
+    assert client.post(url+'exam-review/', {'revision':1,'action':'approve'}, format='json').status_code == 200
+    client.force_authenticate(student)
+    assert client.get(path).status_code == 404
+    started = client.post('/exams/attempts/', {'configuration_id':config,'request_id':str(uuid4())}, format='json')
+    assert started.status_code == 201, started.data
+    attempt = started.json()['id']
+    endpoint = '/exams/attempts/' + attempt + '/'
+    scoped = path + '?attempt=' + attempt
+    assert client.get(scoped).json()['webp'] == original
+    client.force_authenticate(author)
+    assert client.get(scoped).status_code == 404
+    updated = client.patch(url, {'revision':2, 'image_data':picture('red')}, format='json').json()
+    assert updated['exam_status']=='draft' and updated['image_id'] != row['image_id']
+    replacement = BANK + 'images/' + updated['image_id'] + '/'
+    assert client.get(replacement).json()['webp'] != original
+    assert client.patch(url, {'revision':3,'text':'New text'}, format='json').json()['image_id']==updated['image_id']
+    assert client.patch(url, {'revision':4,'image_data':None}, format='json').json()['image_id'] is None
+    client.force_authenticate(student)
+    assert client.get(replacement+'?attempt='+attempt).status_code==404
+    assert client.post(endpoint+'finish/', {'request_id':str(uuid4()),'answers':[],'revision':0}, format='json').status_code==200
+    for data in [started.json(), client.get(endpoint+'review/').json()]:
+        assert [q['image_id'] for s in data['sections'] for q in s['questions'] if q.get('image_id')] == [row['image_id']]
+    assert client.get(scoped).json()['webp']==original
+
 def test_bulk_review_full_page_filters_readiness_and_withdraw(graph):
     client, author, admin, _ = graph
     populate(author, surplus=0)
