@@ -55,7 +55,7 @@ function PreviewList({report, c, bank}) {
   </section>;
 }
 
-export default function BankExcelImport({apiClient, c, bank, onBack, onImported}) {
+export default function BankExcelImport({apiClient, c, bank, onBack, onImported, onReview, reviewLabel}) {
   const input = useRef(null), heading = useRef(null), output = useRef(null), lock = useRef(false);
   const [file, setFile] = useState(null);
   const [result, setResult] = useState({});
@@ -153,7 +153,8 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported}
         <CircleCheck size={34} aria-hidden="true"/>
         <h2 role="status">{c.success}</h2>
         <p>{c.created} · <b>{done.created}</b> &nbsp; {c.skipped} · <b>{done.skipped}</b></p>
-        <div><button type="button" className="btn btn-primary" onClick={onBack}>{c.back}</button>
+        <div>{onReview && done.created>0 && <button type="button" className="btn btn-primary" onClick={onReview}>{reviewLabel}</button>}
+          <button type="button" className={'btn '+(onReview && done.created>0?'btn-outline':'btn-primary')} onClick={onBack}>{c.back}</button>
           <button type="button" className="btn btn-ghost" onClick={reset}>{c.again}</button></div>
       </div>}
       {report?.token && <div className="qbi-plan">

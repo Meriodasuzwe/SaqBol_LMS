@@ -59,6 +59,18 @@ test('real readiness UI: language isolation, refresh, revisions, failure and unm
    await act(async()=>pending[2].resolve({data:report('kk')}));assert.match(document.body.textContent,/ещё не хватает/);
    assert.deepEqual(calls,['/quizzes/bank/exam-pool/?language=kk','/quizzes/bank/exam-pool/?language=ru','/quizzes/bank/exam-pool/?language=kk']);await unmount();
   });
+  await t.test('selecting a full subject never hides a deficit in the other subject',async()=>{
+   const data=report('kk',(code,level,required)=>code==='DB-15'?0:required);
+   await mount({get:async()=>({data})});
+   assert.match(document.querySelector('tbody tr').textContent,/DB-15/);
+   await act(async()=>{
+    const subject=document.querySelector('.qbc-filter select');
+    subject.value='first_subject';subject.dispatchEvent(new window.Event('change',{bubbles:true}));
+   });
+   assert.doesNotMatch(document.querySelector('tbody').textContent,/DB-15/);
+   assert.match(document.querySelector('[role=status]').textContent,/ещё не хватает вопросов · 2/);
+   await unmount();
+  });
   await t.test('quota actions pass the exact row and selected report language, and respect disabled state',async()=>{
    const apiClient={get:async path=>({data:report(path.endsWith('ru')?'ru':'kk')})},actions=[];
    const onAddQuestion=(quota,language)=>actions.push({quota,language});

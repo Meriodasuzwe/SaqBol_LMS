@@ -17,3 +17,10 @@ export function readinessSummary(report, topics, language) {
   return {subject, rows, required, missing, covered:required - missing};
  });
 }
+
+export function coverageRows(groups,subject='') {
+ return groups.filter(group=>!subject || group.subject===subject)
+  .flatMap(group=>group.rows)
+  .map(row=>({...row,reserve:Math.max(0,row.available-row.required)}))
+  .sort((a,b)=>b.missing-a.missing || a.reserve-b.reserve);
+}

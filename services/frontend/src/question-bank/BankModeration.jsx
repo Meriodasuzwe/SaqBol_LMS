@@ -69,7 +69,7 @@ function ReviewRow({row, c, bank, answers, checked, disabled, unavailable, toggl
   </li>;
 }
 
-export default function BankModeration({apiClient, topics, bank, c, answers, onBack, onChange}) {
+export default function BankModeration({apiClient, topics, bank, c, answers, header, onChange}) {
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
@@ -88,11 +88,12 @@ export default function BankModeration({apiClient, topics, bank, c, answers, onB
   const visible = reviewRows ?? rows;
   const allOpen = visible.every(row => expanded.includes(row.id));
   const focusTitle = () => {
-    heading.current?.focus({preventScroll:true});
-    heading.current?.scrollIntoView({block:'start'});
+    const target=heading.current;
+    target?.focus({preventScroll:true});
+    target?.parentElement.scrollIntoView({block:'start'});
   };
 
-  useEffect(() => {focusTitle()}, []);
+
   useEffect(() => {
     let active = true;
     apiClient.get(reviewQuery(filters,page)).then(({data}) => {
@@ -151,12 +152,13 @@ export default function BankModeration({apiClient, topics, bank, c, answers, onB
     }
   }
 
-  return <div className="qbi qbm">
-    <button type="button" className="qb-back" disabled={saving} onClick={()=>{
-      if (confirm) toggleReview(false);
-      else if (discard()) onBack();
-    }}><ArrowLeft size={16}/>{confirm?c.cancel:c.back}</button>
-    <h1 id="qbm-title" ref={heading} tabIndex={-1}>{confirm ? (isDraft?c.approve:c.withdraw) : c.title}</h1>
+  return <>
+    {!confirm && header(()=>!busy.current && discard())}
+    <div className="qbi qbm">
+    {confirm && <button type="button" className="qb-back" disabled={saving} onClick={()=>toggleReview(false)}>
+      <ArrowLeft size={16}/>{c.cancel}
+    </button>}
+    <h2 className={confirm?'qbm-confirm':'sr-only'} ref={heading} tabIndex={-1}>{confirm ? (isDraft?c.approve:c.withdraw) : c.title}</h2>
     <p className="qbm-intro">{confirm ? (isDraft?c.approval:c.withdrawal) : c.intro}</p>
     {!confirm && <>
       <div className="qbi-filters" role="group" aria-label={c.status}>
@@ -206,5 +208,6 @@ export default function BankModeration({apiClient, topics, bank, c, answers, onB
         </button>}
       </div>}
     </>}
-  </div>;
+    </div>
+  </>;
 }
