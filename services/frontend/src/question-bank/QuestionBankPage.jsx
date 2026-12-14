@@ -1,7 +1,7 @@
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {Plus,Search,ArrowLeft,Trash2,FileSpreadsheet,ListChecks} from 'lucide-react';
+import {Plus,ArrowLeft,Trash2,FileSpreadsheet,ListChecks,LibraryBig,ChartNoAxesColumn,FilePenLine} from 'lucide-react';
 import BankModeration from './BankModeration';
 import {moderationCopy} from './moderationCopy';
 import api from '../api';
@@ -12,19 +12,24 @@ import {reviewQuestion} from './reviewQuestion';
 import BankReadiness from './BankReadiness';
 import BankExcelImport from './BankExcelImport';
 import {excelCopy} from './excelCopy';
+import QuestionLibrary from './QuestionLibrary';
+import {bankCounts, emptyFilters, libraryCopy, libraryQuery} from './library';
 import './question-bank.css';
+import './bank-workspace.css';
 
 export default function QuestionBankPage({apiClient=api}) {
  const {i18n}=useTranslation(), c=bankCopy(i18n.resolvedLanguage||i18n.language);
  const excel=excelCopy(i18n.resolvedLanguage||i18n.language);
- const [importing,setImporting]=useState(false);
- const importButton=useRef(null);
+ const language=i18n.resolvedLanguage||i18n.language;
+ const t=libraryCopy(language);
+ const [view,setView]=useState('library');
+ const [panel,setPanel]=useState(null);
+ const [stats,setStats]=useState(null);
+ const origin=useRef(null),scrollTop=useRef(0),title=useRef(null),activeTab=useRef(null);
  const moderation=moderationCopy(i18n.resolvedLanguage||i18n.language);
- const [moderating,setModerating]=useState(false);
- const reviewButton=useRef(null);
  const [draft,setDraft]=useState(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false);
  const [rows,setRows]=useState([]),[count,setCount]=useState(0),[hasNext,setHasNext]=useState(false);
- const [filters,setFilters]=useState({search:'',subject:'',usage:'',language:''}),[page,setPage]=useState(1),[reload,setReload]=useState(0);
+ const [filters,setFilters]=useState(emptyFilters),[page,setPage]=useState(1),[reload,setReload]=useState(0);
  const [topics,setTopics]=useState({}),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [examTopics,setExamTopics]=useState([]),[canReview,setCanReview]=useState(false),[reviewState,setReviewState]=useState('idle');
  const heading=useRef(null),inflight=useRef(false);
@@ -49,10 +54,34 @@ export default function QuestionBankPage({apiClient=api}) {
  },[apiClient,metadataAttempt]);
  useEffect(()=>{
   let active=true;setLoading(true);setLoadError(false);
-  const query=new URLSearchParams({...filters,page:String(page)});
-  apiClient.get('/quizzes/bank/?'+query).then(r=>{if(active){setRows(r.data.results);setCount(r.data.count);setHasNext(!!r.data.next)}}).catch(()=>{if(active)setLoadError(true)}).finally(()=>{if(active)setLoading(false)});
+  apiClient.get(libraryQuery(filters,page)).then(r=>{if(active){setRows(r.data.results);setCount(r.data.count);setHasNext(!!r.data.next)}}).catch(()=>{if(active)setLoadError(true)}).finally(()=>{if(active)setLoading(false)});
   return()=>{active=false};
  },[filters,page,reload,apiClient]);
+ useEffect(()=>{
+  if(!storageKey)return;
+  let active=true;
+  setStats(null);
+  bankCounts(apiClient).then(data=>{if(active)setStats(data)}).catch(()=>{if(active)setStats(null)});
+  return ()=>{active=false};
+ },[storageKey,apiClient,reload]);
+ const apply=useCallback(next=>{setFilters(next);setPage(1)},[]);
+ function showPanel(next,trigger){
+  origin.current=trigger;
+  scrollTop.current=window.scrollY;
+  setPanel(next);
+  requestAnimationFrame(()=>{
+   window.scrollTo(0,0);
+   if(next==='editor') heading.current?.focus({preventScroll:true});
+  });
+ }
+ function closePanel(){
+  setPanel(null);
+  requestAnimationFrame(()=>{
+   window.scrollTo(0,scrollTop.current);
+   const target=origin.current;
+   (target?.isConnected&&!target.disabled?target:title.current)?.focus({preventScroll:true});
+  });
+ }
  useEffect(()=>{const guard=e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard)},[dirty,saving]);
  useEffect(()=>{
   if(!storageKey)return;
@@ -70,7 +99,11 @@ export default function QuestionBankPage({apiClient=api}) {
   }
  },[draft.exam_topic_code,draft.subject,draft.difficulty,examTopics,pendingCreate,saving]);
  const change=updates=>{setDraft(d=>({...d,...updates}));setDirty(true);setMessage('');setError('')};
- const open=item=>{if(!storageKey||saving||pendingCreate||(dirty&&!window.confirm(c.discard)))return;setDraft(item?structuredClone(item):newDraft());setDirty(false);setError('');setMessage('');heading.current?.focus()};
+ const open=(item,trigger)=>{
+  if(!storageKey||saving||pendingCreate||(dirty&&!window.confirm(c.discard)))return;
+  setDraft(item?structuredClone(item):newDraft());setDirty(false);setError('');setMessage('');
+  showPanel('editor',trigger);
+ };
  const startForQuota=(quota,language)=>{
   if(!canReview||!storageKey||saving||inflight.current||pendingCreate)return;
   const rule=examTopics.find(rule=>rule.code===quota.topic_code&&rule.subject===quota.subject);
@@ -79,6 +112,7 @@ export default function QuestionBankPage({apiClient=api}) {
   const next=chooseExamTopic({...newDraft(),subject:rule.subject,language},rule.code,examTopics);
   setDraft({...next,difficulty:quota.difficulty});setDirty(true);setError('');setMessage('');
   heading.current?.focus();
+  return true;
  };
  const save=async e=>{
   e.preventDefault();if(!storageKey||inflight.current)return;setMessage('');setError('');
@@ -114,50 +148,71 @@ export default function QuestionBankPage({apiClient=api}) {
  const selectedTopic=examTopic(draft,examTopics),examUsage=draft.usage!=='training';
  const classificationReady=classifiedForExam(draft,examTopics);
  const approved=draft.exam_status==='approved'&&!dirty;
- const subjectName=value=>value==='first_subject'?c.first:c.second;
- return <section className="qb" aria-labelledby={moderating?'qbm-title':importing?'qbi-title':'bank-title'}>
-  {canReview&&moderating&&<BankModeration apiClient={apiClient} topics={examTopics} bank={c} c={moderation} answers={excel.answers}
-   onChange={items=>{
-    if(!dirty&&items.some(item=>item.id===draft.id)){setDraft(newDraft());setMessage('');setError('')}
-    setPage(1);setReload(n=>n+1);
-   }}
-   onBack={()=>{setModerating(false);requestAnimationFrame(()=>reviewButton.current?.focus())}}/>}
-  {importing&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
+ const blocked=!storageKey||saving||!!pendingCreate;
+ const tabs=[['library',t.library,LibraryBig],['moderation',moderation.title,ListChecks],['coverage',t.coverage,ChartNoAxesColumn]];
+ const switchView=next=>{
+  setView(next);
+  requestAnimationFrame(()=>{
+   title.current?.scrollIntoView({block:'start'});
+   activeTab.current?.focus({preventScroll:true});
+  });
+ };
+ function header(leave=()=>true){
+  return <>
+   <Link className="qb-back" to="/profile" onClick={e=>{if(!leave()||saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
+   <header className="qbw-heading">
+    <div>
+     <h1 id="bank-title" tabIndex={-1} ref={title}>{c.title}</h1>
+     {stats && <div className="qbw-counts" role="group" aria-label={t.summary}>
+      <span>{t.all} <b>{stats.total}</b></span>
+      <span className="pending">{t.pending} <b>{stats.pending}</b></span>
+      <span className="approved">{t.approved} <b>{stats.approved}</b></span>
+     </div>}
+    </div>
+    <div className="qbw-actions">
+     <button className="btn btn-outline" disabled={blocked} onClick={e=>leave()&&showPanel('import',e.currentTarget)}><FileSpreadsheet size={18}/>{excel.title}</button>
+     <button className="btn btn-primary" disabled={blocked} onClick={e=>leave()&&open(null,e.currentTarget)}><Plus size={19}/>{c.new}</button>
+    </div>
+   </header>
+   {dirty && <div className="qbw-restore" role="status"><FilePenLine size={18}/>
+    <span>{storageProblem?c.localError:pendingCreate?c.localPending:c.dirty}</span>
+    <button className="btn btn-outline" onClick={e=>leave()&&showPanel('editor',e.currentTarget)}>{t.resume}</button>
+   </div>}
+   {canReview && <nav className="qbw-nav" aria-label={c.title}>
+    {tabs.map(([key,label,Icon])=><button key={key} ref={view===key?activeTab:null} aria-current={view===key?'page':undefined}
+      disabled={key==='moderation'&&(blocked||!!(dirty&&draft.id))}
+      onClick={()=>{if(view!==key&&leave())switchView(key)}}>
+      <Icon size={18}/><span>{label}</span>{key==='coverage'&&<span className="qbw-short">{t.shortCoverage}</span>}
+    </button>)}
+   </nav>}
+   {canReview&&dirty&&draft.id&&<p className="qb-help">{moderation.savedOnly}</p>}
+  </>;
+ }
+ return <section className="qb qbw" aria-label={c.title}>
+  {panel==='import'&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
    onImported={()=>{setPage(1);setReload(n=>n+1)}}
-   onBack={()=>{setImporting(false);requestAnimationFrame(()=>importButton.current?.focus())}}/>}
-  <div hidden={importing||moderating}>
-  <Link className="qb-back" to="/profile" onClick={e=>{if(saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
-  <header className="qb-heading"><div><h1 id="bank-title">{c.title}</h1><p>{c.intro}</p></div>
-   <div className="qbi-actions">
-    {canReview&&<button type="button" className="btn btn-outline qbm-entry" ref={reviewButton}
-     disabled={!storageKey||saving||!!pendingCreate||!!(dirty&&draft.id)} onClick={()=>setModerating(true)}><ListChecks size={18}/>{moderation.title}</button>}
-    {canReview&&dirty&&draft.id&&<small>{moderation.savedOnly}</small>}
-    <button type="button" className="btn btn-outline" ref={importButton} onClick={()=>setImporting(true)} disabled={!storageKey||saving||!!pendingCreate}><FileSpreadsheet size={18}/>{excel.title}</button>
-    <button className="btn btn-primary" onClick={()=>open()} disabled={!storageKey||saving||!!pendingCreate}><Plus size={18}/>{c.new}</button>
-   </div>
-  </header>
-  <Link className="btn btn-outline mb-4" to="/teacher/exam-drafts">{i18n.language?.startsWith('kk')?'Сынақ жинағын құрастыру':i18n.language?.startsWith('en')?'Assemble mock exam':'Собрать пробник'}</Link>
-  <p className="qb-notice">{c.notice}</p>
-  {canReview&&<BankReadiness apiClient={apiClient} topics={examTopics} uiLanguage={i18n.language} revision={reload} onAddQuestion={startForQuota} addDisabled={!storageKey||saving||!!pendingCreate}/> }
-  <div className="qb-workspace">
-   <aside className="qb-library" aria-label={c.library}>
-    <h2>{c.library}</h2>
-    <form className="qb-filters" onSubmit={e=>{e.preventDefault();const form=new FormData(e.currentTarget);setFilters(Object.fromEntries(form));setPage(1)}}>
-     <label className="qb-search"><span>{c.search}</span><div><input name="search" type="search" defaultValue={filters.search}/><button className="btn btn-square" aria-label={c.find}><Search size={19}/></button></div></label>
-     <label><span>{c.subject}</span><select name="subject" defaultValue=""><option value="">{c.all}</option><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option></select></label>
-     <div className="qb-filter-pair"><label><span>{c.usage}</span><select name="usage" defaultValue=""><option value="">{c.allUsage}</option>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
-     <label><span>{c.language}</span><select name="language" defaultValue=""><option value="">{c.allLanguages}</option><option value="kk">Қазақша</option><option value="ru">Русский</option></select></label></div>
-     <div className="qb-filter-actions"><button className="btn btn-sm" type="submit">{c.find}</button><button className="btn btn-ghost btn-sm" type="reset" onClick={()=>{setFilters({search:'',subject:'',usage:'',language:''});setPage(1)}}>{c.reset}</button></div>
-    </form>
-    {loading?<p role="status">{c.loading}</p>:loadError?<div role="alert"><p>{c.error}</p><button className="btn btn-sm" onClick={()=>setReload(n=>n+1)}>{c.retry}</button></div>:<>
-     <p className="qb-count">{c.total}: {count}</p>
-     {!rows.length?<div className="qb-empty"><h3>{c.empty}</h3><p>{c.emptyHint}</p></div>:<ul className="qb-rows">{rows.map(item=><li key={item.id}><button disabled={!storageKey||saving||!!pendingCreate} type="button" className={draft.id===item.id?'is-current':''} aria-current={draft.id===item.id?'true':undefined} onClick={()=>open(item)}><span className="qb-row-meta">{subjectName(item.subject)} · {item.language.toUpperCase()}</span><strong>{item.text}</strong><span>{item.topic}</span><small>{c[item.usage]} · {item.exam_status==='approved'?c.approved:c.draft}</small></button></li>)}</ul>}
-     <nav className="qb-pages" aria-label={c.page}><button className="btn btn-sm" disabled={page===1} onClick={()=>setPage(n=>n-1)}>{c.prev}</button><span>{c.page} {page}</span><button className="btn btn-sm" disabled={!hasNext} onClick={()=>setPage(n=>n+1)}>{c.next}</button></nav>
-    </>}
-   </aside>
-   <div className="qb-editor">
-    {!storageKey&&(metadataError?<div role="alert"><p>{c.recoveryError}</p><button type="button" className="btn btn-sm" onClick={()=>setMetadataAttempt(n=>n+1)}>{c.retry}</button></div>:<p role="status">{c.recovering}</p>)}
-    <h2 ref={heading} tabIndex={-1}>{draft.id?c.edit:c.new}</h2><p className="qb-help">{c.required}</p>
+   reviewLabel={t.goReview}
+   onReview={canReview&&!(dirty&&draft.id)?()=>{setPanel(null);switchView('moderation')}:null}
+   onBack={closePanel}/>}
+  <div hidden={!!panel}>
+   {view!=='moderation'&&header()}
+   {!storageKey&&(metadataError?<div role="alert"><p>{c.recoveryError}</p><button type="button" className="btn btn-sm" onClick={()=>setMetadataAttempt(n=>n+1)}>{c.retry}</button></div>:<p role="status">{c.recovering}</p>)}
+   {view==='library' && <QuestionLibrary {...{filters,apply,c,t,rows,count,loading,loadError,hasNext,page}}
+     topics={examTopics} m={moderation} answers={excel.answers} disabled={blocked} onOpen={open}
+     retry={()=>setReload(n=>n+1)} changePage={n=>{setPage(n);title.current?.scrollIntoView({block:'start'})}}/>}
+   {canReview&&view==='moderation'&&!panel&&<BankModeration apiClient={apiClient} topics={examTopics} bank={c} c={moderation} answers={excel.answers}
+     header={header} onChange={items=>{
+      if(!dirty&&items.some(item=>item.id===draft.id)){setDraft(newDraft());setMessage('');setError('')}
+      setPage(1);setReload(n=>n+1);
+     }}/>}
+   {canReview&&view==='coverage'&&<BankReadiness apiClient={apiClient} topics={examTopics} uiLanguage={language}
+     revision={reload} addDisabled={blocked} onAddQuestion={(quota,lang)=>{
+      if(startForQuota(quota,lang))showPanel('editor',document.activeElement);
+     }}/>}
+  </div>
+  {panel==='editor' && <div className="qb-editor">
+    <button type="button" className="qb-back" disabled={saving} onClick={closePanel}><ArrowLeft size={16}/>{excel.back}</button>
+    <h1 ref={heading} tabIndex={-1}>{draft.id?c.edit:c.new}</h1><p className="qb-help">{c.required}</p>
     <form onSubmit={save}>
      <fieldset disabled={!storageKey||saving||!!pendingCreate} className="qb-fields">
       <div className="qb-pair"><label><span>{c.subject} *</span><select value={draft.subject} onChange={e=>change({subject:e.target.value,topic:'',exam_topic_code:'',difficulty:'',choices:draft.choices.map(o=>({...o,is_correct:false}))})}><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option></select></label>
@@ -196,8 +251,7 @@ export default function QuestionBankPage({apiClient=api}) {
      </>}
     </section>}
     <details className="qb-preview"><summary>{c.preview}</summary><ExamText text={draft.text||c.noPreview}/><ol type="A">{draft.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<small>{c.correct}</small>}</li>)}</ol><h3>{c.explanation}</h3><ExamText text={draft.explanation}/></details>
-   </div>
-  </div>
-  </div>
+    <button type="button" className="btn btn-outline" disabled={saving} onClick={closePanel}>{t.saved}</button>
+  </div>}
  </section>;
 }

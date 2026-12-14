@@ -30,7 +30,10 @@ const client={
   const detail=url.match(/bank\/(\d+)\/$/);
   if(detail){if(failReviewRead){failReviewRead=false;fail(503,{detail:'Искусственная потеря чтения статуса'})}const row=items.find(i=>i.id===Number(detail[1]));return {data:structuredClone(row)}}
   const q=new URL(url,'http://preview').searchParams;
-  let rows=items.filter(o=>(!q.get('subject')||o.subject===q.get('subject'))&&(!q.get('usage')||o.usage===q.get('usage'))&&(!q.get('language')||o.language===q.get('language'))&&(!q.get('search')||(o.text+' '+o.topic).toLowerCase().includes(q.get('search').toLowerCase())));
+  const fields=['subject','usage','language','exam_topic_code','difficulty','exam_status'];
+  const rows=items.filter(o=>fields.every(key=>!q.get(key)||q.get(key)===o[key])&&
+    (q.get('for_exam')!=='true'||o.usage!=='training')&&
+    (!q.get('search')||(o.text+' '+o.topic).toLowerCase().includes(q.get('search').toLowerCase())));
   return {data:{count:rows.length,results:structuredClone(rows),next:null,previous:null}};
  },
  async post(url,data,config){
