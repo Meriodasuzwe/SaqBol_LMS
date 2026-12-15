@@ -71,3 +71,58 @@ const en = {
   filter:'Filter rows', answers:'Correct answers', details:'File rows', results:'Check results',
 };
 export const excelCopy = language => language?.startsWith('kk') ? kk : language?.startsWith('en') ? en : ru;
+
+const wordRu = {
+  title:'Импорт из Word', intro:'Выберите предмет или полный М094, затем язык и файл Word.',
+  download:'Скачать пример .docx', drop:'Перетащите сюда файл Word', limits:'Один файл .docx до 900 КБ · до 500 вопросов',
+  help:'Как оформить вопросы в Word', selectSubject:'Выберите предмет', selectLanguage:'Выберите язык',
+  missingSettings:'Сначала выберите предмет и язык вопросов.',
+  fullMock:'М094 целиком · 50 вопросов', fullHint:'Вопросы 1–30 — алгоритмы, 31–50 — базы данных. Импорт добавит черновики в банк, а не готовый пробник.',
+  instructions:[
+    'Начните каждый вопрос с номера, варианты обозначьте буквами A–H подряд. Напечатайте номера и буквы как текст, не используйте авто-нумерацию Word.',
+    'Укажите «Ответ: A» под вопросом или общий «Ключ ответов» в конце: номер и буквы ответа, по одной строке на вопрос.',
+    'Используйте текстовые абзацы. Старый .doc, таблицы, картинки и формулы Word не поддерживаются.',
+  ],
+  example:'1. Что хранит стек?\nA. Данные по правилу LIFO\nB. Данные по правилу FIFO\nОтвет: A',
+  note:'Вопросы попадут в банк как черновики. Чтобы использовать их в пробнике, задайте тему и уровень в банке и отправьте на проверку.',
+  row:'Вопрос', all:'Все вопросы', filter:'Фильтр вопросов', details:'Вопросы из файла',
+  invalid:'Исправьте ошибки в Word и выберите файл заново. В банк ничего не добавлено.',
+  format:'Выберите один файл Word в формате .docx.',
+};
+const wordKk = {
+  title:'Word-тан импорттау', intro:'Бір пәнді немесе толық М094 нұсқасын таңдаңыз, кейін тілді және Word файлын қосыңыз.',
+  download:'.docx үлгісін жүктеу', drop:'Word файлын осында сүйреп әкеліңіз', limits:'Бір .docx файлы, 900 КБ-қа дейін · 500 сұраққа дейін',
+  help:'Сұрақтарды Word-та қалай дайындау керек', selectSubject:'Пәнді таңдаңыз', selectLanguage:'Тілді таңдаңыз',
+  missingSettings:'Алдымен сұрақтардың пәні мен тілін таңдаңыз.',
+  fullMock:'Толық М094 · 50 сұрақ', fullHint:'1–30 — алгоритмдер, 31–50 — деректер базасы. Импорт дайын тестті емес, банкке сұрақ жобаларын қосады.',
+  instructions:[
+    'Әр сұрақты нөмірден бастаңыз, нұсқаларды A–H әріптерімен ретімен белгілеңіз. Word-тың автоматты нөмірлеуін қолданбай, нөмірлер мен әріптерді мәтін ретінде теріңіз.',
+    'Сұрақтан кейін «Жауап: A» деп жазыңыз немесе соңында «Жауаптар кілті» бөлімін қосыңыз: әр жолға сұрақ нөмірі мен жауап әріптерін енгізіңіз.',
+    'Мәтіндік абзацтарды пайдаланыңыз. Ескі .doc пішімі, кестелер, суреттер және Word формулалары қолдау таппайды.',
+  ],
+  example:'1. Стек деректерді қандай ережемен сақтайды?\nA. LIFO\nB. FIFO\nЖауап: A',
+  note:'Сұрақтар банкке жоба ретінде қосылады. Сынақта қолдану үшін тақырып пен деңгейді таңдап, оларды тексеруге жіберіңіз.',
+  row:'Сұрақ', all:'Барлық сұрақ', filter:'Сұрақтар сүзгісі', details:'Файлдағы сұрақтар',
+  invalid:'Word-тағы қателерді түзетіп, файлды қайта таңдаңыз. Банкке ештеңе қосылмады.',
+  format:'Бір .docx пішіміндегі Word файлын таңдаңыз.',
+};
+const wordEn = {
+  title:'Import from Word', intro:'Choose one subject or the full M094 set, select a language, then add a Word file.',
+  download:'Download .docx example', drop:'Drop your Word file here', limits:'One .docx file up to 900 KB · up to 500 questions',
+  help:'How to format questions in Word', selectSubject:'Choose a subject', selectLanguage:'Choose a language',
+  missingSettings:'Choose the subject and question language first.',
+  fullMock:'Full M094 · 50 questions', fullHint:'Questions 1–30: algorithms. Questions 31–50: databases. Import adds drafts to the bank, not a ready-to-take exam.',
+  instructions:[
+    'Start each question with its number and label options A–H in order. Type the numbers and letters as plain text; do not use Word’s automatic numbering.',
+    'Add “Answer: A” below a question or an “Answer key” at the end: one question number and its answer letters per line.',
+    'Use text paragraphs. Legacy .doc, tables, images and Word equations are not supported.',
+  ],
+  example:'1. How does a stack store data?\nA. LIFO\nB. FIFO\nAnswer: A',
+  note:'Questions go into the bank as drafts. Set their topic and difficulty and submit them for review before using them in a mock exam.',
+  row:'Question', all:'All questions', filter:'Question filters', details:'Questions from the file',
+  invalid:'Fix the errors in Word and select the file again. Nothing was added.',
+  format:'Select one .docx Word file.',
+};
+export const wordCopy = language => ({...excelCopy(language),
+  ...(language?.startsWith('kk') ? wordKk : language?.startsWith('en') ? wordEn : wordRu),
+});

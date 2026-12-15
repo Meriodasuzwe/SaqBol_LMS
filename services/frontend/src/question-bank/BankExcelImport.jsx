@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, ChevronDown, CircleCheck, Download, FileSpreadsheet, Upload} from 'lucide-react';
+import {ArrowLeft, ChevronDown, CircleCheck, Download, FileSpreadsheet, FileText, Upload} from 'lucide-react';
 import QuestionDetails from './QuestionDetails';
 import {downloadTemplate, fileProblem, submitWorkbook} from './excelImport';
 import './bank-excel.css';
 
-function PreviewRow({item, c, bank, mixed}) {
+function PreviewRow({item, c, bank, mixed, word}) {
   const {row, data, fields, action} = item;
   const number = <span className="qbi-row-num">{c.row} {row}</span>;
   if (action === 'error') return <li className="qbi-issue">
@@ -17,7 +17,7 @@ function PreviewRow({item, c, bank, mixed}) {
         {number}
         <span className="qbi-question">
           <strong>{data.text.split('\n', 1)[0] || data.text}</strong>
-          <span>{data.exam_topic_code} · {data.difficulty} · {data.language.toUpperCase()} · {bank[data.usage]}</span>
+          <span>{[word && bank[data.subject === 'first_subject' ? 'first' : 'second'], data.exam_topic_code, data.difficulty, data.language.toUpperCase(), bank[data.usage]].filter(Boolean).join(' · ')}</span>
         </span>
         {mixed && <span className={'qbi-action qbi-' + action}>{action === 'create' ? c.newRow : c.skip}</span>}
         <ChevronDown size={17} aria-hidden="true"/>
@@ -27,7 +27,7 @@ function PreviewRow({item, c, bank, mixed}) {
   </li>;
 }
 
-function PreviewList({report, c, bank}) {
+function PreviewList({report, c, bank, word}) {
   const {counts, items} = report;
   const mixed = Object.values(counts).filter(Boolean).length > 1;
   const [filter, setFilter] = useState(counts.error ? 'error' : 'all');
@@ -46,7 +46,7 @@ function PreviewList({report, c, bank}) {
         <button type="button" key={key} aria-pressed={filter === key}
           onClick={() => {setFilter(key); setPage(0)}}>{c[key]} <b>{n}</b></button>)}
     </div> : <h3 className="qbi-count">{counts.error ? c.error : counts.skip ? c.skip : c.details} · {items.length}</h3>}
-    <ul>{rows.slice(page * limit, (page+1) * limit).map(item => <PreviewRow key={item.row} item={item} c={c} bank={bank} mixed={mixed}/>)}</ul>
+    <ul>{rows.slice(page * limit, (page+1) * limit).map(item => <PreviewRow key={item.row} item={item} c={c} bank={bank} mixed={mixed} word={word}/>)}</ul>
     {rows.length > limit && <nav className="qb-pages" aria-label={bank.page}>
       <button type="button" className="btn" disabled={!page} onClick={() => move(page-1)}>{bank.prev}</button>
       <span aria-live="polite">{page + 1} / {Math.ceil(rows.length/limit)}</span>
@@ -55,9 +55,13 @@ function PreviewList({report, c, bank}) {
   </section>;
 }
 
-export default function BankExcelImport({apiClient, c, bank, onBack, onImported, onReview, reviewLabel}) {
+export default function BankExcelImport({apiClient, c, bank, onBack, onImported, onReview, reviewLabel, word = false}) {
+  const Icon = word ? FileText : FileSpreadsheet;
   const input = useRef(null), heading = useRef(null), output = useRef(null), lock = useRef(false);
   const [file, setFile] = useState(null);
+  const [subject, setSubject] = useState('');
+  const [language, setLanguage] = useState('');
+  const wordReady = !word || !!(subject && language);
   const [result, setResult] = useState({});
   const [busy, setBusy] = useState('');
   const [drag, setDrag] = useState(false);
@@ -76,7 +80,7 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
   async function download() {
     setDownloading(true);
     setDownloadFailed(false);
-    try { await downloadTemplate(apiClient) }
+    try { await downloadTemplate(apiClient, word) }
     catch { setDownloadFailed(true) }
     finally { setDownloading(false) }
   }
@@ -87,7 +91,7 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
     setBusy(preview ? 'saving' : 'checking');
     setResult({});
     try {
-      const response = await submitWorkbook(apiClient, selected, preview);
+      const response = await submitWorkbook(apiClient, selected, preview, word ? {subject, language} : null);
       setResult(response);
       if (response.done || (response.report?.token && !response.report.counts.create)) onImported();
     } catch (error) {
@@ -101,7 +105,8 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
 
   function select(files) {
     if (!files.length || lock.current) return;
-    const issue = fileProblem(files);
+    if (!wordReady) {setResult({problem:'missingSettings'}); return}
+    const issue = fileProblem(files, word);
     setFile(issue ? null : files[0]);
     if (issue) setResult({problem: issue});
     else send(files[0]);
@@ -124,21 +129,42 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
       </button>}
     </header>
     {downloadFailed && <p className="qbi-warning" role="alert">{c.downloadError}</p>}
-    <input type="file" hidden ref={input} accept=".xlsx" aria-label={c.choose}
+    {word && !done && <>
+      <p>{c.intro}</p>
+      <div className="qbi-settings">
+        <label><span>{bank.subject}</span><select value={subject} disabled={!!busy} onChange={event => {
+          setSubject(event.target.value); setFile(null); setResult({});
+        }}>
+          <option value="">{c.selectSubject}</option>
+          <option value="first_subject">{bank.first}</option>
+          <option value="second_subject">{bank.second}</option>
+          <option value="m094_full">{c.fullMock}</option>
+        </select></label>
+        <label><span>{bank.language}</span><select value={language} disabled={!!busy} onChange={event => {
+          setLanguage(event.target.value); setFile(null); setResult({});
+        }}>
+          <option value="">{c.selectLanguage}</option>
+          <option value="kk">Қазақша</option>
+          <option value="ru">Русский</option>
+        </select></label>
+      </div>
+      {subject === 'm094_full' && <p>{c.fullHint}</p>}
+    </>}
+    <input type="file" hidden ref={input} accept={word ? '.docx' : '.xlsx'} aria-label={c.choose}
       onChange={event => {select(event.target.files); event.target.value = ''}}/>
     {!done && !file && <>
-      <p>{c.intro}</p>
+      {!word && <p>{c.intro}</p>}
       <div className={'qbi-drop' + (drag ? ' is-over' : '')}
         onDragOver={e => {e.preventDefault(); setDrag(true)}}
         onDragLeave={e => {if (!e.currentTarget.contains(e.relatedTarget)) setDrag(false)}}
         onDrop={e => {e.preventDefault(); setDrag(false); select(e.dataTransfer.files)}}>
-        <FileSpreadsheet size={38} strokeWidth={1.5} aria-hidden="true"/>
+        <Icon size={38} strokeWidth={1.5} aria-hidden="true"/>
         <strong>{c.drop}</strong><span>{c.limits}</span>
-        <button className="btn btn-primary" type="button" onClick={() => input.current.click()}><Upload size={17}/>{c.choose}</button>
+        <button className="btn btn-primary" type="button" disabled={!wordReady} onClick={() => input.current.click()}><Upload size={17}/>{c.choose}</button>
       </div>
     </>}
     {file && !done && <div className="qbi-file">
-      <FileSpreadsheet size={22} aria-hidden="true"/><strong>{file.name}</strong>
+      <Icon size={22} aria-hidden="true"/><strong>{file.name}</strong>
       <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={() => input.current.click()}>{c.replace}</button>
     </div>}
     {busy && <p className="qbi-busy" role="status"><span className="loading loading-spinner loading-sm"/>{c[busy]}</p>}
@@ -164,9 +190,10 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
           onClick={() => send(file, report)}>{c.confirm} · {report.counts.create}</button>}
       </div>}
     </div>
-    {!!report?.items.length && <PreviewList report={report} c={c} bank={bank}/>}
-    {!file && <details className="qbi-help"><summary>{c.help}</summary>
+    {!!report?.items.length && <PreviewList report={report} c={c} bank={bank} word={word}/>}
+    {!file && !done && <details className="qbi-help"><summary>{c.help}</summary>
       <ul>{c.instructions.map(line => <li key={line}>{line}</li>)}</ul>
+      {word && <pre className="qbi-example">{c.example}</pre>}
       <p>{c.note}</p>
     </details>}
   </section>;

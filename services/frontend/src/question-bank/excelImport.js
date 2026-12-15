@@ -2,18 +2,19 @@ const base = '/quizzes/bank/import/';
 const isCount = value => Number.isSafeInteger(value) && value >= 0;
 const message = value => (Array.isArray(value) ? value : [value]).filter(v => typeof v === 'string').join(' ');
 
-export function fileProblem(files) {
-  if (files.length !== 1 || !/\.xlsx$/i.test(files[0].name)) return 'format';
+export function fileProblem(files, word = false) {
+  const extension = word ? /\.docx$/i : /\.xlsx$/i;
+  if (files.length !== 1 || !extension.test(files[0].name)) return 'format';
   return files[0].size > 900 * 1024 || !files[0].size ? 'size' : '';
 }
 
-export async function downloadTemplate(api) {
-  const {data} = await api.get(base + 'template/', {responseType: 'blob', timeout: 30000});
+export async function downloadTemplate(api, word = false) {
+  const {data} = await api.get(base + 'template/' + (word ? '?kind=word' : ''), {responseType: 'blob', timeout: 30000});
   if (!(data instanceof Blob) || await data.slice(0, 2).text() !== 'PK') throw new Error('Invalid template');
   const url = URL.createObjectURL(data);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'SAQBol-bank-v1.xlsx';
+  link.download = 'SAQBol-bank-v1.' + (word ? 'docx' : 'xlsx');
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -37,9 +38,13 @@ export function importReport(status, data) {
   return {items, counts, token: valid || null, detail: message(data?.file || data?.detail || data?.token)};
 }
 
-export async function submitWorkbook(api, file, preview = null) {
+export async function submitWorkbook(api, file, preview = null, word = null) {
   const body = new FormData();
   body.append('file', file);
+  if (word) {
+    body.append('subject', word.subject);
+    body.append('language', word.language);
+  }
   if (preview) {
     if (!preview.token || !preview.counts.create || preview.counts.error) throw new Error('Preview required');
     body.append('token', preview.token);

@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {ImagePlus,Plus,ArrowLeft,Trash2,FileSpreadsheet,ListChecks,LibraryBig,ChartNoAxesColumn,FilePenLine} from 'lucide-react';
+import {ImagePlus,Plus,ArrowLeft,Trash2,FileSpreadsheet,FileText,ListChecks,LibraryBig,ChartNoAxesColumn,FilePenLine} from 'lucide-react';
 import BankModeration from './BankModeration';
 import {moderationCopy} from './moderationCopy';
 import api from '../api';
@@ -11,7 +11,7 @@ import {newDraft,followingDraft,newChoice,selectCorrect,payload,validDraft,resto
 import {reviewQuestion} from './reviewQuestion';
 import BankReadiness from './BankReadiness';
 import BankExcelImport from './BankExcelImport';
-import {excelCopy} from './excelCopy';
+import {excelCopy, wordCopy} from './excelCopy';
 import QuestionImage,{ImageEditor,hasImage} from './QuestionImage';
 import ScreenshotQueue,{ShotSource} from './ScreenshotQueue';
 import {shotCopy} from './shotCopy';
@@ -24,6 +24,7 @@ import './bank-workspace.css';
 export default function QuestionBankPage({apiClient=api}) {
  const {i18n}=useTranslation(), c=bankCopy(i18n.resolvedLanguage||i18n.language);
  const excel=excelCopy(i18n.resolvedLanguage||i18n.language);
+ const word=wordCopy(i18n.resolvedLanguage||i18n.language);
  const language=i18n.resolvedLanguage||i18n.language;
  const t=libraryCopy(language);
  const shots=shotCopy(language);
@@ -224,6 +225,7 @@ export default function QuestionBankPage({apiClient=api}) {
     </div>
     <div className="qbw-actions">
      <button className="btn btn-outline" disabled={blocked} onClick={e=>leave()&&showPanel('import',e.currentTarget)}><FileSpreadsheet size={18}/>{excel.title}</button>
+     <button className="btn btn-outline" disabled={blocked} onClick={e=>leave()&&showPanel('word',e.currentTarget)}><FileText size={18}/>{word.title}</button>
      <button className="btn btn-outline sq-trigger" disabled={blocked} onClick={e=>{if(leave()){setQueueMessage('');showPanel('shots',e.currentTarget)}}}><ImagePlus size={18}/>{shots.title}</button>
      <button className="btn btn-primary" disabled={blocked} onClick={e=>leave()&&open(null,e.currentTarget)}><Plus size={19}/>{c.new}</button>
     </div>
@@ -247,7 +249,8 @@ export default function QuestionBankPage({apiClient=api}) {
     language={shotLanguage} setLanguage={setShotLanguage}
    discardDraft={c.discard} forgetDraft={()=>{setDraft(newDraft());setDirty(false);setError('');setMessage('')}}
    locked={blocked} current={draft._shot?.hash} message={queueMessage}/>}
-  {panel==='import'&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
+  {(panel==='import'||panel==='word')&&<BankExcelImport key={panel} apiClient={apiClient} bank={c}
+   c={panel==='word'?word:excel} word={panel==='word'}
    onImported={()=>{setPage(1);setReload(n=>n+1)}}
    reviewLabel={t.goReview}
    onReview={canReview&&!(dirty&&draft.id)?()=>{setPanel(null);switchView('moderation')}:null}
