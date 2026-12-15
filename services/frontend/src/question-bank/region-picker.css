@@ -1,0 +1,29 @@
+.sq-region,.sq-region header,.sq-region footer,.sq-region-tools {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.sq-region {margin-block:.5rem}
+.sq-region .btn {margin:0;white-space:normal;height:auto;min-height:40px;padding:.55rem .85rem}
+.sq-region dialog {margin:auto;width:min(1080px,96vw);max-height:96dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(.85rem,2vw,1.5rem);border-radius:16px;background:var(--color-base-100);color:var(--color-base-content);overflow-wrap:anywhere}
+.sq-region dialog::backdrop {background:rgb(9 19 40 / 72%)}
+.sq-region header {justify-content:space-between}
+.sq-region header h2 {margin:0}
+.sq-region dialog p {margin-block:.5rem}
+.sq-region footer {border-top:1px solid var(--color-base-300);margin-top:.8rem;padding-top:.8rem;justify-content:flex-end}
+.sq-crop-stage {position:relative;touch-action:none;user-select:none;cursor:crosshair;margin:1.3rem auto;outline:1px solid var(--color-base-300)}
+.sq-crop-stage img {width:100%;height:auto;display:block;pointer-events:none}
+.sq-crop-frame,.sq-crop-preview {position:absolute;box-shadow:0 0 0 200vmax rgb(4 14 35 / 56%),inset 0 0 0 2px #2563eb,inset 0 0 0 3px white}
+.sq-crop-stage {clip-path:inset(-13px)}
+.sq-crop-frame button {position:absolute;padding:0;touch-action:none;background:transparent;border:none}
+.sq-crop-frame [data-handle=move] {inset:0;cursor:move;width:100%;height:100%}
+.sq-crop-frame button:not([data-handle=move]) {width:32px;height:32px;transform:translate(-50%,-50%);display:grid;place-items:center}
+.sq-crop-frame button:not([data-handle=move])::after {content:'';display:block;width:16px;height:16px;border-radius:50%;background:#2563eb;border:2px solid white;box-shadow:0 1px 4px #101e3890;pointer-events:none}
+.sq-crop-frame [data-handle=nw]{left:0;top:0;cursor:nwse-resize}
+.sq-crop-frame [data-handle=ne]{left:100%;top:0;cursor:nesw-resize}
+.sq-crop-frame [data-handle=sw]{left:0;top:100%;cursor:nesw-resize}
+.sq-crop-frame [data-handle=se]{left:100%;top:100%;cursor:nwse-resize}
+.sq-enlarge .sq-crop-thumb {position:relative;overflow:hidden;display:block;width:fit-content;max-width:100%;border-radius:.5rem}
+.sq-crop-preview {pointer-events:none}
+@media(max-width:600px){
+ .sq-region footer .btn {flex:1;min-width:8rem;font-size:.85rem}
+ .sq-region header h2 {font-size:1rem}
+ .sq-region dialog {font-size:.88rem}
+ .sq-region .sq-crop-stage {max-width:calc(100% - 8px)}
+}

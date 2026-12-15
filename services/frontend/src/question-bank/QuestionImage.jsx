@@ -18,13 +18,13 @@ export function hasImage(item){
   return Boolean(item.image_data === undefined ? item.image_id : item.image_data);
 }
 
-export default function QuestionImage({item,attemptId}){
+export default function QuestionImage({item,attemptId,overlay}){
   if(!hasImage(item)) return null;
   const id=item.image_data ? null : item.image_id;
-  return <Illustration key={(attemptId||'bank')+'-'+id} id={id} attemptId={attemptId} local={item.image_data}/>;
+  return <Illustration key={(attemptId||'bank')+'-'+id} id={id} attemptId={attemptId} local={item.image_data} overlay={overlay}/>;
 }
 
-function Illustration({id,attemptId,local}){
+function Illustration({id,attemptId,local,overlay}){
   const c=useLabels();
   const dialog=useRef(null);
   const [encoded,setEncoded]=useState(null);
@@ -43,7 +43,8 @@ function Illustration({id,attemptId,local}){
   const src='data:image/webp;base64,'+(local||encoded);
   return <div className="sq-illustration">
     <button type="button" className="sq-enlarge" onClick={()=>dialog.current.showModal()}>
-      <img src={src} alt={c.title}/><span><ZoomIn size={16}/>{c.zoom}</span>
+      {overlay?<span className="sq-crop-thumb"><img src={src} alt={c.title}/><span className="sq-crop-preview" style={overlay}/></span>:<img src={src} alt={c.title}/>}
+      <span><ZoomIn size={16}/>{c.zoom}</span>
     </button>
     <dialog ref={dialog} aria-label={c.title}>
       <button type="button" className="btn btn-sm" onClick={()=>dialog.current.close()}><X size={16}/>{c.close}</button>

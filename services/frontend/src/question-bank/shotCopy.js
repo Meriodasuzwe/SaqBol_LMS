@@ -1,6 +1,6 @@
 const ru={
   title:'Скриншоты', pick:'Выбрать файлы', queue:'К очереди', open:'Оформить',
-  intro:'Выберите изображения или ZIP. Один скриншот — один вопрос. Текст, варианты и правильные ответы вводятся вручную.',
+  intro:'Один скриншот — один вопрос. Откройте снимок, распознайте текст и проверьте варианты. Правильные ответы отметьте вручную.',
   limits:'PNG, JPEG, WebP до 8 МБ каждый. За раз до 500 файлов, всего до 256 МБ.',
   privacy:'Очередь хранится в этом браузере. После сохранения вопроса исходник удаляется из очереди.',
   progress:'Обработка', waiting:'Осталось', saved:'В банке', added:'Добавлено', duplicate:'Повторы', skipped:'Не загружены',
@@ -15,7 +15,7 @@ const ru={
 };
 const kk={
   title:'Скриншоттар',pick:'Файлдарды таңдау',queue:'Кезекке',open:'Толтыру',
-  intro:'Суреттерді немесе ZIP таңдаңыз. Бір скриншотқа бір сұрақ. Мәтін, нұсқалар және дұрыс жауаптар қолмен енгізіледі.',
+  intro:'Бір скриншотқа бір сұрақ. Суретті ашып, мәтінді танып, нұсқаларды тексеріңіз. Дұрыс жауаптарды қолмен белгілеңіз.',
   limits:'PNG, JPEG, WebP, әрқайсысы 8 МБ дейін. Бір жолы 500 файлға, жалпы 256 МБ дейін.',
   privacy:'Кезек осы браузерде сақталады. Сұрақты сақтағаннан кейін бастапқы сурет кезектен жойылады.',
   progress:'Өңделуде',waiting:'Қалды',saved:'Банкте',added:'Қосылды',duplicate:'Қайталанған',skipped:'Жүктелмеді',
@@ -27,7 +27,7 @@ const kk={
 };
 const en={
   title:'Screenshots',pick:'Choose files',queue:'Back to queue',open:'Create question',
-  intro:'Select images or ZIP files. One question per screenshot. Enter the text, options and answer key manually.',
+  intro:'One question per screenshot. Open the image, recognize the text and review the options. Mark correct answers manually.',
   limits:'PNG, JPEG, WebP up to 8 MB each. Up to 500 files and 256 MB total per batch.',
   privacy:'The queue stays in this browser. Saving a question removes its source image from the queue.',
   progress:'Processing',waiting:'Remaining',saved:'Saved',added:'Added',duplicate:'Duplicates',skipped:'Skipped',

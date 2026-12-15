@@ -66,9 +66,12 @@ async function archive(file){
 export async function collect(files){
   check(files.length<=500 && files.reduce((n,f)=>n+f.size,0)<=256*MiB,'limit');
   const items=[];
+  const looseBatch=crypto.randomUUID();
   for(const file of files){
-    if(extension(file.name)==='zip') items.push(...await archive(file));
-    else items.push({name:file.name,size:file.size,read:async()=>new Uint8Array(await file.arrayBuffer())});
+    if(extension(file.name)==='zip'){
+      const batchId=crypto.randomUUID();
+      for(const entry of await archive(file)) items.push({...entry,batchId,archiveName:file.name});
+    } else items.push({name:file.name,batchId:looseBatch,size:file.size,read:async()=>new Uint8Array(await file.arrayBuffer())});
     check(items.length<=500,'limit');
   }
   check(items.length && items.reduce((n,i)=>n+i.size,0)<=256*MiB,'limit');

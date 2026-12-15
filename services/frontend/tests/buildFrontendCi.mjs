@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import {ocrAssets} from '../ocrAssets.mjs';
 
 const frontend = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -12,7 +13,7 @@ await build({
     configFile: false,
     envDir: false,
     envPrefix: '__SAQBOL_CI_UNUSED_ENV__',
-    plugins: [react(), tailwindcss()],
+    plugins: [ocrAssets(), react(), tailwindcss()],
     build: {
         outDir: resolve(frontend, 'dist/frontend-ci'),
         emptyOutDir: false,

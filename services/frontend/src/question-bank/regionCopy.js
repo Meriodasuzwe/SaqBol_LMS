@@ -1,0 +1,40 @@
+const ru={
+  choose:'Выделить область',edit:'Изменить область',title:'Область распознавания',
+  hint:'Обведите вопрос и варианты. Тяните рамку для перемещения, углы — для изменения размера.',
+  keyboard:'Enter создаёт рамку. Стрелки двигают рамку или выбранный угол. С Shift шаг больше.',
+  only:'Рамка действует только для OCR. Прикрепляется весь снимок.',
+  single:'Только этот снимок',batch:'Ко всей загрузке',zip:'Ко всему архиву',
+  reset:'Весь снимок',inherit:'Вернуть общую рамку',cancel:'Отмена',
+  custom:'Своя рамка',shared:'Общая рамка',full:'Весь снимок',move:'Переместить рамку',
+  corners:['Верхний левый угол','Верхний правый угол','Нижний правый угол','Нижний левый угол'],
+  notice:'В очереди',keep:'Индивидуальные настройки других снимков сохранятся.',
+  small:'Выделите область крупнее.',error:'Не удалось сохранить рамку. Откройте очередь заново.',
+  resetBatch:'Сбросить общую рамку',legacy:'Старая загрузка может включать несколько архивов.',
+};
+const kk={
+  choose:'Аймақты белгілеу',edit:'Аймақты өзгерту',title:'Мәтінді тану аймағы',
+  hint:'Сұрақ пен нұсқаларды белгілеңіз. Жылжыту үшін жақтауды, өлшемін өзгерту үшін бұрыштарын сүйреңіз.',
+  keyboard:'Enter жақтау жасайды. Көрсеткілер жақтауды немесе бұрышты жылжытады. Shift қадамды үлкейтеді.',
+  only:'Жақтау тек мәтінді тануға арналған. Сурет толық тіркеледі.',
+  single:'Тек осы суретке',batch:'Барлық жүктемеге',zip:'Бүкіл архивке',
+  reset:'Толық сурет',inherit:'Ортақ жақтауды қайтару',cancel:'Бас тарту',
+  custom:'Жеке жақтау',shared:'Ортақ жақтау',full:'Толық сурет',move:'Жақтауды жылжыту',
+  corners:['Жоғарғы сол жақ','Жоғарғы оң жақ','Төменгі оң жақ','Төменгі сол жақ'],
+  notice:'Кезекте',keep:'Басқа суреттердің жеке баптаулары сақталады.',
+  small:'Үлкенірек аймақты белгілеңіз.',error:'Жақтау сақталмады. Кезекті қайта ашыңыз.',
+  resetBatch:'Ортақ жақтауды алып тастау',legacy:'Бұрынғы жүктемеде бірнеше архив болуы мүмкін.',
+};
+const en={
+  choose:'Select area',edit:'Adjust area',title:'Text recognition area',
+  hint:'Draw around the question and options. Drag the box to move it or pull a corner to resize.',
+  keyboard:'Press Enter to create a box. Arrow keys move the box or focused corner. Hold Shift for larger steps.',
+  only:'The area applies to OCR only. Attachments use the full image.',
+  single:'This image only',batch:'Apply to upload',zip:'Apply to archive',
+  reset:'Full image',inherit:'Use shared area',cancel:'Cancel',
+  custom:'Custom area',shared:'Shared area',full:'Full image',move:'Move area',
+  corners:['Top left','Top right','Bottom right','Bottom left'],
+  notice:'Queued',keep:'Other individual adjustments will be kept.',
+  small:'Select a larger area.',error:'Could not save the selection. Reopen the queue.',
+  resetBatch:'Reset shared area',legacy:'Earlier uploads may include several archives.',
+};
+export const regionCopy=language=>({ru,kk,en}[language.split('-')[0]]||ru);

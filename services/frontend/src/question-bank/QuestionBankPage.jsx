@@ -242,7 +242,7 @@ export default function QuestionBankPage({apiClient=api}) {
      }}/>}
   </div>
   {panel==='editor' && <div className={draft._shot?'sq-work':undefined}>
-   {draft._shot&&<ShotSource owner={storageKey} record={draft._shot} c={shots} disabled={blocked}
+   {draft._shot&&<ShotSource owner={storageKey} record={draft._shot} c={shots} disabled={blocked} draft={draft} change={change}
     onAttach={image_data=>change({image_data,usage:'exam'})}/>}
    <div className="qb-editor">
     <button type="button" className="qb-back" disabled={saving} onClick={leaveEditor}><ArrowLeft size={16}/>{draft._shot?shots.queue:excel.back}</button>
