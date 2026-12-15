@@ -47,6 +47,15 @@ export function regionGroup(rows,record){
 
 export const regionFor=row=>Object.hasOwn(row,'ownRegion') ? row.ownRegion : row.batchRegion??null;
 
+export function sameRegion(a,b){
+  return a===b || !!(a && b && ['left','top','right','bottom'].every(key=>a[key]===b[key]));
+}
+
+function invalidateText(previous,next){
+  if(!sameRegion(regionFor(previous),regionFor(next)))delete next.ocr;
+  return next;
+}
+
 export function updateRegions(rows,record,scope,region){
   const {source,batch}=regionGroup(rows,record);
   if(region!==null&&!validRegion(region))throw Error('Invalid OCR region');
@@ -54,12 +63,12 @@ export function updateRegions(rows,record,scope,region){
     return batch.map(row=>{
       const updated={...row,batchRegion:region};
       if(row.key===source.key)delete updated.ownRegion;
-      return updated;
+      return invalidateText(row,updated);
     });
   }
   const updated={...source};
   if(scope==='inherit'||(scope==='single'&&region===null&&!source.batchRegion))delete updated.ownRegion;
   else if(scope==='single')updated.ownRegion=region;
   else throw Error('Invalid scope');
-  return [updated];
+  return [invalidateText(source,updated)];
 }

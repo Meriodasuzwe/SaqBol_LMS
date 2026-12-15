@@ -1,4 +1,5 @@
-import {updateRegions} from './shotRegion.js';
+import {updateRegions,regionGroup} from './shotRegion.js';
+import {storeResult} from './batchOcr.js';
 
 // One local database per bank author. Listing the queue never loads the images.
 async function transact(owner,run){
@@ -23,6 +24,27 @@ async function transact(owner,run){
 }
 
 export const listShots=owner=>transact(owner,items=>items.getAll());
+export const shotOrder=(a,b)=>a.order-b.order||a.name.localeCompare(b.name,'ru',{numeric:true});
+
+export function nextShot(rows,record){
+  const {source,batch}=regionGroup(rows,record);
+  batch.sort(shotOrder);
+  if(batch.length<2)return null;
+  const {ocr,...next}=batch[(batch.indexOf(source)+1)%batch.length];
+  return next;
+}
+
+export async function saveOcr(owner,record,language,text){
+  let updated;
+  await transact(owner,items=>{
+    const request=items.get(record.hash);
+    request.onsuccess=()=>{
+      updated=storeResult(request.result,record,language,text);
+      if(updated)items.put(updated);
+    };
+  });
+  return updated;
+}
 
 // Read and update metadata in the same transaction. Do not rewrite image blobs
 // or revive records removed in another tab.
@@ -54,7 +76,19 @@ export const addShot=(owner,record,encoded)=>transact(owner,(items,images)=>{
   items.add(record);
   images.add(encoded,record.hash);
 });
-export const finishShot=(owner,record,id)=>transact(owner,(items,images)=>{
-  items.put({...record,saved:id});
-  images.delete(record.hash);
-});
+export async function finishShot(owner,record,id,advance){
+  let next=null;
+  await transact(owner,(items,images)=>{
+    const request=items.getAll();
+    request.onsuccess=()=>{
+      try{
+        const {source}=regionGroup(request.result,record);
+        if(advance)next=nextShot(request.result,source);
+        const {ocr,...metadata}=source;
+        items.put({...metadata,saved:id});
+        images.delete(record.hash);
+      }catch{items.transaction.abort()}
+    };
+  });
+  return next;
+}

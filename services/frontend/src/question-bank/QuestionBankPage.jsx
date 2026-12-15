@@ -7,7 +7,7 @@ import {moderationCopy} from './moderationCopy';
 import api from '../api';
 import {ExamText} from '../exams/ExamPrimitives';
 import {bankCopy} from './copy';
-import {newDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
+import {newDraft,followingDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
 import {reviewQuestion} from './reviewQuestion';
 import BankReadiness from './BankReadiness';
 import BankExcelImport from './BankExcelImport';
@@ -28,6 +28,7 @@ export default function QuestionBankPage({apiClient=api}) {
  const t=libraryCopy(language);
  const shots=shotCopy(language);
  const [queueMessage,setQueueMessage]=useState('');
+ const [shotLanguage,setShotLanguage]=useState('kk');
  const [view,setView]=useState('library');
  const [panel,setPanel]=useState(null);
  const [stats,setStats]=useState(null);
@@ -120,10 +121,10 @@ export default function QuestionBankPage({apiClient=api}) {
   heading.current?.focus();
   return true;
  };
- function editShot(record){
+ function editShot(record,language='kk'){
   if(draft._shot?.hash!==record.hash){
    if(dirty&&!window.confirm(c.discard))return;
-   setDraft({...newDraft(),_shot:record});setDirty(true);
+   setDraft({...newDraft(),language,_shot:record});setDirty(true);
    setMessage('');setError('');
   }
   setQueueMessage('');
@@ -136,6 +137,7 @@ export default function QuestionBankPage({apiClient=api}) {
  }
  const save=async e=>{
   e.preventDefault();if(!storageKey||inflight.current)return;setMessage('');setError('');
+  const advance=e.nativeEvent?.submitter?.value==='nextShot';
   if(!pendingCreate&&!validDraft(draft)){setError(c.invalid);return;}
   inflight.current=true;setSaving(true);
   const operation=draft.id?null:creationRequest(draft,pendingCreate);
@@ -149,7 +151,13 @@ export default function QuestionBankPage({apiClient=api}) {
    setDraft(response.data);setPendingCreate(null);setDirty(false);setMessage(c.saved);setReload(n=>n+1);
    if(draft._shot){
     try {
-     await finishShot(storageKey,draft._shot,response.data.id);
+     const next=await finishShot(storageKey,draft._shot,response.data.id,advance);
+     if(next){
+      setDraft(followingDraft(draft,next));setDirty(true);
+      setMessage(c.saved+' '+draft._shot.name);
+      requestAnimationFrame(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})});
+      return;
+     }
      setQueueMessage(c.saved+' '+draft._shot.name);
     } catch {setQueueMessage(shots.done)}
     setPanel('shots');window.scrollTo(0,0);
@@ -218,6 +226,7 @@ export default function QuestionBankPage({apiClient=api}) {
  }
  return <section className="qb qbw" aria-label={c.title}>
   {panel==='shots'&&<ScreenshotQueue owner={storageKey} c={{...shots,resume:t.resume}} back={closePanel} start={editShot}
+    language={shotLanguage} setLanguage={setShotLanguage}
    discardDraft={c.discard} forgetDraft={()=>{setDraft(newDraft());setDirty(false);setError('');setMessage('')}}
    locked={blocked} current={draft._shot?.hash} message={queueMessage}/>}
   {panel==='import'&&<BankExcelImport apiClient={apiClient} bank={c} c={excel}
@@ -275,7 +284,14 @@ export default function QuestionBankPage({apiClient=api}) {
      {storageKey&&<p className="qb-help" role={storageProblem?'alert':'status'}>{storageProblem?c.localError:pendingCreate?c.localPending:dirty?c.localSaved:c.localHint}</p>}
      {pendingCreate&&!saving&&<p role="status">{c.pendingCreate}</p>}
      {error&&<p className="qb-error" role="alert">{error}</p>}
-     <div className="qb-save"><button className="btn btn-primary" disabled={!storageKey||saving||(!dirty&&!!draft.id&&!pendingCreate)}>{reviewState==='working'?c.reviewing:reviewState==='uncertain'?c.save:saving?c.saving:pendingCreate?c.retry:c.save}</button><span role="status">{message||(dirty?c.dirty:'')}</span></div>
+     {draft._shot&&!pendingCreate&&<div className="sq-next">
+      <p className="qb-help">{shots.carry}</p>
+      <label><input type="checkbox" disabled={saving} checked={!!draft._reuseTopic}
+        onChange={e=>change({_reuseTopic:e.target.checked})}/> {shots.reuseTopic}</label>
+     </div>}
+     <div className="qb-save"><button className="btn btn-primary" disabled={!storageKey||saving||(!dirty&&!!draft.id&&!pendingCreate)}>{reviewState==='working'?c.reviewing:reviewState==='uncertain'?c.save:saving?c.saving:pendingCreate?c.retry:c.save}</button>
+      {draft._shot&&!pendingCreate&&<button className="btn btn-outline" type="submit" value="nextShot" disabled={!storageKey||saving}>{shots.next}</button>}
+      <span role="status">{message||(dirty?c.dirty:'')}</span></div>
     </form>
     {examUsage&&<section className="qb-review" aria-labelledby="exam-review-title">
      <div className="qb-review-heading"><h3 id="exam-review-title">{c.reviewTitle}</h3><span className={'qb-status'+(approved?' is-approved':'')}>{reviewState==='uncertain'?c.statusUnknown:reviewState==='working'?c.reviewing:dirty?c.unsavedStatus:approved?c.approved:c.needsReview}</span></div>
