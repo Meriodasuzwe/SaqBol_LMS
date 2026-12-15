@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Script} from 'node:vm';
 import {parse} from '@babel/parser';
-import {newDraft,restoreDraft,storeDraft,payload,creationRequest,validDraft} from '../src/question-bank/draft.js';
+import {followingDraft,newDraft,restoreDraft,storeDraft,payload,creationRequest,validDraft} from '../src/question-bank/draft.js';
 
 const source=readFileSync(new URL('../src/question-bank/QuestionBankPage.jsx',import.meta.url),'utf8');
 const nodes=[];
@@ -122,4 +122,87 @@ test('actual metadata response controls review rights; local data cannot grant t
  actualEffect('/quizzes/bank/topics/',scope);await flush();assert.equal(scope.canReview,true);assert.equal(scope.examTopics[0].code,'DB-15');
  scope.apiClient.get=async()=>({data:{topics:{},author_id:123456,can_review_exam_bank:'true'}});
  actualEffect('/quizzes/bank/topics/',scope);await flush();assert.equal(scope.canReview,false);
+});
+
+const shot={hash:'aa',key:'original-key',name:'a.png',batchId:'zip'};
+const nextShot={...shot,hash:'bb',key:'next-key',name:'b.png'};
+function shotEditor(local,post,finishShot){
+ const s=scopeFor(local);
+ Object.assign(s,{followingDraft,finishShot,shots:{done:'Local update failed'},window:{scrollTo(){}},
+  requestAnimationFrame:cb=>cb(),setQueueMessage:value=>{s.queueMessage=value},setPanel:value=>{s.panel=value}});
+ s.apiClient.post=post;
+ s.storageKey='saqbol.bank.draft.123456';s.dirty=true;
+ Object.assign(s.draft,{_shot:shot,topic:'SQL',text:'Question A',_reuseTopic:true,language:'ru'});
+ s.draft.choices.forEach((o,i)=>{o.text='Answer '+i;o.is_correct=i===0});
+ const node=nodes.find(n=>n.type==='VariableDeclarator'&&n.id?.name==='save');
+ const script=new Script('('+source.slice(node.init.start,node.init.end)+')');
+ // A React render captures its draft; state updates are visible to the next submit.
+ s.save=value=>script.runInNewContext({...s})({preventDefault(){},nativeEvent:{submitter:{value}}});
+ return s;
+}
+
+test('confirmed screenshot survives local failure and reload; retry only updates the queue',async()=>{
+ const local=memory(),writes=[],updates=[];
+ const post=async(path,body,config)=>{writes.push(config);return {data:{...body,id:71,revision:1}}};
+ const finish=async(owner,record,id,advance)=>{
+  updates.push([owner,record.key,id,advance]);
+  if(updates.length===1)throw Error('Temporary IndexedDB failure');
+  return nextShot;
+ };
+ const first=shotEditor(local,post,finish);
+ await first.save('nextShot');
+ assert.equal(first.pendingCreate?.savedId,71);
+ assert.equal(restoreDraft(local,first.storageKey)._pendingCreate.savedId,71);
+ actualEffect('storeDraft(',first);
+ const retry=shotEditor(local,post,finish);
+ retry.draft=newDraft();retry.dirty=false;retry.storageKey=null;
+ actualEffect('/quizzes/bank/topics/',retry);await flush();
+ assert.equal(retry.pendingCreate?.savedId,71);
+ await retry.save();
+ assert.equal(writes.length,1);assert.equal(writes[0].headers['Idempotency-Key'],shot.key);
+ assert.deepEqual(updates,Array(2).fill([first.storageKey,shot.key,71,true]));
+ assert.equal(retry.pendingCreate,null);assert.equal(retry.draft._shot.key,nextShot.key);
+ assert.equal(retry.draft.topic,'SQL');assert.equal(retry.draft.text,'');assert.equal(retry.dirty,true);
+ actualEffect('storeDraft(',retry);
+ assert.equal(restoreDraft(local,retry.storageKey)._shot.key,nextShot.key);
+});
+
+test('a lost server response replays the same request and retains the original next action',async()=>{
+ const writes=[],updates=[];
+ const s=shotEditor(memory(),async(path,body,config)=>{
+  writes.push(structuredClone({body,config}));
+  if(writes.length===1)throw Error('Network lost');
+  return {data:{...body,id:75}};
+ },async(owner,record,id,advance)=>{updates.push([record.key,id,advance]);return nextShot});
+ await s.save('nextShot');assert.equal(updates.length,0);
+ await s.save();assert.equal(writes.length,2);assert.deepEqual(writes[0],writes[1]);
+ assert.deepEqual(updates,[[shot.key,75,true]]);
+ assert.equal(s.draft._shot.key,nextShot.key);assert.equal(s.pendingCreate,null);
+});
+
+test('ordinary screenshot save returns to the queue and clears the receipt',async()=>{
+ const local=memory(),updates=[];
+ const s=shotEditor(local,async()=>({data:{id:80}}),async(owner,record,id,advance)=>{
+  updates.push([record.key,id,advance]);return null;
+ });
+ await s.save();
+ assert.deepEqual(updates,[[shot.key,80,false]]);assert.equal(s.panel,'shots');
+ assert.equal(s.dirty,false);assert.equal(s.pendingCreate,null);
+ actualEffect('storeDraft(',s);assert.equal(restoreDraft(local,s.storageKey),null);
+});
+
+test('only confirmed saves allow explicitly skipping an unavailable local queue',()=>{
+ const s=shotEditor(memory(),()=>assert.fail('No POST'),()=>assert.fail('No queue write'));
+ const node=nodes.find(n=>n.type==='FunctionDeclaration'&&n.id?.name==='skipQueueUpdate');
+ const skip=new Script('('+source.slice(node.start,node.end)+')').runInNewContext(s);
+ let closed=false;
+ s.closePanel=()=>{closed=true};
+ s.window.confirm=()=>assert.fail('No skip for an unconfirmed write');
+ s.pendingCreate={key:shot.key,body:{}};skip();
+ s.pendingCreate={savedId:71,advance:true};
+ s.window.confirm=()=>false;skip();
+ assert.equal(closed,false);assert.equal(s.pendingCreate.savedId,71);
+ s.window.confirm=()=>true;skip();
+ assert.equal(closed,true);assert.equal(s.pendingCreate,null);assert.equal(s.dirty,false);
+ assert.equal(s.draft._shot,undefined);
 });

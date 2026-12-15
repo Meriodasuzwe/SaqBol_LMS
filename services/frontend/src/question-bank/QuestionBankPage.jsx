@@ -54,7 +54,7 @@ export default function QuestionBankPage({apiClient=api}) {
    setTopics(r.data.topics);
    setExamTopics(r.data.exam_blueprint?.topics||[]);
    setCanReview(r.data.can_review_exam_bank===true);
-   if(restored){setDraft(restored);setPendingCreate(restored._pendingCreate||null);setDirty(true);setMessage(c.restored)}
+   if(restored){setDraft(restored);setPendingCreate(restored._pendingCreate||null);setDirty(true);setMessage(restored._pendingCreate?.savedId?'':c.restored)}
    setStorageKey(key);
   }).catch(()=>{if(active)setMetadataError(true)});
   return()=>{active=false};
@@ -132,36 +132,53 @@ export default function QuestionBankPage({apiClient=api}) {
   requestAnimationFrame(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})});
  }
  function leaveEditor(){
-  if(!draft._shot)return closePanel();
+  if(!draft._shot||pendingCreate?.savedId)return closePanel();
   setPanel('shots');window.scrollTo(0,0);
+ }
+ function skipQueueUpdate(){
+  if(!draft._shot||!pendingCreate?.savedId||inflight.current||!window.confirm(shots.skipWarning))return;
+  setPendingCreate(null);setDraft(newDraft());setDirty(false);setMessage('');setError('');
+  closePanel();
  }
  const save=async e=>{
   e.preventDefault();if(!storageKey||inflight.current)return;setMessage('');setError('');
-  const advance=e.nativeEvent?.submitter?.value==='nextShot';
+  const advance=pendingCreate?.advance??(e.nativeEvent?.submitter?.value==='nextShot');
   if(!pendingCreate&&!validDraft(draft)){setError(c.invalid);return;}
   inflight.current=true;setSaving(true);
   const operation=draft.id?null:creationRequest(draft,pendingCreate);
-  if(operation){
-   // Persist the retry identity before dispatch, rather than waiting for a React effect.
-   const stored=storeDraft(browserDraftStorage,storageKey,{...draft,_pendingCreate:operation},true);
-   setStorageProblem(!stored);setPendingCreate(operation);
-  }
+  const remember=pending=>{
+   const stored=storeDraft(browserDraftStorage,storageKey,{...draft,_pendingCreate:pending},true);
+   setStorageProblem(!stored);setPendingCreate(pending);
+  };
   try {
-   const response=draft.id?await apiClient.put('/quizzes/bank/'+draft.id+'/',payload(draft)):await apiClient.post('/quizzes/bank/',operation.body,{headers:{'Idempotency-Key':operation.key}});
-   setDraft(response.data);setPendingCreate(null);setDirty(false);setMessage(c.saved);setReload(n=>n+1);
-   if(draft._shot){
-    try {
-     const next=await finishShot(storageKey,draft._shot,response.data.id,advance);
-     if(next){
-      setDraft(followingDraft(draft,next));setDirty(true);
-      setMessage(c.saved+' '+draft._shot.name);
-      requestAnimationFrame(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})});
-      return;
-     }
-     setQueueMessage(c.saved+' '+draft._shot.name);
-    } catch {setQueueMessage(shots.done)}
-    setPanel('shots');window.scrollTo(0,0);
+   let savedId=draft._shot&&operation?.savedId;
+   if(!savedId){
+    // Freeze the request, including the original "open next" choice, before dispatch.
+    if(operation)remember(draft._shot?{...operation,advance}:operation);
+    const response=draft.id?await apiClient.put('/quizzes/bank/'+draft.id+'/',payload(draft)):await apiClient.post('/quizzes/bank/',operation.body,{headers:{'Idempotency-Key':operation.key}});
+    if(!draft._shot){
+     setDraft(response.data);setPendingCreate(null);setDirty(false);setMessage(c.saved);setReload(n=>n+1);
+     return;
+    }
+    savedId=response.data.id;
+    if(!Number.isSafeInteger(savedId)||savedId<1)throw Error('Missing question id');
+    // The server write is final. Only a local IndexedDB transaction remains.
+    remember({savedId,advance});
+    setReload(n=>n+1);
    }
+   let next;
+   try {next=await finishShot(storageKey,draft._shot,savedId,advance)}
+   catch {return} // Keep the receipt and offer a local-only retry.
+   setPendingCreate(null);
+   if(next){
+    setDraft(followingDraft(draft,next));setDirty(true);
+    setMessage(c.saved+' '+draft._shot.name);
+    requestAnimationFrame(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})});
+    return;
+   }
+   setDraft(newDraft());setDirty(false);
+   setQueueMessage(c.saved+' '+draft._shot.name);
+   setPanel('shots');window.scrollTo(0,0);
   } catch(e){
    if(e.response?.status===400)setPendingCreate(null);
    const detail=e.response?.data;setError(detail?Object.entries(detail).map(([field,value])=>(c[field]||field)+': '+(Array.isArray(value)?value.join(' '):String(value))).join(' · '):operation?c.pendingCreate:c.saveError);
@@ -184,6 +201,7 @@ export default function QuestionBankPage({apiClient=api}) {
  const classificationReady=classifiedForExam(draft,examTopics);
  const approved=draft.exam_status==='approved'&&!dirty;
  const blocked=!storageKey||saving||!!pendingCreate;
+ const queueRetry=!!(draft._shot&&pendingCreate?.savedId);
  const tabs=[['library',t.library,LibraryBig],['moderation',moderation.title,ListChecks],['coverage',t.coverage,ChartNoAxesColumn]];
  const switchView=next=>{
   setView(next);
@@ -211,7 +229,7 @@ export default function QuestionBankPage({apiClient=api}) {
     </div>
    </header>
    {dirty && <div className="qbw-restore" role="status"><FilePenLine size={18}/>
-    <span>{storageProblem?c.localError:pendingCreate?c.localPending:c.dirty}</span>
+    <span>{queueRetry?shots.done:storageProblem?c.localError:pendingCreate?c.localPending:c.dirty}</span>
     <button className="btn btn-outline" onClick={e=>leave()&&showPanel('editor',e.currentTarget)}>{t.resume}</button>
    </div>}
    {canReview && <nav className="qbw-nav" aria-label={c.title}>
@@ -254,7 +272,7 @@ export default function QuestionBankPage({apiClient=api}) {
    {draft._shot&&<ShotSource owner={storageKey} record={draft._shot} c={shots} disabled={blocked} draft={draft} change={change}
     onAttach={image_data=>change({image_data,usage:'exam'})}/>}
    <div className="qb-editor">
-    <button type="button" className="qb-back" disabled={saving} onClick={leaveEditor}><ArrowLeft size={16}/>{draft._shot?shots.queue:excel.back}</button>
+    <button type="button" className="qb-back" disabled={saving} onClick={leaveEditor}><ArrowLeft size={16}/>{queueRetry?shots.back:draft._shot?shots.queue:excel.back}</button>
     <h1 ref={heading} tabIndex={-1}>{draft.id?c.edit:c.new}</h1><p className="qb-help">{c.required}</p>
     <form onSubmit={save}>
      <fieldset disabled={!storageKey||saving||!!pendingCreate} className="qb-fields">
@@ -281,19 +299,21 @@ export default function QuestionBankPage({apiClient=api}) {
       <button type="button" className="btn btn-ghost btn-sm" disabled={draft.choices.length>=8} onClick={()=>change({choices:[...draft.choices,newChoice()]})}><Plus size={16}/>{c.add}</button></fieldset>
       <label><span>{c.explanation}</span><textarea rows={4} maxLength={50000} value={draft.explanation} onChange={e=>change({explanation:e.target.value})}/><small>{c.explainHint}</small></label>
      </fieldset>
-     {storageKey&&<p className="qb-help" role={storageProblem?'alert':'status'}>{storageProblem?c.localError:pendingCreate?c.localPending:dirty?c.localSaved:c.localHint}</p>}
-     {pendingCreate&&!saving&&<p role="status">{c.pendingCreate}</p>}
+     {queueRetry?!saving&&<p className="qb-error" role="alert">{shots.done} {storageProblem&&shots.storage}</p>
+      :storageKey&&<p className="qb-help" role={storageProblem?'alert':'status'}>{storageProblem?c.localError:pendingCreate?c.localPending:dirty?c.localSaved:c.localHint}</p>}
+     {pendingCreate&&!queueRetry&&!saving&&<p role="status">{c.pendingCreate}</p>}
      {error&&<p className="qb-error" role="alert">{error}</p>}
      {draft._shot&&!pendingCreate&&<div className="sq-next">
       <p className="qb-help">{shots.carry}</p>
       <label><input type="checkbox" disabled={saving} checked={!!draft._reuseTopic}
         onChange={e=>change({_reuseTopic:e.target.checked})}/> {shots.reuseTopic}</label>
      </div>}
-     <div className="qb-save"><button className="btn btn-primary" disabled={!storageKey||saving||(!dirty&&!!draft.id&&!pendingCreate)}>{reviewState==='working'?c.reviewing:reviewState==='uncertain'?c.save:saving?c.saving:pendingCreate?c.retry:c.save}</button>
+     <div className="qb-save"><button className="btn btn-primary" disabled={!storageKey||saving||(!dirty&&!!draft.id&&!pendingCreate)}>{reviewState==='working'?c.reviewing:reviewState==='uncertain'?c.save:saving?c.saving:queueRetry?shots.retryQueue:pendingCreate?c.retry:c.save}</button>
       {draft._shot&&!pendingCreate&&<button className="btn btn-outline" type="submit" value="nextShot" disabled={!storageKey||saving}>{shots.next}</button>}
-      <span role="status">{message||(dirty?c.dirty:'')}</span></div>
+      {queueRetry&&!saving&&<button type="button" className="btn btn-outline" onClick={skipQueueUpdate}>{shots.skipQueue}</button>}
+      <span role="status">{message||(dirty&&!queueRetry?c.dirty:'')}</span></div>
     </form>
-    {examUsage&&<section className="qb-review" aria-labelledby="exam-review-title">
+    {examUsage&&!queueRetry&&<section className="qb-review" aria-labelledby="exam-review-title">
      <div className="qb-review-heading"><h3 id="exam-review-title">{c.reviewTitle}</h3><span className={'qb-status'+(approved?' is-approved':'')}>{reviewState==='uncertain'?c.statusUnknown:reviewState==='working'?c.reviewing:dirty?c.unsavedStatus:approved?c.approved:c.needsReview}</span></div>
      <p className="qb-help">{reviewState==='uncertain'?c.reviewUncertain:approved?c.approvedHelp:canReview?c.reviewHelp:c.teacherReviewHelp}</p>
      {canReview&&<>
@@ -302,7 +322,7 @@ export default function QuestionBankPage({apiClient=api}) {
      </>}
     </section>}
     <details className="qb-preview"><summary>{c.preview}</summary><ExamText text={draft.text||c.noPreview}/><QuestionImage item={draft}/><ol type="A">{draft.choices.map(o=><li key={o.id}><ExamText text={o.text}/>{o.is_correct&&<small>{c.correct}</small>}</li>)}</ol><h3>{c.explanation}</h3><ExamText text={draft.explanation}/></details>
-    <button type="button" className="btn btn-outline" disabled={saving} onClick={leaveEditor}>{draft._shot?shots.queue:t.saved}</button>
+    <button type="button" className="btn btn-outline" disabled={saving} onClick={leaveEditor}>{queueRetry?shots.back:draft._shot?shots.queue:t.saved}</button>
    </div>
   </div>}
  </section>;
