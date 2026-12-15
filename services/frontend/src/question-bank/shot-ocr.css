@@ -1,0 +1,9 @@
+.sq-ocr {margin-top:1rem;border-top:1px solid var(--color-base-300);padding-block:1rem;display:grid;gap:.65rem;min-width:0}
+.sq-source .sq-ocr .btn {white-space:normal;height:auto;min-height:42px;margin:0;padding:.6rem}
+.sq-ocr p {font-size:.9rem;line-height:1.5}
+.sq-ocr textarea {line-height:1.5;tab-size:4}
+.sq-ocr progress {width:100%}
+@media(min-width:851px){
+ .sq-source:has(.sq-ocr) {max-height:calc(100dvh - 6rem);overflow:auto;padding:5px 12px 5px 5px}
+ .sq-source:has(.sq-ocr) .sq-enlarge img {max-height:34vh}
+}

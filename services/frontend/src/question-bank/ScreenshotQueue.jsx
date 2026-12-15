@@ -3,20 +3,33 @@ import {Files, ImagePlus, Trash2} from 'lucide-react';
 import {collect,readPicture} from './screenshotFiles';
 import {addShot,clearShots,listShots,loadShot,removeShot} from './shotQueue';
 import QuestionImage,{prepare} from './QuestionImage';
+import ShotOcr from './ShotOcr';
+import RegionPicker from './RegionPicker';
+import {regionGroup,regionFor,regionStyle} from './shotRegion';
 import './screenshots.css';
 
-function Picture({owner,record,c,onAttach,disabled}){
+function Picture({owner,record,c,onAttach,disabled,draft,change}){
   const [data,setData]=useState(null);
+  const [group,setGroup]=useState(null);
   useEffect(()=>{
     let active=true;
-    loadShot(owner,record.hash).then(value=>{if(active)setData(value||false)})
+    Promise.all([loadShot(owner,record.hash),listShots(owner)]).then(([value,rows])=>{
+      if(!active)return;
+      const {source,batch}=regionGroup(rows,record);
+      setGroup({source,count:batch.length});
+      setData(value||false);
+    })
       .catch(()=>{if(active)setData(false)});
     return ()=>{active=false};
-  },[owner,record.hash]);
+  },[owner,record.hash,record.key]);
   if(data===false)return <p role="alert">{c.storage}</p>;
   if(!data)return <p role="status">{c.progress}…</p>;
+  const region=regionFor(group.source);
+  const picker=<RegionPicker owner={owner} encoded={data} group={group} disabled={disabled}
+    onSaved={source=>setGroup({...group,source})}/>;
   return <>
-    <QuestionImage item={{image_data:data}}/>
+    <QuestionImage item={{image_data:data}} overlay={region&&regionStyle(region)}/>
+    {draft?<ShotOcr encoded={data} region={region} {...{draft,disabled,change}}>{picker}</ShotOcr>:picker}
     {onAttach&&<>
       <p className="qb-help">{c.hint}</p>
       <button type="button" disabled={disabled} className="btn btn-outline btn-sm" onClick={()=>{
@@ -26,10 +39,10 @@ function Picture({owner,record,c,onAttach,disabled}){
   </>;
 }
 
-export function ShotSource({owner,record,c,onAttach,disabled}){
+export function ShotSource({owner,record,c,onAttach,disabled,draft,change}){
   return <aside className="sq-source">
     <small>{c.source}</small><h2>{record.name}</h2>
-    <Picture key={record.hash} {...{owner,record,c,onAttach,disabled}}/>
+    <Picture key={record.hash} {...{owner,record,c,onAttach,disabled,draft,change}}/>
   </aside>;
 }
 
@@ -78,7 +91,7 @@ export default function ScreenshotQueue({owner,c,back,start,current,message,lock
           summary.skipped.push(entry.name);
           continue;
         }
-        const record={hash,name:entry.name,order,key:crypto.randomUUID()};
+        const record={hash,name:entry.name,order,key:crypto.randomUUID(),batchId:entry.batchId,archiveName:entry.archiveName};
         await addShot(owner,record,image);
         seen.add(hash);
         summary.added++;
@@ -128,7 +141,7 @@ export default function ScreenshotQueue({owner,c,back,start,current,message,lock
           <button className="btn btn-ghost" disabled={busy||locked} onClick={()=>discard(active)}><Trash2 size={16}/>{c.remove}</button>
         </div>
         {locked&&<p>{c.busy}</p>}
-        <Picture key={active.hash} owner={owner} record={active} c={c}/>
+        <Picture key={active.key} owner={owner} record={active} c={c} disabled={busy}/>
       </section>
     </div>}
   </div>;
