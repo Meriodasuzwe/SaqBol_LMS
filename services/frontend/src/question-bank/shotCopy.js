@@ -1,4 +1,10 @@
 const ru={
+  next:'Сохранить и перейти к следующему',carry:'Следующий снимок из этой загрузки получит тот же предмет и язык. После последнего откроется очередь.',
+  reuseTopic:'Переносить также тему и уровень',
+  batch:'Выбранная загрузка',recognized:'Текст готов',ocrLanguage:'Язык снимков',readArchive:'Распознать архив',readBatch:'Распознать снимки',
+  ocrHint:'Проверьте рамку перед запуском. Без рамки читается весь снимок. Уже распознанные на этом языке файлы пропускаются.',
+  review:'Откройте «Оформить», сверьте текст и отметьте верные ответы. В банк ничего не добавляется автоматически.',
+  missed:'Не удалось получить текст',ocrError:'Распознавание прервалось. Готовый текст сохранён в этом браузере. Повторите запуск.',
   title:'Скриншоты', pick:'Выбрать файлы', queue:'К очереди', open:'Оформить',
   intro:'Один скриншот — один вопрос. Откройте снимок, распознайте текст и проверьте варианты. Правильные ответы отметьте вручную.',
   limits:'PNG, JPEG, WebP до 8 МБ каждый. За раз до 500 файлов, всего до 256 МБ.',
@@ -14,6 +20,12 @@ const ru={
   done:'Вопрос сохранён в банке. Очередь не обновилась. Проверьте список перед повтором.',
 };
 const kk={
+  next:'Сақтап, келесіге өту',carry:'Осы топтағы келесі суретке пән мен тіл көшіріледі. Соңғы суреттен кейін кезек ашылады.',
+  reuseTopic:'Тақырып пен деңгейді де көшіру',
+  batch:'Таңдалған топ',recognized:'Мәтін дайын',ocrLanguage:'Суреттердің тілі',readArchive:'Архив мәтінін тану',readBatch:'Суреттердегі мәтінді тану',
+  ocrHint:'Алдымен жақтауды тексеріңіз. Жақтау болмаса, сурет толық оқылады. Осы тілде танылған файлдар өткізіледі.',
+  review:'«Толтыру» түймесін басып, мәтінді тексеріңіз және дұрыс жауаптарды белгілеңіз. Сұрақтар банкке автоматты түрде қосылмайды.',
+  missed:'Мәтін алынбады',ocrError:'Мәтінді тану үзілді. Дайын мәтін осы браузерде сақталды. Қайталап көріңіз.',
   title:'Скриншоттар',pick:'Файлдарды таңдау',queue:'Кезекке',open:'Толтыру',
   intro:'Бір скриншотқа бір сұрақ. Суретті ашып, мәтінді танып, нұсқаларды тексеріңіз. Дұрыс жауаптарды қолмен белгілеңіз.',
   limits:'PNG, JPEG, WebP, әрқайсысы 8 МБ дейін. Бір жолы 500 файлға, жалпы 256 МБ дейін.',
@@ -26,6 +38,12 @@ const kk={
   busy:'Алдымен ағымдағы сұрақты өңдеуді аяқтаңыз.',back:'Артқа',cancel:'Тоқтату',done:'Сұрақ сақталды. Кезек жаңартылмады. Қайталау алдында тізімді тексеріңіз.',
 };
 const en={
+  next:'Save and open next',carry:'The next image in this upload will use the same subject and language. After the last image you return to the queue.',
+  reuseTopic:'Also carry over the topic and difficulty',
+  batch:'Selected upload',recognized:'Text ready',ocrLanguage:'Image language',readArchive:'Recognize archive',readBatch:'Recognize images',
+  ocrHint:'Check your selection first. Images without a selection are read in full. Files already recognized in this language are skipped.',
+  review:'Choose Create question, review the text and mark the correct answers. Nothing is added to the bank automatically.',
+  missed:'No text obtained',ocrError:'Recognition interrupted. Completed results are saved in this browser. Please retry.',
   title:'Screenshots',pick:'Choose files',queue:'Back to queue',open:'Create question',
   intro:'One question per screenshot. Open the image, recognize the text and review the options. Mark correct answers manually.',
   limits:'PNG, JPEG, WebP up to 8 MB each. Up to 500 files and 256 MB total per batch.',

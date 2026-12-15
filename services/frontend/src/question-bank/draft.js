@@ -1,5 +1,11 @@
 export const newChoice = () => ({id:crypto.randomUUID(),text:'',is_correct:false});
 export const newDraft = () => ({subject:'first_subject',topic:'',language:'kk',usage:'exam',exam_topic_code:'',difficulty:'',text:'',explanation:'',choices:[newChoice(),newChoice()]});
+
+export function followingDraft(previous,record){
+ const {subject,language,topic,exam_topic_code,difficulty}=previous;
+ const next={...newDraft(),subject,language,_shot:record};
+ return previous._reuseTopic?{...next,topic,exam_topic_code,difficulty,_reuseTopic:true}:next;
+}
 export function selectCorrect(draft, id, checked) {
  return {...draft,choices:draft.choices.map(c=>({...c,is_correct:c.id===id?checked:(draft.subject==='first_subject'?false:c.is_correct)}))};
 }
