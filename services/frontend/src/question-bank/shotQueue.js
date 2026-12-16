@@ -82,7 +82,10 @@ export async function finishShot(owner,record,id,advance){
     const request=items.getAll();
     request.onsuccess=()=>{
       try{
-        const {source}=regionGroup(request.result,record);
+        // Another tab may have finished, removed or re-imported this screenshot.
+        // A stale receipt must not touch the replacement or trap the author in retry.
+        const source=request.result.find(row=>row.hash===record.hash);
+        if(!source||source.key!==record.key||source.saved)return;
         if(advance)next=nextShot(request.result,source);
         const {ocr,...metadata}=source;
         items.put({...metadata,saved:id});

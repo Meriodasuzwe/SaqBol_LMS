@@ -17,7 +17,9 @@ const ru={
   archive:'Не удалось прочитать ZIP. Используйте обычный архив без пароля с методами Store или Deflate.',
   limit:'Пустой набор или превышен лимит. Проверьте количество и размер файлов.',
   busy:'Сначала завершите или отмените редактирование текущего вопроса.', back:'Назад',cancel:'Остановить',
-  done:'Вопрос сохранён в банке. Очередь не обновилась. Проверьте список перед повтором.',
+  done:'Вопрос уже в банке. Не удалось обновить очередь в браузере. Повтор не отправит вопрос заново.',
+  retryQueue:'Повторить обновление очереди',skipQueue:'Пропустить обновление',
+  skipWarning:'Вопрос уже в банке. Снимок может остаться в очереди. Не оформляйте его повторно. Продолжить без обновления очереди?',
 };
 const kk={
   next:'Сақтап, келесіге өту',carry:'Осы топтағы келесі суретке пән мен тіл көшіріледі. Соңғы суреттен кейін кезек ашылады.',
@@ -35,7 +37,9 @@ const kk={
   attach:'Сұраққа тіркеу',confirm:'Суретте жауаптар мен жеке деректер жоқ па? Қазіргі сурет ауыстырылады.',
   clear:'Кезекті тазалау',remove:'Алып тастау',discard:'Жергілікті кезектен жоясыз ба? Сақталған сұрақтар банкте қалады.',
   storage:'Браузер жадын және бос орынды тексеріңіз.',archive:'Құпиясөзсіз Store немесе Deflate ZIP архивін қолданыңыз.',limit:'Бос жинақ немесе шектен асты. Файл саны мен көлемін тексеріңіз.',
-  busy:'Алдымен ағымдағы сұрақты өңдеуді аяқтаңыз.',back:'Артқа',cancel:'Тоқтату',done:'Сұрақ сақталды. Кезек жаңартылмады. Қайталау алдында тізімді тексеріңіз.',
+  busy:'Алдымен ағымдағы сұрақты өңдеуді аяқтаңыз.',back:'Артқа',cancel:'Тоқтату',done:'Сұрақ банкте сақталды. Браузердегі кезек жаңартылмады. Қайталағанда сұрақ қайта жіберілмейді.',
+  retryQueue:'Кезекті қайта жаңарту',skipQueue:'Жаңартуды өткізіп жіберу',
+  skipWarning:'Сұрақ банкте сақталды. Сурет кезекте қалуы мүмкін. Оны қайта қоспаңыз. Кезекті жаңартпай жалғастырасыз ба?',
 };
 const en={
   next:'Save and open next',carry:'The next image in this upload will use the same subject and language. After the last image you return to the queue.',
@@ -53,6 +57,8 @@ const en={
   attach:'Attach to question',confirm:'Have you checked for hints and personal information? This replaces the current illustration.',
   clear:'Clear queue',remove:'Remove',discard:'Remove from local queue? Saved questions will remain in the bank.',
   storage:'Storage unavailable or full. Check browser storage.',archive:'Use a standard, unencrypted ZIP with Store or Deflate.',limit:'Empty batch or limit exceeded. Check file count and sizes.',
-  busy:'Finish or discard the current draft first.',back:'Back',cancel:'Stop',done:'Question saved but queue update failed. Check before retrying.',
+  busy:'Finish or discard the current draft first.',back:'Back',cancel:'Stop',done:'Question saved. The browser queue could not be updated. Retrying will not resubmit the question.',
+  retryQueue:'Retry queue update',skipQueue:'Skip update',
+  skipWarning:'The question is already saved. Its screenshot may remain in the queue. Do not submit it again. Continue without updating the queue?',
 };
 export const shotCopy=language=>language.startsWith('kk')?kk:language.startsWith('en')?en:ru;

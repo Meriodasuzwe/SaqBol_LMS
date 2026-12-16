@@ -1,4 +1,4 @@
-"""Two-step Excel import into the existing draft bank. No uploaded files retained."""
+"""Two-step Excel and Word import into the existing draft bank. No uploaded files retained."""
 from collections import defaultdict
 from hashlib import sha256
 from uuid import NAMESPACE_URL, uuid5
@@ -13,6 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .bank_word import DOCX, FULL_MOCK, read_word_rows, template as word_template
 from .bank_workbook import LETTERS, MAX_BYTES, MIME, SUBJECTS, USAGES, WorkbookError, read_rows, template
 from .exam_blueprint import RULE_BY_CODE, classification_error
 from .kt_variant_import import PackageError, _display_text, checksum
@@ -24,7 +25,7 @@ FIELDS = {'text': 'Вопрос', 'choices': 'Варианты', 'explanation': 
           'language': 'Язык', 'exam_topic_code': 'Код темы', 'difficulty': 'Уровень'}
 
 
-def _validate_row(values):
+def _validate_row(values, *, complete=True):
     subject, code, level, language, usage = (v.strip() for v in values[:5])
     if subject not in SUBJECTS:
         raise ValidationError({'Предмет': 'Выберите АиСД или Базы данных.'})
@@ -34,7 +35,7 @@ def _validate_row(values):
         raise ValidationError({'Язык': 'Выберите kk или ru.'})
     subject = SUBJECTS[subject]
     code, level = code.upper(), level.upper()
-    error = classification_error(subject, code, level, complete=True)
+    error = classification_error(subject, code, level, complete=complete)
     if error:
         field = 'Код темы' if code not in RULE_BY_CODE or RULE_BY_CODE[code]['subject'] != subject else 'Уровень'
         raise ValidationError({field: error})
@@ -66,7 +67,7 @@ def _validate_row(values):
     choices = [{'id': str(uuid5(row_id, letter)), 'text': value, 'is_correct': letter in keys}
                for letter, value in zip(LETTERS, options)]
     serializer = BankSerializer(data={
-        'subject': subject, 'topic': RULE_BY_CODE[code]['title'], 'exam_topic_code': code,
+        'subject': subject, 'topic': RULE_BY_CODE[code]['title'] if code else 'М094', 'exam_topic_code': code,
         'difficulty': level, 'language': language, 'usage': USAGES[usage], 'text': text,
         'choices': choices, 'explanation': explanation,
     })
@@ -75,17 +76,17 @@ def _validate_row(values):
     return row_id, serializer.validated_data
 
 
-def _parse(raw):
+def _parse(raw, *, word=None):
     try:
-        source = read_rows(raw)
+        source = read_word_rows(raw, *word) if word is not None else read_rows(raw)
     except WorkbookError as exc:
         raise ValidationError({'file': str(exc)}) from exc
     rows, errors, seen = [], [], {}
     for number, values in source:
         try:
-            key, data = _validate_row(values)
+            key, data = _validate_row(values, complete=word is None)
             if key in seen:
-                raise ValidationError({'Вопрос': f'Вопрос уже указан в строке {seen[key]}.'})
+                raise ValidationError({'Вопрос': f'Вопрос уже встречается под номером {seen[key]}.'})
             seen[key] = number
             rows.append((number, key, data))
         except ValidationError as exc:
@@ -131,8 +132,10 @@ class BankImportTemplate(APIView):
     permission_classes = [IsAuthenticated, CanEditBank]
 
     def get(self, request):
-        response = HttpResponse(template(), content_type=MIME)
-        response['Content-Disposition'] = 'attachment; filename="SAQBol-bank-v1.xlsx"'
+        word = request.query_params.get('kind') == 'word'
+        response = HttpResponse(word_template() if word else template(), content_type=DOCX if word else MIME)
+        extension = 'docx' if word else 'xlsx'
+        response['Content-Disposition'] = f'attachment; filename="SAQBol-bank-v1.{extension}"'
         return response
 
 
@@ -143,21 +146,35 @@ class BankImportPreview(APIView):
 
     def post(self, request):
         allowed = {'file', 'token'} if self.confirm else {'file'}
-        if set(request.data) != allowed or any(len(request.data.getlist(k)) != 1 for k in allowed):
-            raise ValidationError({'detail': 'Нужен один файл и при подтверждении один токен проверки.'})
         upload = request.FILES.get('file')
-        if not upload or not upload.name.lower().endswith('.xlsx') or upload.size > MAX_BYTES:
-            raise ValidationError({'file': f'Загрузите один файл .xlsx до {MAX_BYTES // 1024} КБ.'})
+        extension = upload.name.lower().rsplit('.', 1)[-1] if upload else ''
+        word = None
+        if extension == 'docx':
+            allowed.update({'subject', 'language'})
+        if set(request.data) != allowed or any(len(request.data.getlist(k)) != 1 for k in allowed):
+            raise ValidationError({'detail': 'Нужен один файл. Для Word выберите предмет и язык; при добавлении нужен токен проверки.'})
+        if not upload or extension not in ('xlsx', 'docx') or not upload.size or upload.size > MAX_BYTES:
+            raise ValidationError({'file': f'Загрузите один файл .xlsx или .docx до {MAX_BYTES // 1024} КБ.'})
+        if extension == 'docx':
+            subject = request.data['subject']
+            if subject != FULL_MOCK:
+                subject = next((label for label, key in SUBJECTS.items() if key == subject), None)
+            language = request.data['language']
+            if subject is None or language not in ('kk', 'ru'):
+                raise ValidationError({'file': 'Для Word выберите предмет и язык вопросов.'})
+            word = (subject, language)
         raw = upload.read()
         identity = {'author': request.user.pk, 'file': sha256(raw).hexdigest()}
+        if word is not None:
+            identity.update({'format': 'docx', 'subject': word[0], 'language': word[1]})
         if self.confirm:
             try:
                 approved = signing.loads(request.data['token'], salt=SALT, max_age=1800)
             except (signing.BadSignature, TypeError, AttributeError):
                 raise ValidationError({'token': 'Повторите проверку файла.'})
-            if any(approved[k] != v for k, v in identity.items()):
-                raise ValidationError({'token': 'Файл или автор изменился. Повторите проверку.'})
-        rows, errors = _parse(raw)
+            if any(approved.get(k) != v for k, v in identity.items()) or (word is None and approved.get('format')):
+                raise ValidationError({'token': 'Файл, автор или параметры изменились. Повторите проверку.'})
+        rows, errors = _parse(raw, word=word)
         if self.confirm:
             if errors or approved['data'] != checksum([data for _, _, data in rows]):
                 raise ValidationError({'token': 'Данные изменились. Повторите проверку файла.'})

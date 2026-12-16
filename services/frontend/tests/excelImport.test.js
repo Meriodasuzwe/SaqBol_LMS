@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fileProblem, importReport, submitWorkbook, downloadTemplate} from '../src/question-bank/excelImport.js';
-import {excelCopy} from '../src/question-bank/excelCopy.js';
+import {excelCopy, wordCopy} from '../src/question-bank/excelCopy.js';
 
 const file = new File(['artificial'], 'test.xlsx');
 const row = {row: 2, action: 'create', data:{choices:[]}};
@@ -59,5 +59,37 @@ test('import controls have Russian, Kazakh and English copy', () => {
     const copy=excelCopy(lang);
     assert.deepEqual(Object.keys(copy).sort(),Object.keys(excelCopy('ru')).sort());
     assert.notEqual(copy.title, excelCopy('ru').title);
+  }
+});
+
+test('Word file selection checks extension and requires exactly one file up to 900 KB', () => {
+  const doc = new File(['artificial'], 'M094.DOCX');
+  assert.equal(fileProblem([doc], true), '');
+  assert.equal(fileProblem([doc]), 'format');
+  assert.equal(fileProblem([doc, doc], true), 'format');
+  assert.equal(fileProblem([file], true), 'format');
+  assert.equal(fileProblem([new File([], 'M094.docx')], true), 'size');
+  assert.equal(fileProblem([{name:'M094.docx', size:900*1024+1}], true), 'size');
+});
+
+test('Word uses the existing preview and confirm sequence and passes selected settings', async () => {
+  const doc = new File(['artificial'], 'M094.docx');
+  const options = {subject:'first_subject', language:'kk'};
+  const calls = [];
+  const api = {post:async (url, body) => {
+    assert.equal(body.get('file'), doc);
+    assert.equal(body.get('subject'), options.subject);
+    assert.equal(body.get('language'), options.language);
+    calls.push([url, body.get('token')]);
+    return calls.length === 1 ? {status:200, data:preview} : {status:201, data:{created:1, skipped:0}};
+  }};
+  const {report} = await submitWorkbook(api, doc, null, options);
+  assert.deepEqual(calls, [['/quizzes/bank/import/preview/', null]]);
+  assert.deepEqual((await submitWorkbook(api, doc, report, options)).done, {created:1, skipped:0});
+  assert.deepEqual(calls[1], ['/quizzes/bank/import/confirm/', preview.token]);
+  for (const lang of ['ru','kk-KZ','en']) {
+    const copy = wordCopy(lang);
+    assert.match(copy.limits, /\.docx/); assert.match(copy.example, /^1\..+\nA\./);
+    assert.notEqual(copy.title, excelCopy(lang).title);
   }
 });
