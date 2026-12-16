@@ -20,7 +20,7 @@ harness.MAX_MESSAGE_BYTES = 36 * 1024 * 1024
 harness.ALLOWED_REQUESTS.clear()
 harness.ALLOWED_REQUESTS.update({
     '/users/login/': {'POST'}, '/users/token/refresh/': {'POST'},
-    '/users/me/': {'GET'}, '/exams/configurations/': {'GET'},
+    '/users/me/': {'GET'}, '/exams/configurations/': {'GET'}, '/exams/progress/': {'GET'},
     '/exams/attempts/': {'GET', 'POST'}, '/bugs/': {'POST'},
     '/notifications/unread-count/': {'GET'}, '/notifications/': {'GET'},
     '/notifications/mark-read/': {'PATCH'},
