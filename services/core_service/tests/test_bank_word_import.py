@@ -47,6 +47,39 @@ def send(client, raw, token=None, subject='second_subject', language='kk'):
     return client.post(BASE + ('confirm/' if token is not None else 'preview/'), data, format='multipart')
 
 
+def test_sql_qualifiers_survive_preview_and_import(client):
+    query = ['Что вернёт запрос?', 'SELECT', '  A.id,', '  B.id', 'FROM A JOIN B ON A.id = B.id']
+    raw = package('1. ' + query[0], *query[1:], 'A. Два столбца', 'B)Один столбец',
+                  'Ответ: A', 'Объяснение: Выбраны', 'A.id и B.id')
+    preview = send(client, raw, language='ru')
+    assert preview.status_code == 200, preview.data
+    assert preview.data['rows'][0]['data']['text'] == '\n'.join(query)
+    assert not BankQuestion.objects.exists()
+    assert send(client, raw, preview.data['token'], language='ru').status_code == 201
+    question = BankQuestion.objects.get()
+    assert question.text == '\n'.join(query)
+    assert question.explanation == 'Выбраны\nA.id и B.id'
+    assert [choice['text'] for choice in question.choices] == ['Два столбца', 'Один столбец']
+
+
+def test_answer_key_order_does_not_change_import(client):
+    raw = package('1. Сұрақ?', *CHOICES, 'Жауап: A, C', 'Ключ ответов', '1. с; а')
+    preview = send(client, raw)
+    assert preview.status_code == 200, preview.data
+    assert send(client, raw, preview.data['token']).status_code == 201
+    assert [c['is_correct'] for c in BankQuestion.objects.get().choices] == [True, False, True]
+
+
+@pytest.mark.parametrize('inline, key', [
+    ('A,C', 'A,B'), ('A,C', 'C,A,A'), ('A,C,C', 'A,C'), ('A,A', 'A,A'),
+])
+def test_mismatched_or_duplicate_keys_still_block_import(client, inline, key):
+    raw = package('1. Сұрақ?', *CHOICES, 'Жауап: ' + inline, 'Ключ', '1. ' + key)
+    preview = send(client, raw)
+    assert preview.status_code == 400 and 'token' not in preview.data
+    assert not BankQuestion.objects.exists()
+
+
 def test_preview_then_import_fifty_questions_only_as_drafts(client):
     lines = ['Дайындық тесті']
     for number in range(1, 51):

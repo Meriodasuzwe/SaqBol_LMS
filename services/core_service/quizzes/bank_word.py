@@ -20,7 +20,8 @@ DOCUMENT = 'word/document.xml'
 MAX_PACKAGE = 8 * 1024 * 1024
 MAX_XML = 3 * 1024 * 1024
 QUESTION = re.compile(r'^\s*([0-9]{1,4})[.)]\s*(.*?)\s*$')
-OPTION = re.compile(r'^\s*([A-Ha-hАаВвСсЕеНн])[.)]\s*(.*?)\s*$')
+# A dot needs a boundary so SQL qualifiers like A.id stay in the text.
+OPTION = re.compile(r'^\s*([A-Ha-hАаВвСсЕеНн])(?:\)|\.(?=\s|$))\s*(.*?)\s*$')
 ANSWER = re.compile(r'^\s*(?:ответ(?:ы)?|жауап(?:тар)?|answer(?:s)?)\s*:\s*(.*?)\s*$', re.I)
 KEY_TITLE = re.compile(r'^\s*(?:ключ(?: ответов)?|правильные ответы|ответы|жауаптар(?: кілті)?|answer key|answers)\s*:?\s*$', re.I)
 EXPLANATION = re.compile(r'^\s*(?:объяснение|түсіндірме|explanation)\s*:\s*(.*?)\s*$', re.I)
@@ -117,7 +118,9 @@ def _lines(raw):
 
 
 def _letters(text):
-    return re.sub(r'\s*[,;]\s*|\s+', ',', text.strip()).upper().translate(LETTERS_RU)
+    normalized = re.sub(r'\s*[,;]\s*|\s+', ',', text.strip()).upper().translate(LETTERS_RU)
+    # Compare keys independent of order, retaining duplicates for row validation.
+    return ','.join(sorted(normalized.split(',')))
 
 
 def _key(line):
