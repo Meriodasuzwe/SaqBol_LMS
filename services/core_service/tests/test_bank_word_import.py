@@ -1,5 +1,6 @@
 """Synthetic Word documents exercised through the multipart bank API."""
 from io import BytesIO
+from uuid import uuid4
 from xml.sax.saxutils import escape
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -10,6 +11,7 @@ from rest_framework.test import APIClient
 
 from quizzes.bank_word import CT, DOCX, DOCUMENT, DOCUMENT_TYPE, W, read_word_rows
 from quizzes.bank_workbook import WorkbookError
+from quizzes.exam_blueprint import TOPIC_RULES
 from quizzes.models import BankCreateReceipt, BankQuestion, ExamAttempt, Quiz
 
 pytestmark = pytest.mark.django_db
@@ -119,6 +121,80 @@ def test_downloaded_example_is_parseable_and_can_be_previewed(client):
     assert rows[0][1][14] == 'A'
     result = send(client, example.content, subject='first_subject', language='ru')
     assert result.status_code == 200 and result.data['create'] == 1
+
+
+def test_mixed_import_to_completed_bank_attempt(client, settings):
+    """Use each intake API, then take one exam with exactly the approved pool."""
+    from test_bank_import import post, workbook
+
+    config = 'm094_profile_kk_v1'
+    settings.EXAM_SOURCE_MODES = {config: 'question_bank'}
+    bank = '/quizzes/bank/'
+    start = '/exams/attempts/'
+    slots = [(rule, level) for rule in TOPIC_RULES
+             for level, count in rule['quotas'].items() for _ in range(count)]
+    word_rule, word_level = slots.pop(0)
+    form_rule, form_level = slots.pop()
+    rows = []
+    for i, (rule, level) in enumerate(slots):
+        first = rule['subject'] == 'first_subject'
+        rows.append(['АиСД' if first else 'Базы данных', rule['code'], level, 'kk', 'Пробник',
+                     f'Excel {i}', 'One', 'Two', 'Three', '', '', '', '', '',
+                     'A' if first else 'A,C', 'Excel explanation'])
+    sheet = workbook(*rows)
+    doc = package('1. Word?', *CHOICES, 'Жауап: A', 'Түсіндірме: Word explanation')
+    excel = post(client, sheet)
+    word = send(client, doc, subject=word_rule['subject'])
+    assert excel.data['create'] == 48 and word.data['create'] == 1
+    assert not BankQuestion.objects.exists()
+    assert post(client, sheet, excel.data['token']).status_code == 201
+    imported = send(client, doc, word.data['token'], subject=word_rule['subject'])
+    assert imported.status_code == 201
+    # Word drafts need explicit classification in the editor.
+    url = bank + str(imported.data['ids'][0]) + '/'
+    updated = client.patch(url, {'revision': 1, 'topic': word_rule['title'],
+                                'exam_topic_code': word_rule['code'], 'difficulty': word_level}, format='json')
+    assert updated.status_code == 200, updated.data
+    # Screenshot and manual entry use this same form after human verification.
+    form = client.post(bank, {
+        'subject': form_rule['subject'], 'topic': form_rule['title'], 'language': 'kk', 'usage': 'exam',
+        'exam_topic_code': form_rule['code'], 'difficulty': form_level, 'text': 'Form?',
+        'choices': [{'id': str(uuid4()), 'text': str(i), 'is_correct': i != 1} for i in range(3)],
+        'explanation': 'Form explanation',
+    }, format='json', HTTP_IDEMPOTENCY_KEY=str(uuid4()))
+    assert form.status_code == 201, form.data
+    drafts = list(BankQuestion.objects.filter(exam_status='draft').values('id', 'revision'))
+    assert len(drafts) == 50
+    users = get_user_model()
+    student = users.objects.create_user(username='mixed_student', role='student')
+    admin = users.objects.create_user(username='mixed_admin', role='admin')
+
+    def begin():
+        client.force_authenticate(student)
+        return client.post(start, {'configuration_id': config, 'request_id': str(uuid4())}, format='json')
+
+    assert begin().status_code == 400 and not ExamAttempt.objects.exists()
+    client.force_authenticate(admin)
+    approved = client.post(bank + 'exam-review/', {'action': 'approve', 'items': drafts}, format='json')
+    assert approved.status_code == 200, approved.data
+    attempt = begin()
+    assert attempt.status_code == 201, attempt.data
+    assert [len(s['questions']) for s in attempt.data['sections']] == [30, 20]
+    answers = []
+    for section in attempt.data['sections']:
+        for question in section['questions']:
+            assert 'correct_choice_ids' not in question and 'explanation' not in question
+            indices = [0] if section['id'] == 'first_subject' else [2, 0]
+            answers.append({'question_id': question['id'], 'choice_ids': [question['choices'][i]['id'] for i in indices]})
+    path = start + attempt.data['id'] + '/'
+    finished = client.post(path + 'finish/', {'request_id': str(uuid4()), 'revision': 0,
+                                              'answers': answers}, format='json')
+    assert finished.status_code == 200, finished.data
+    assert finished.data['result']['grading']['earned_points'] == 70
+    review = client.get(path + 'review/').json()
+    questions = [q for s in review['sections'] for q in s['questions']]
+    assert len(questions) == 50 and all(q['is_correct'] for q in questions)
+    assert {q['explanation'] for q in questions} == {'Excel explanation', 'Word explanation', 'Form explanation'}
 
 
 @pytest.mark.parametrize('broken, row', [
