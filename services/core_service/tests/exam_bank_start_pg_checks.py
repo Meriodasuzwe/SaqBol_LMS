@@ -126,4 +126,15 @@ def run_checks():
     finished=call('post',f'/exams/attempts/{old.pk}/finish/',{'request_id':str(uuid4()),'revision':0,'answers':answers})
     assert finished[0]==200 and finished[1]['result']['grading']['earned_points']==70,finished
     observations.append({'case':'replay_and_finish_after_bank_deletion','retry_status':200,'additional_draws':0,'points':'70/70'})
+    empty = call('post', f'/exams/attempts/{attempt.pk}/finish/', {
+        'request_id': str(uuid4()), 'revision': 0, 'answers': [],
+    })
+    assert empty[0] == 200
+    client = APIClient()
+    client.force_authenticate(student)
+    groups = client.get('/exams/progress/').json()['groups']
+    assert len(groups) == 1 and groups[0]['topic_attempts'] == 2
+    assert [row['earned_points'] for row in groups[0]['attempts']] == [70, 0]
+    assert sum(t['unanswered'] for t in groups[0]['topics']) == 50
+    observations.append({'case': 'personal_progress_after_bank_deletion', 'scores': [70, 0], 'skipped': 50})
     return observations

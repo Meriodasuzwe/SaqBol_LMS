@@ -560,6 +560,10 @@ def test_exam_frozen_start_content_grades_and_reviews_original_after_source_chan
     result = Result.objects.get()
     assert result.scoring_details['earned_points'] == 70
     review = graph.client.get(url + 'review/')
+    assert graph.client.get(url + 'result/').json()['topics_to_review'] == []
+    progress = graph.client.get('/exams/progress/').json()['groups'][0]
+    assert progress['attempts'][0]['earned_points'] == 70
+    assert progress['topic_attempts'] == 0 and progress['topics'] == []
     assert review.status_code == 200
     reviewed = questions(review.json())
     for original, item in zip(original_questions, reviewed):

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Clock3, Check, BookOpen, RotateCcw } from 'lucide-react';
 import api from '../api';
 import { DemoNotice, ExamDialog, ExamLoading, formatDate } from './ExamPrimitives';
+import ExamProgress from './ExamProgress';
 
 function resumableRows(data, configurationId) {
   if (!Array.isArray(data?.results) || data.results.some(row => typeof row?.id !== 'string' || row.status !== 'active' || row.configuration?.id !== configurationId)) throw new Error('Invalid active-attempt response');
@@ -26,7 +27,7 @@ function AttemptList({ type, c, language }) {
     if (visible >= data.results.length && data.next_offset !== null) await load(data.next_offset);
     setVisible(value => value + 5);
   };
-  return <div className="exam-attempt-list">
+  const list = <div className="exam-attempt-list">
     {data.results.slice(0, visible).map(attempt => <div className="exam-attempt-row" key={attempt.id}>
       <div><strong>{attempt.configuration.title}</strong><span>{formatDate(type === 'active' ? attempt.started_at : attempt.completed_at, language)}</span></div>
       {type === 'completed' && attempt.result?.grading && <span className="exam-list-score">{attempt.result.grading.earned_points} / {attempt.result.grading.max_points} {c.points}</span>}
@@ -37,6 +38,12 @@ function AttemptList({ type, c, language }) {
     {error && <div className="exam-notice" role="alert"><p>{c.loadError}</p><button className="exam-button exam-button-quiet" onClick={() => load(data.results.length ? data.next_offset || 0 : 0)}>{c.retry}</button></div>}
     {(visible < data.results.length || data.next_offset !== null) && <button className="exam-button exam-button-quiet" onClick={more} disabled={loading}>{c.more}</button>}
   </div>;
+  if (type === 'active') return list;
+  // History finalizes expired attempts before progress is read.
+  return <>
+    {data.results.length > 0 && <ExamProgress c={c} language={language}/>}
+    <details className="exam-history"><summary><BookOpen size={19} aria-hidden="true" />{c.history}</summary>{list}</details>
+  </>;
 }
 
 export default function ExamSetup({ c, language }) {
@@ -137,6 +144,6 @@ export default function ExamSetup({ c, language }) {
       {startError&&<p role="alert">{startError}</p>}
       <div className="exam-dialog-actions"><button type="button" className="exam-button" disabled={starting} onClick={()=>start(true)}>{starting?c.starting:c.confirmNewAttempt}</button><Link className="exam-button exam-button-primary" to={'/exams/attempts/'+confirmNew?.attempt.id} onClick={event=>{if(starting)event.preventDefault();else setConfirmNew(null)}}>{c.resume}</Link></div>
     </ExamDialog>
-    <details className="exam-history"><summary><BookOpen size={19} aria-hidden="true" />{c.history}</summary><AttemptList type="completed" c={c} language={language} /></details>
+    <AttemptList type="completed" c={c} language={language}/>
   </div>;
 }

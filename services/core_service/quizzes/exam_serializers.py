@@ -40,6 +40,93 @@ def result_data(attempt):
     return {'id': result.pk, 'score': result.score, 'grading': result.scoring_details}
 
 
+def _answer_state(points, selected):
+    if not selected:
+        return 'unanswered'
+    if points['is_correct']:
+        return 'correct'
+    return 'partial' if points['earned_points'] else 'incorrect'
+
+
+def _topic_breakdown(attempt):
+    """Include mastered topics for frequency denominators. Never regrade."""
+    if attempt.configuration_snapshot.get('content_source') != 'question_bank':
+        return {}
+    marks = attempt.result.scoring_details['questions']
+    topics = {}
+    for question in attempt.content_snapshot['questions']:
+        code = question.get('exam_topic_code')
+        title = question.get('topic')
+        if not code or not title:
+            # Old snapshots without classification cannot give reliable totals.
+            return {}
+        section = question['section_id']
+        topic = topics.setdefault((section, code), {
+            'section_id': section, 'title': title, 'earned_points': 0, 'max_points': 0, 'questions': [],
+        })
+        qid = question['id']
+        points = marks.get(str(qid), marks.get(qid))
+        topic['earned_points'] += points['earned_points']
+        topic['max_points'] += points['max_points']
+        if points['earned_points'] < points['max_points']:
+            topic['questions'].append({
+                'id': qid, 'number': question['number'],
+                'answer_state': _answer_state(points, attempt.answers.get(str(qid))),
+            })
+    return topics
+
+
+def topics_to_review(attempt):
+    return sorted((t for t in _topic_breakdown(attempt).values() if t['questions']),
+                  key=lambda t: t['max_points'] - t['earned_points'], reverse=True)
+
+
+def progress_data(config, attempts):
+    """Oldest first. A topic counts at most once per sitting, regardless of quota."""
+    series = []
+    totals = {}
+    classified = 0
+    for attempt in attempts:
+        snapshot = attempt.configuration_snapshot
+        series.append({
+            'id': str(attempt.pk), 'completed_at': attempt.completed_at,
+            'earned_points': attempt.result.scoring_details['earned_points'],
+        })
+        breakdown = _topic_breakdown(attempt)
+        if not breakdown:
+            continue
+        classified += 1
+        titles = {section['id']: section['title'] for section in snapshot['sections']}
+        for (section, code), topic in breakdown.items():
+            key = (snapshot.get('blueprint_version'), section, code)
+            row = totals.setdefault(key, {
+                'section_id': section, 'attempts': 0, 'affected_attempts': 0,
+                'incorrect': 0, 'partial': 0, 'unanswered': 0,
+            })
+            row.update(title=topic['title'], section_title=titles[section])
+            row['attempts'] += 1
+            issues = topic['questions']
+            if not issues:
+                continue
+            for question in issues:
+                row[question['answer_state']] += 1
+            # Prefer a mistake over a skip when linking to a specific review.
+            error = next((q for q in issues if q['answer_state'] != 'unanswered'), None)
+            if error:
+                row['affected_attempts'] += 1
+            if error or not row['affected_attempts']:
+                row.update(review_attempt_id=str(attempt.pk), question_id=(error or issues[0])['id'])
+    topics = sorted(
+        (row for row in totals.values() if row['affected_attempts'] or row['unanswered']),
+        key=lambda row: (-row['affected_attempts'], -row['incorrect'] - row['partial'],
+                         -row['unanswered'], row['title']),
+    )
+    return {
+        'configuration_id': config['id'], 'title': config['title'], 'language': config['language'],
+        'max_points': config['max_points'], 'attempts': series, 'topic_attempts': classified, 'topics': topics,
+    }
+
+
 def attempt_summary(attempt):
     return {
         'id': str(attempt.pk), 'status': attempt.status,
@@ -78,8 +165,7 @@ def attempt_data(attempt, *, review=False):
                     explanation=question['explanation'], selected_choice_ids=selected,
                     earned_points=points['earned_points'], max_points=points['max_points'],
                     is_correct=points['is_correct'],
-                    answer_state=('unanswered' if not selected else 'correct' if points['is_correct'] else
-                                  'partial' if points['earned_points'] else 'incorrect'),
+                    answer_state=_answer_state(points, selected),
                 )
             public_section['questions'].append(item)
         data['sections'].append(public_section)

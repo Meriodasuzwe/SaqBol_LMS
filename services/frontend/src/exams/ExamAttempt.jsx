@@ -27,7 +27,11 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [selectedSection, setSelectedSection] = useState(params.get('section'));
-  const [reviewPositions, setReviewPositions] = useState({});
+  const [reviewPositions, setReviewPositions] = useState(() => {
+    const id = Number(params.get('question'));
+    return mode === 'review' && selectedSection && Number.isSafeInteger(id) && id > 0
+      ? { [selectedSection]: id } : {};
+  });
   const [viewData, setViewData] = useState(null);
   const [viewError, setViewError] = useState(false);
   const [reloadView, setReloadView] = useState(0);
@@ -84,8 +88,10 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   useEffect(() => { if (focusQuestion.current && question) { heading.current?.focus({ preventScroll: true }); heading.current?.closest('.exam-question-area')?.scrollIntoView({ block: 'start' }); focusQuestion.current = false; } }, [question?.id]);
   const selectQuestion = id => {
     focusQuestion.current = true;
-    if (isReview) setReviewPositions(previous => ({ ...previous, [section.id]: id }));
-    else session.setPosition(section.id, id);
+    if (isReview) {
+      setReviewPositions(previous => ({ ...previous, [section.id]: id }));
+      setParams({ section: section.id, question: String(id) }, { replace: true });
+    } else session.setPosition(section.id, id);
     setModal(null);
   };
   const selectSection = id => {
@@ -104,7 +110,7 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   if (session.loading) return <div className="exam-page"><ExamLoading label={c.load} /></div>;
   if (!attempt) return <div className="exam-page"><div className="exam-notice is-error" role="alert"><p>{session.error?.kind === 'auth' ? c.auth : c.loadError}</p><button className="exam-button" onClick={session.load}>{c.retry}</button><Link className="exam-button exam-button-quiet" to="/exams">{c.title}</Link></div></div>;
   if (mode !== 'active' && !viewData) return <div className="exam-page">{viewError ? <div className="exam-notice is-error" role="alert"><p>{c.loadError}</p><button className="exam-button" onClick={() => setReloadView(value => value + 1)}>{c.retry}</button></div> : <ExamLoading label={isReview ? c.reviewLoading : c.load} />}</div>;
-  if (mode === 'result') return <ExamResult attempt={attempt} result={viewData.result} c={c} language={language} />;
+  if (mode === 'result') return <ExamResult attempt={attempt} result={viewData.result} topics={viewData.topics_to_review} c={c} language={language} />;
   if (!section || !question) return <div className="exam-page"><p className="exam-notice">{c.loadError}</p></div>;
   const selected = isReview ? question.selected_choice_ids : session.answers[question.id] || [];
   const correct = isReview ? question.correct_choice_ids : [];

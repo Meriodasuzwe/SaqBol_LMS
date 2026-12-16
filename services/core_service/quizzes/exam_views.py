@@ -7,8 +7,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.exceptions import ValidationError
 from .models import ExamAttempt
+from .exam_config import configurations
 from . import exam_services
-from .exam_serializers import ExamStartSerializer, ExamWriteSerializer, attempt_data, attempt_summary, result_data
+from .exam_serializers import (
+    ExamStartSerializer, ExamWriteSerializer, attempt_data, attempt_summary, result_data, topics_to_review, progress_data,
+)
 
 
 class ExamView(APIView):
@@ -18,6 +21,30 @@ class ExamView(APIView):
 class ExamConfigurationsView(ExamView):
     def get(self, request):
         return Response(exam_services.list_configurations(request.user))
+
+
+class ExamProgressView(ExamView):
+    limit = 10
+
+    def get(self, request):
+        # Bounded queries per supported profile. Never lock, finish or load active exams.
+        completed = ExamAttempt.objects.filter(
+            student=request.user, status=ExamAttempt.Status.COMPLETED, completed_at__isnull=False,
+            result__student=request.user, result__scoring_details__isnull=False,
+        ).select_related('result').only(
+            'completed_at', 'configuration_snapshot', 'content_snapshot', 'answers', 'result__scoring_details',
+        ).order_by('-completed_at', '-pk')
+        groups = []
+        for config in configurations():
+            if config['is_demo'] or config['format'] != 'profile':
+                continue
+            recent = list(completed.filter(
+                configuration_key=config['id'], configuration_snapshot__scoring_version=config['scoring_version'],
+                result__scoring_details__max_points=config['max_points'],
+            )[:self.limit])
+            if recent:
+                groups.append(progress_data(config, reversed(recent)))
+        return Response({'limit': self.limit, 'groups': groups})
 
 
 class ExamAttemptsView(ExamView):
@@ -88,6 +115,7 @@ class ExamResultView(ExamView):
             'attempt_id': str(attempt.pk), 'configuration': attempt.configuration_snapshot,
             'completed_at': attempt.completed_at, 'completion_reason': attempt.completion_reason,
             'result': result_data(attempt),
+            'topics_to_review': topics_to_review(attempt),
         })
 
 

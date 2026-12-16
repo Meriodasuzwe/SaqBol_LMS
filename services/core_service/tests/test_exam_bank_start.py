@@ -175,6 +175,122 @@ def test_new_start_uses_current_pool_and_keeps_old_attempt(graph):
     saved.refresh_from_db(); assert saved.content_snapshot==frozen and ExamAttempt.objects.count()==2
 
 
+PROGRESS = '/exams/progress/'
+
+
+def test_personal_progress_counts_distinct_attempts_and_keeps_skips_separate(graph):
+    client, _, student, other = graph
+    assert APIClient().get(PROGRESS).status_code in (401, 403)
+    assert client.get(PROGRESS).json()['groups'] == []
+    ids = []
+    for run in range(3):
+        ident = start(client).json()['id']
+        ids.append(ident)
+        questions = ExamAttempt.objects.get(pk=ident).content_snapshot['questions']
+        answers = []
+        for q in questions:
+            code = q['exam_topic_code']
+            selected = q['correct_choice_ids']
+            if code == 'ADS-01' and run == 0:  # Three misses in one sitting.
+                selected = [q['choices'][-1]['id']]
+            if code == 'DB-01' and run < 2:
+                selected = selected[:-1] if len(selected) > 1 else selected + [q['choices'][-1]['id']]
+                last_partial = q['id']
+            if code == 'DB-02':
+                continue
+            answers.append({'question_id': q['id'], 'choice_ids': selected})
+        response = client.post(START + ident + '/finish/', {
+            'request_id': str(uuid4()), 'revision': 0, 'answers': answers,
+        }, format='json')
+        assert response.status_code == 200, response.content
+    assert start(client).status_code == 201  # Never include a live exam.
+    BankQuestion.objects.all().delete()
+    data = client.get(PROGRESS).json()
+    assert_redacted(data)
+    assert len(data['groups']) == 1
+    group = data['groups'][0]
+    assert group['configuration_id'] == CONFIG and group['max_points'] == 70
+    assert [a['id'] for a in group['attempts']] == ids
+    assert [a['earned_points'] for a in group['attempts']] == [62, 65, 66]
+    assert group['topic_attempts'] == 3
+    partial, incorrect, skipped = group['topics']
+    assert partial['affected_attempts'] == 2 and partial['partial'] == 2
+    assert partial['review_attempt_id'] == ids[1] and partial['question_id'] == last_partial
+    assert incorrect['affected_attempts'] == 1 and incorrect['incorrect'] == 3
+    assert skipped['affected_attempts'] == 0 and skipped['unanswered'] == 6
+    assert all(t['attempts'] == 3 for t in group['topics'])
+    client.force_authenticate(other)
+    assert client.get(PROGRESS, {'student': student.pk}).json()['groups'] == []
+
+
+def test_progress_limits_each_language_by_completion_date_and_excludes_demos(graph):
+    client, _, student, _ = graph
+    ident = start(client).json()['id']
+    client.post(START + ident + '/finish/', {'request_id': str(uuid4()), 'revision': 0, 'answers': []}, format='json')
+    original = ExamAttempt.objects.get(pk=ident)
+    # Reuse synthetic snapshots to exercise ordering without grading a dozen more exams.
+    def clone(config, days):
+        result = Result.objects.get(pk=original.result_id)
+        result.pk = None
+        result.save()
+        snapshot = dict(original.configuration_snapshot, id=config,
+                        language='kk' if config == CONFIG else 'ru', is_demo='demo' in config)
+        return ExamAttempt.objects.create(
+            student=student, start_id=uuid4(), configuration_key=config, configuration_snapshot=snapshot,
+            content_snapshot=original.content_snapshot, status='completed', result=result,
+            completed_at=original.completed_at + timedelta(days=days))
+
+    additional = [clone(CONFIG, i) for i in range(10, 0, -1)]
+    russian = clone('m094_profile_ru_v1', 2)
+    clone('m094_profile_ru_demo_v1', 11)
+    data = client.get(PROGRESS).json()
+    assert data['limit'] == 10
+    groups = {g['configuration_id']: g for g in data['groups']}
+    assert set(groups) == {CONFIG, 'm094_profile_ru_v1'}
+    assert [a['id'] for a in groups[CONFIG]['attempts']] == [str(a.pk) for a in reversed(additional)]
+    assert [a['id'] for a in groups['m094_profile_ru_v1']['attempts']] == [str(russian.pk)]
+
+
+def test_result_groups_lost_points_from_snapshot_without_exposing_editorial_data(graph):
+    client, _, student, other = graph
+    begun = start(client).json()
+    url = START + begun['id'] + '/'
+    assert 'topics_to_review' not in begun
+    assert client.get(url + 'result/').status_code == 409
+    questions = ExamAttempt.objects.get(student=student).content_snapshot['questions']
+    first = questions[0]
+    multiple = next(q for q in questions if q['section_id'] == 'second_subject')
+    skipped = next(q for q in questions if q['section_id'] == 'second_subject'
+                   and q['exam_topic_code'] != multiple['exam_topic_code'])
+    answers = []
+    for q in questions:
+        if q == skipped:
+            continue
+        selected = q['correct_choice_ids']
+        if q == first:
+            selected = [q['choices'][-1]['id']]
+        if q == multiple:
+            selected = selected[:-1] if len(selected) > 1 else selected + [q['choices'][-1]['id']]
+        answers.append({'question_id': q['id'], 'choice_ids': selected})
+    finished = client.post(url + 'finish/', {'request_id': str(uuid4()), 'revision': 0,
+                                              'answers': answers}, format='json')
+    assert finished.data['result']['grading']['earned_points'] == 66
+    BankQuestion.objects.all().delete()
+    result = client.get(url + 'result/').json()
+    topics = result['topics_to_review']
+    assert len(topics) == 3 and topics[0]['title'] == skipped['topic']
+    assert_redacted(topics)
+    for q, state, loss in [(first, 'incorrect', 1), (multiple, 'partial', 1), (skipped, 'unanswered', 2)]:
+        topic = next(t for t in topics if t['title'] == q['topic'])
+        assert topic['section_id'] == q['section_id']
+        total = sum(1 if item['section_id'] == 'first_subject' else 2 for item in questions
+                    if item['exam_topic_code'] == q['exam_topic_code'])
+        assert (topic['earned_points'], topic['max_points']) == (total - loss, total)
+        assert topic['questions'] == [{'id': q['id'], 'number': q['number'], 'answer_state': state}]
+    client.force_authenticate(other)
+    assert client.get(url + 'result/').status_code == 404
+
+
 def test_finish_and_review_use_saved_keys_after_bank_deletion(graph):
     client,teacher,student,other=graph
     first=start(client); assert first.status_code==201,first.content
@@ -186,6 +302,7 @@ def test_finish_and_review_use_saved_keys_after_bank_deletion(graph):
     response=client.post(url+'finish/',payload,format='json')
     assert response.status_code==200,response.content
     assert response.data['result']['grading']['earned_points']==70
+    assert client.get(url+'result/').json()['topics_to_review'] == []
     assert client.post(url+'finish/',payload,format='json').status_code==200
     assert Result.objects.count()==1 and saved.student_id==student.pk
     review=client.get(url+'review/').json()

@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ChevronDown, CircleCheck, Download, FileSpreadsheet, FileText, Upload} from 'lucide-react';
 import QuestionDetails from './QuestionDetails';
+import ImportGuide from './ImportGuide.jsx';
 import {downloadTemplate, fileProblem, submitWorkbook} from './excelImport';
 import './bank-excel.css';
 
@@ -191,10 +192,7 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
       </div>}
     </div>
     {!!report?.items.length && <PreviewList report={report} c={c} bank={bank} word={word}/>}
-    {!file && !done && <details className="qbi-help"><summary>{c.help}</summary>
-      <ul>{c.instructions.map(line => <li key={line}>{line}</li>)}</ul>
-      {word && <pre className="qbi-example">{c.example}</pre>}
-      <p>{c.note}</p>
-    </details>}
+    {!done && (!file || problem) && <ImportGuide kind={word ? 'word' : 'excel'}
+      copy={c} subject={subject} language={language}/>}
   </section>;
 }

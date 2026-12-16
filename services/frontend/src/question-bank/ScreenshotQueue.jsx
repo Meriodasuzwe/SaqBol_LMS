@@ -6,6 +6,7 @@ import {batchPlan,readBatch} from './batchOcr';
 import {withOcr} from './localOcr';
 import QuestionImage,{prepare} from './QuestionImage';
 import ShotOcr from './ShotOcr';
+import ImportGuide from './ImportGuide.jsx';
 import RegionPicker from './RegionPicker';
 import {regionGroup,regionFor,regionStyle} from './shotRegion';
 import './screenshots.css';
@@ -154,6 +155,7 @@ export default function ScreenshotQueue({owner,c,back,start,current,message,lock
       <button className="btn btn-primary" disabled={busy} onClick={()=>input.current.click()}><Files size={18}/>{c.pick}</button>
       <div><strong>{c.limits}</strong><p className="qb-help">{c.privacy}</p></div>
     </div>
+    <ImportGuide kind="shots"/>
     {message&&<p role="status">{message}</p>}
     {progress&&<p role="status">{progress} <button className="btn btn-sm" onClick={()=>{stop.current=true}}>{c.cancel}</button></p>}
     {report&&<div role="status">{c.added} · {report.added}　{c.duplicate} · {report.duplicate}　{c.skipped} · {report.skipped.length}

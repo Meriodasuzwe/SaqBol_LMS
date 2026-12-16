@@ -11,5 +11,44 @@ const kk = { localSaved: "Таңдау осы браузерде сақталд�
 Object.assign(ru,{existingAttempt:'У вас уже есть незавершённая попытка этого пробника.',resumeHint:'Продолжите её с сохранёнными ответами. Если попыток несколько, здесь откроется последняя начатая; остальные доступны выше.',checkingAttempts:'Проверяем незавершённые попытки…',resumeCheckError:'Не удалось проверить незавершённые попытки. Повторите проверку перед новым стартом.',newAttempt:'Начать новую попытку',newAttemptTitle:'Начать отдельную новую попытку?',newAttemptHint:'Будет создана отдельная попытка с пустыми ответами. Уже начатая попытка и её ответы сохранятся.',confirmNewAttempt:'Да, начать новую'});
 Object.assign(kk,{existingAttempt:'Бұл сынақта аяқталмаған талпынысыңыз бар.',resumeHint:'Сақталған жауаптармен жалғастырыңыз. Бірнеше талпыныс болса, мұнда соңғы басталғаны ашылады; қалғандары жоғарыда қолжетімді.',checkingAttempts:'Аяқталмаған талпыныстар тексерілуде…',resumeCheckError:'Аяқталмаған талпыныстар тексерілмеді. Жаңа бастау алдында тексеруді қайталаңыз.',newAttempt:'Жаңа талпынысты бастау',newAttemptTitle:'Бөлек жаңа талпыныс басталсын ба?',newAttemptHint:'Жауаптары бос бөлек талпыныс жасалады. Басталған талпыныс пен оның жауаптары сақталады.',confirmNewAttempt:'Иә, жаңасын бастау'});
 Object.assign(en,{existingAttempt:'You already have an unfinished attempt for this exam.',resumeHint:'Continue with your saved answers. If there are several attempts, this opens the most recently started one; the others remain available above.',checkingAttempts:'Checking unfinished attempts…',resumeCheckError:'Could not check unfinished attempts. Retry the check before starting again.',newAttempt:'Start a new attempt',newAttemptTitle:'Start a separate new attempt?',newAttemptHint:'A separate attempt with empty answers will be created. Your existing attempt and its answers will be kept.',confirmNewAttempt:'Yes, start a new one'});
+Object.assign(ru, {
+  progressTitle: 'Моя динамика', recentExams: 'Завершённых попыток на графике',
+  latestScore: 'Последний результат', scoreChange: 'Изменение', bestScore: 'Лучший результат',
+  chartHint: 'Справа последняя попытка. Изменение в баллах считается относительно предыдущей попытки. Нажмите на столбец для разбора.',
+  firstScore: 'После второго пробника появится график баллов.',
+  topicHistory: 'Ошибки по темам', affectedExams: 'Пробники с ошибками',
+  frequencyHint: 'Сначала темы с частыми ошибками. Для каждой темы считаем, в скольких пробниках был хотя бы один неверный или частично верный ответ. Пропуски показываем отдельно.',
+  reviewMistake: 'Разобрать ошибку', reviewSkipped: 'Открыть пропущенный вопрос',
+  classifiedExams: 'Попытки с данными о темах', noTopicHistory: 'В этих попытках темы вопросов не сохранены.',
+  noTopicErrors: 'В вопросах с известной темой нет ошибок и пропусков.', progressError: 'Не удалось загрузить динамику результатов.',
+  reviewTopics: 'Что повторить', otherTopics: 'Остальные темы для повторения',
+  reviewTopicsHint: 'Сначала темы, где вы потеряли больше баллов в этой попытке. Выберите вопрос для разбора.',
+});
+Object.assign(kk, {
+  progressTitle: 'Нәтижелерім', recentExams: 'Соңғы аяқталған талпыныстар саны',
+  latestScore: 'Соңғы нәтиже', scoreChange: 'Алдыңғы нәтижеден айырмасы', bestScore: 'Ең жоғары балл',
+  chartHint: 'Талпыныстар ертеден соңғысына қарай берілген. Нәтижені ашу үшін бағанды таңдаңыз.',
+  firstScore: 'Екінші сынақтан кейін балл графигі пайда болады.',
+  topicHistory: 'Тақырыптар бойынша қателер', affectedExams: 'Қате кеткен сынақтар',
+  frequencyHint: 'Қате жиі қайталанған тақырыптар алдымен көрсетіледі. Бір сынақта бір тақырыптағы қате немесе ішінара дұрыс жауаптар бір рет есептеледі. Жауапсыз сұрақтар бөлек көрсетіледі.',
+  reviewMistake: 'Қатені талдау', reviewSkipped: 'Жауапсыз сұрақты ашу',
+  classifiedExams: 'Тақырыптары бар талпыныстар', noTopicHistory: 'Бұл талпыныстарда сұрақ тақырыптары сақталмаған.',
+  noTopicErrors: 'Тақырыбы белгілі сұрақтарда қате де, жауапсыз сұрақ та жоқ.', progressError: 'Нәтижелерді жүктеу мүмкін болмады.',
+  reviewTopics: 'Қайталауға арналған тақырыптар', otherTopics: 'Қалған тақырыптар',
+  reviewTopicsHint: 'Алдымен осы талпыныста көбірек балл жоғалтқан тақырыптар көрсетілген. Талдау үшін сұрақты таңдаңыз.',
+});
+Object.assign(en, {
+  progressTitle: 'My progress', recentExams: 'Recent completed attempts',
+  latestScore: 'Latest score', scoreChange: 'Change from previous', bestScore: 'Best in this period',
+  chartHint: 'Oldest to newest. Select a bar to open the result.',
+  firstScore: 'Your score chart will appear after the second exam.',
+  topicHistory: 'Mistakes by topic', affectedExams: 'Exams with mistakes',
+  frequencyHint: 'Topics with the most recurring mistakes appear first. Incorrect or partially correct answers count once per topic per exam. Skipped questions are shown separately.',
+  reviewMistake: 'Review mistake', reviewSkipped: 'Review skipped question',
+  classifiedExams: 'Attempts with topic data', noTopicHistory: 'These attempts have no saved question topics.',
+  noTopicErrors: 'No mistakes or skips on questions with known topics.', progressError: 'Could not load your progress.',
+  reviewTopics: 'What to review', otherTopics: 'Other topics to review',
+  reviewTopicsHint: 'Topics where you lost the most points on this attempt come first. Select a question to review it.',
+});
 export const examMessages = { ru, kk, en };
 export const getExamCopy = language => examMessages[language?.split('-')[0]] || ru;

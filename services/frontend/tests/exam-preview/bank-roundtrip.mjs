@@ -55,6 +55,7 @@ for(const answer of audit.correct_answers)assert.equal(current.setAnswer(answer.
 await control('lose_next_finish_response');assert.equal(await current.finish(),false);assert.equal(current.getSnapshot().finishUncertain,true);assert.equal(await current.retryFinish(),true);
 const result=(await real(path+'result/')).data,review=(await real(path+'review/')).data;
 assert.equal(result.result.grading.earned_points,70);assert.equal(result.result.grading.max_points,70);
+assert.deepEqual(result.topics_to_review, []);
 assert.deepEqual(result.result.grading.sections.first_subject.earned_points,30);assert.equal(result.result.grading.sections.second_subject.earned_points,40);
 for(const section of review.sections)for(const q of section.questions){const key=audit.correct_answers.find(a=>a.question_id===q.id);assert.deepEqual(q.selected_choice_ids,key.choice_ids);assert.ok(q.explanation.startsWith('Искусственное объяснение'));assert.equal(q.earned_points,section.id==='first_subject'?1:2);assert.equal('difficulty' in q,false)}
 const completed=await state();assert.equal(completed.counts.attempts,1);assert.equal(completed.counts.results,1);assert.equal(completed.counts.details,1);assert.equal(completed.counts.answers,50);
@@ -63,8 +64,21 @@ await current.dispose();
 console.log('PASS finish: 70/70 (30+40), lost acknowledgement retry, one result/detail, 50 answers, immutable review after bank edits');
 await control('fill_bank');const empty=await start();assert.equal(empty.status,201);
 const finish=await real('exams/attempts/'+empty.data.id+'/finish/','POST',{request_id:randomUUID(),revision:0,answers:[]});assert.equal(finish.data.result.grading.earned_points,0);assert.equal(finish.data.result.grading.max_points,70);
+const missed = (await real('exams/attempts/' + empty.data.id + '/result/')).data.topics_to_review;
+assert.equal(missed.reduce((sum, topic) => sum + topic.max_points, 0), 70);
+const links = missed.flatMap(topic => topic.questions);
+assert.equal(links.length, 50);
+assert.equal(new Set(links.map(q => q.id)).size, 50);
+assert.ok(links.every(q => q.answer_state === 'unanswered'));
 const anonymous=await fetch(origin+'/api/'+path+'review/');assert.equal(anonymous.status,401);
 console.log('PASS zero answers: 0/70; unauthenticated review rejected');
-console.log(JSON.stringify({isolated:true,database:'SQLite :memory:',source:'question_bank',applicationMocks:false,scenarios:5,status:'PASS'}));
+const progress = (await real('exams/progress/')).data.groups;
+assert.equal(progress.length, 1);
+assert.deepEqual(progress[0].attempts.map(row => row.earned_points), [70, 0]);
+assert.equal(progress[0].topic_attempts, 2);
+assert.equal(progress[0].topics.reduce((n, row) => n + row.unanswered, 0), 50);
+assert.ok(progress[0].topics.every(row => !row.affected_attempts && row.attempts === 2));
+console.log('PASS progress: 70 then 0, all skips tracked separately');
+console.log(JSON.stringify({isolated:true,database:'SQLite :memory:',source:'question_bank',applicationMocks:false,scenarios:6,status:'PASS'}));
 
 } catch(error) { console.error(error.stack); process.exitCode=1; }
