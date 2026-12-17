@@ -12,6 +12,12 @@ Object.assign(ru,{existingAttempt:'У вас уже есть незавершё�
 Object.assign(kk,{existingAttempt:'Бұл сынақта аяқталмаған талпынысыңыз бар.',resumeHint:'Сақталған жауаптармен жалғастырыңыз. Бірнеше талпыныс болса, мұнда соңғы басталғаны ашылады; қалғандары жоғарыда қолжетімді.',checkingAttempts:'Аяқталмаған талпыныстар тексерілуде…',resumeCheckError:'Аяқталмаған талпыныстар тексерілмеді. Жаңа бастау алдында тексеруді қайталаңыз.',newAttempt:'Жаңа талпынысты бастау',newAttemptTitle:'Бөлек жаңа талпыныс басталсын ба?',newAttemptHint:'Жауаптары бос бөлек талпыныс жасалады. Басталған талпыныс пен оның жауаптары сақталады.',confirmNewAttempt:'Иә, жаңасын бастау'});
 Object.assign(en,{existingAttempt:'You already have an unfinished attempt for this exam.',resumeHint:'Continue with your saved answers. If there are several attempts, this opens the most recently started one; the others remain available above.',checkingAttempts:'Checking unfinished attempts…',resumeCheckError:'Could not check unfinished attempts. Retry the check before starting again.',newAttempt:'Start a new attempt',newAttemptTitle:'Start a separate new attempt?',newAttemptHint:'A separate attempt with empty answers will be created. Your existing attempt and its answers will be kept.',confirmNewAttempt:'Yes, start a new one'});
 Object.assign(ru, {
+  practice: 'Тренироваться', practiceTitle: 'Тренировка по ошибкам',
+  practiceHint: 'Здесь ваши ошибки и пропуски по теме без повторов. За точный ответ — 1 балл. Результат тренировки не сохраняется и не меняет баллы пробника.',
+  practiceScore: 'Верных ответов', practiceAgain: 'Пройти заново', checkPractice: 'Проверить ответы',
+  practiceExit: 'Закрыть тренировку? Выбранные ответы не сохранятся.', discardPractice: 'Выйти без сохранения',
+  backProgress: 'К моей динамике', practiceLoadError: 'Не удалось открыть тренировку. Если ошибка повторится, обновите страницу.',
+  practiceCheckError: 'Ответы не проверены. Ваш выбор остался в форме. Попробуйте ещё раз.',
   progressTitle: 'Моя динамика', recentExams: 'Завершённых попыток на графике',
   latestScore: 'Последний результат', scoreChange: 'Изменение', bestScore: 'Лучший результат',
   chartHint: 'Справа последняя попытка. Изменение в баллах считается относительно предыдущей попытки. Нажмите на столбец для разбора.',
@@ -25,6 +31,12 @@ Object.assign(ru, {
   reviewTopicsHint: 'Сначала темы, где вы потеряли больше баллов в этой попытке. Выберите вопрос для разбора.',
 });
 Object.assign(kk, {
+  practice: 'Жаттығу', practiceTitle: 'Қателермен жұмыс',
+  practiceHint: 'Осы тақырыпта қате кеткен және жауапсыз қалған сұрақтар қайталанбай беріледі. Дәл жауапқа 1 балл беріледі. Жаттығу нәтижесі сақталмайды және сынақ балына әсер етпейді.',
+  practiceScore: 'Дұрыс жауаптар', practiceAgain: 'Қайта өту', checkPractice: 'Жауаптарды тексеру',
+  practiceExit: 'Жаттығуды жабу керек пе? Таңдалған жауаптар сақталмайды.', discardPractice: 'Сақтамай шығу',
+  backProgress: 'Нәтижелеріме оралу', practiceLoadError: 'Жаттығуды ашу мүмкін болмады. Қате қайталанса, бетті жаңартыңыз.',
+  practiceCheckError: 'Жауаптар тексерілмеді. Таңдауыңыз формада қалды. Қайталап көріңіз.',
   progressTitle: 'Нәтижелерім', recentExams: 'Соңғы аяқталған талпыныстар саны',
   latestScore: 'Соңғы нәтиже', scoreChange: 'Алдыңғы нәтижеден айырмасы', bestScore: 'Ең жоғары балл',
   chartHint: 'Талпыныстар ертеден соңғысына қарай берілген. Нәтижені ашу үшін бағанды таңдаңыз.',
@@ -38,6 +50,12 @@ Object.assign(kk, {
   reviewTopicsHint: 'Алдымен осы талпыныста көбірек балл жоғалтқан тақырыптар көрсетілген. Талдау үшін сұрақты таңдаңыз.',
 });
 Object.assign(en, {
+  practice: 'Practise', practiceTitle: 'Practise missed questions',
+  practiceHint: 'Review your mistakes and skipped questions in this topic once each. An exact match earns 1 point. Practice results are not saved and do not change exam scores.',
+  practiceScore: 'Correct answers', practiceAgain: 'Try again', checkPractice: 'Check answers',
+  practiceExit: 'Close practice? Your selections will be lost.', discardPractice: 'Leave without saving',
+  backProgress: 'Back to progress', practiceLoadError: 'Could not load practice. Refresh the page if this continues.',
+  practiceCheckError: 'Could not check answers. Your choices are still here. Try again.',
   progressTitle: 'My progress', recentExams: 'Recent completed attempts',
   latestScore: 'Latest score', scoreChange: 'Change from previous', bestScore: 'Best in this period',
   chartHint: 'Oldest to newest. Select a bar to open the result.',

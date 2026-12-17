@@ -15,6 +15,8 @@ function load(file){
  const code=transformSync(source,{loader:'jsx',format:'cjs',jsx:'automatic'}).code,module={exports:{}};
  new Script(code).runInNewContext({module,exports:module.exports,crypto:globalThis.crypto,document:globalThis.document,require:name=>{
   if(name==='./ExamProgress')return load('ExamProgress.jsx');
+  if(name==='./TopicPractice')return load('TopicPractice.jsx');
+  if(name==='../question-bank/QuestionImage')return ()=>null;
   if(name==='react')return React;if(name==='react/jsx-runtime')return jsx;if(name==='react-router-dom')return router;if(name==='../api')return api;if(name==='lucide-react')return new Proxy({},{get:()=>()=>null});if(name==='./ExamPrimitives')return load('ExamPrimitives.jsx');throw Error('Unexpected import '+name);
  }});return module.exports;
 }
@@ -77,6 +79,52 @@ test('progress shows the actual score series and switches to separate language h
   assert.equal(document.querySelector('.exam-trend-bars'),null);
   assert.match(document.querySelector('.exam-progress').textContent,/темы вопросов не сохранены/);
   assert.equal(posts.length,0);
+ });
+});
+
+test('topic practice retains choices on failure, reveals explanations after checking and restarts cleanly',async()=>{
+ const topic={title:'SQL',section_id:'second_subject',section_title:'Базы данных',affected_attempts:1,attempts:1,
+  incorrect:1,partial:0,unanswered:1,review_attempt_id:'a1',question_id:31,practice_key:'example',practice_count:2};
+ const history=[{...active,status:'completed',completed_at:active.started_at,earned_points:65}];
+ const group={configuration_id:'kk',language:'kk',title:'M094',max_points:70,attempts:history,topic_attempts:1,topics:[topic]};
+ const questions=[1,2].map(id=>({id,text:'Task '+id,response_type:'multiple',
+  choices:[1,2].map(i=>({id:2*(id-1)+i,text:'Option '+i}))}));
+ let fail=true;
+ const post=async(path,body)=>{
+  assert.equal(body.practice_key,topic.practice_key);
+  if(path==='exams/practice/')return {data:{questions}};
+  assert.equal(path,'exams/practice/check/');
+  if(fail){fail=false;throw Error('offline')}
+  return {data:{correct_count:1,total_questions:2,score:50,questions:[
+   {id:1,is_correct:true,correct_choice_ids:[1,2],explanation:'Test explanation'},
+   {id:2,is_correct:false,correct_choice_ids:[4],explanation:'Second explanation'}]}};
+ };
+ await setup({active:async()=>[],history,progress:async()=>({groups:[group]}),post},async({click,posts})=>{
+  await click('Тренироваться · 2');
+  const dialog=document.querySelector('.exam-practice');
+  assert.ok(dialog.open);
+  for(const box of dialog.querySelectorAll('input'))await act(async()=>box.click());
+  await click('Закрыть',dialog);
+  await click('Вернуться к вопросам',dialog);
+  assert.equal(dialog.querySelectorAll(':checked').length,2);
+  await click('Следующий вопрос',dialog);
+  assert.equal(dialog.querySelectorAll(':checked').length,0);
+  await click('Проверить ответы',dialog);
+  assert.ok(dialog.querySelector('[role=alert]'));
+  assert.equal(dialog.querySelector('.exam-explanation'),null);
+  await click('Проверить ответы',dialog);
+  assert.match(dialog.textContent,/1 \/ 2 \(50%\)/);
+  assert.match(dialog.textContent,/Test explanation/);
+  assert.equal(dialog.querySelectorAll(':checked').length,2);
+  assert.equal(dialog.querySelector('fieldset').disabled,true);
+  assert.deepEqual(JSON.parse(JSON.stringify(posts[2].body.answers)),[
+    {question_id:1,choice_ids:[1,2]}, {question_id:2,choice_ids:[]}]);
+  await click('Пройти заново',dialog);
+  assert.equal(dialog.querySelector('.exam-explanation'),null);
+  assert.equal(dialog.querySelectorAll(':checked').length,0);
+  await click('Закрыть',dialog);
+  assert.equal(document.querySelector('.exam-practice'),null);
+  assert.equal(posts.length,3);
  });
 });
 
