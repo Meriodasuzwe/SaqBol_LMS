@@ -137,4 +137,12 @@ def run_checks():
     assert [row['earned_points'] for row in groups[0]['attempts']] == [70, 0]
     assert sum(t['unanswered'] for t in groups[0]['topics']) == 50
     observations.append({'case': 'personal_progress_after_bank_deletion', 'scores': [70, 0], 'skipped': 50})
+    topic = next(item for item in groups[0]['topics'] if item['section_id'] == 'first_subject')
+    practice = {'practice_key': topic['practice_key']}
+    items = client.post('/exams/practice/', practice, format='json').json()['questions']
+    assert len(items) == 3
+    practice['answers'] = [{'question_id': q['id'], 'choice_ids': [q['choices'][0]['id']]} for q in items]
+    assert client.post('/exams/practice/check/', practice, format='json').json()['score'] == 100
+    assert client.get('/exams/progress/').json()['groups'] == groups
+    observations.append({'case': 'practice_from_frozen_questions', 'correct': 3, 'progress_unchanged': True})
     return observations

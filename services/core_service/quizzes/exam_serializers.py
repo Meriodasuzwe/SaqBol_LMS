@@ -2,6 +2,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 from .serializers import SubmissionIdField, SubmissionUUIDField
+from .exam_practice import practice_key
 
 
 class StrictSerializer(serializers.Serializer):
@@ -11,6 +12,14 @@ class StrictSerializer(serializers.Serializer):
             if unknown:
                 raise serializers.ValidationError({key: 'Неизвестное поле.' for key in sorted(unknown)})
         return super().to_internal_value(data)
+
+
+class PracticeStartSerializer(StrictSerializer):
+    practice_key = serializers.CharField(max_length=8192)
+
+
+class PracticeCheckSerializer(PracticeStartSerializer):
+    answers = serializers.ListField(child=serializers.DictField(), max_length=50, allow_empty=True)
 
 
 class ExamStartSerializer(StrictSerializer):
@@ -85,6 +94,7 @@ def progress_data(config, attempts):
     """Oldest first. A topic counts at most once per sitting, regardless of quota."""
     series = []
     totals = {}
+    practice = {}
     classified = 0
     for attempt in attempts:
         snapshot = attempt.configuration_snapshot
@@ -97,6 +107,7 @@ def progress_data(config, attempts):
             continue
         classified += 1
         titles = {section['id']: section['title'] for section in snapshot['sections']}
+        sources = {q['id']: q.get('source_bank_id') for q in attempt.content_snapshot['questions']}
         for (section, code), topic in breakdown.items():
             key = (snapshot.get('blueprint_version'), section, code)
             row = totals.setdefault(key, {
@@ -110,12 +121,17 @@ def progress_data(config, attempts):
                 continue
             for question in issues:
                 row[question['answer_state']] += 1
+                # Oldest first: retain the latest missed version of each bank item.
+                ref = (str(attempt.pk), question['id'])
+                practice.setdefault(key, {})[sources[question['id']] or ref] = ref
             # Prefer a mistake over a skip when linking to a specific review.
             error = next((q for q in issues if q['answer_state'] != 'unanswered'), None)
             if error:
                 row['affected_attempts'] += 1
             if error or not row['affected_attempts']:
                 row.update(review_attempt_id=str(attempt.pk), question_id=(error or issues[0])['id'])
+    for key, refs in practice.items():
+        totals[key].update(practice_key=practice_key(refs.values()), practice_count=len(refs))
     topics = sorted(
         (row for row in totals.values() if row['affected_attempts'] or row['unanswered']),
         key=lambda row: (-row['affected_attempts'], -row['incorrect'] - row['partial'],

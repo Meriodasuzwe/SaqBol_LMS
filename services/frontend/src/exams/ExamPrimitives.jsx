@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 export function ExamDialog({ open, title, onClose, children, locked = false, closeLabel = 'Закрыть', className = '' }) {
+  const titleId = useId();
   const ref = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -18,7 +19,7 @@ export function ExamDialog({ open, title, onClose, children, locked = false, clo
       if (previous?.isConnected) previous.focus();
     };
   }, [open]);
-  return <dialog ref={ref} className={'exam-dialog ' + className} aria-labelledby="exam-dialog-title" onKeyDown={event => {
+  return <dialog ref={ref} className={'exam-dialog ' + className} aria-labelledby={titleId} onKeyDown={event => {
     if (event.key !== 'Tab') return;
     const controls = [...ref.current.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter(item => item.getClientRects().length);
     const first = controls[0], last = controls[controls.length - 1];
@@ -26,7 +27,7 @@ export function ExamDialog({ open, title, onClose, children, locked = false, clo
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }} onCancel={event => { event.preventDefault(); if (!locked) closeRef.current(); }}>
-    <div className="exam-dialog-heading"><h2 id="exam-dialog-title">{title}</h2><button type="button" className="exam-icon-button" onClick={onClose} disabled={locked} aria-label={closeLabel}><X size={20} aria-hidden="true" /></button></div>
+    <div className="exam-dialog-heading"><h2 id={titleId}>{title}</h2><button type="button" className="exam-icon-button" onClick={onClose} disabled={locked} aria-label={closeLabel}><X size={20} aria-hidden="true" /></button></div>
     {children}
   </dialog>;
 }

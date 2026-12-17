@@ -9,7 +9,9 @@ from rest_framework.exceptions import ValidationError
 from .models import ExamAttempt
 from .exam_config import configurations
 from . import exam_services
+from .exam_practice import check_practice, load_practice
 from .exam_serializers import (
+    PracticeCheckSerializer, PracticeStartSerializer,
     ExamStartSerializer, ExamWriteSerializer, attempt_data, attempt_summary, result_data, topics_to_review, progress_data,
 )
 
@@ -45,6 +47,22 @@ class ExamProgressView(ExamView):
             if recent:
                 groups.append(progress_data(config, reversed(recent)))
         return Response({'limit': self.limit, 'groups': groups})
+
+
+class PracticeStartView(ExamView):
+    def post(self, request):
+        serializer = PracticeStartSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        questions, _, _ = load_practice(request.user, serializer.validated_data['practice_key'])
+        return Response({'questions': questions})
+
+
+class PracticeCheckView(ExamView):
+    def post(self, request):
+        serializer = PracticeCheckSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        return Response(check_practice(request.user, data['practice_key'], data['answers']))
 
 
 class ExamAttemptsView(ExamView):

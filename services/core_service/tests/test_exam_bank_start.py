@@ -176,6 +176,92 @@ def test_new_start_uses_current_pool_and_keeps_old_attempt(graph):
 
 
 PROGRESS = '/exams/progress/'
+PRACTICE = '/exams/practice/'
+
+
+def test_practice_from_progress_is_private_frozen_and_independent_of_exam_scores(graph):
+    client, _, student, other = graph
+    # Exact quotas force the same bank items to recur with different local IDs.
+    pool = draw(client)
+    BankQuestion.objects.exclude(pk__in=pool).update(exam_status='draft')
+    latest = {}
+    for attempt_id in [ExamAttempt.objects.get().pk, start(client).json()['id']]:
+        answers = []
+        for q in ExamAttempt.objects.get(pk=attempt_id).content_snapshot['questions']:
+            selected = q['correct_choice_ids']
+            if q['exam_topic_code'] == 'DB-01':
+                selected = selected[:-1] if len(selected) > 1 else selected + [q['choices'][-1]['id']]
+                latest['partial'] = q
+            if q['exam_topic_code'] == 'ADS-01' and 'wrong' not in latest:
+                latest['wrong'] = q
+            if 'wrong' in latest and q['source_bank_id'] == latest['wrong']['source_bank_id']:
+                selected = [q['choices'][-1]['id']]
+            if q['exam_topic_code'] == 'DB-03':
+                latest['skipped'] = q
+                continue
+            answers.append({'question_id': q['id'], 'choice_ids': selected})
+        finished = client.post(START + str(attempt_id) + '/finish/', {
+            'request_id': str(uuid4()), 'revision': 0, 'answers': answers,
+        }, format='json')
+        assert finished.status_code == 200
+
+    before = client.get(PROGRESS).json()
+    topics = before['groups'][0]['topics']
+    assert len(topics) == 3
+    BankQuestion.objects.all().delete()
+    for kind, q in latest.items():
+        topic = next(t for t in topics if t['title'] == q['topic'])
+        assert topic['practice_count'] == 1 and topic['attempts'] == 2
+        body = {'practice_key': topic['practice_key']}
+        response = client.post(PRACTICE, body, format='json')
+        assert response.status_code == 200, response.content
+        assert_redacted(response.json())
+        question, = response.json()['questions']
+        assert question['text'] == q['text']
+        assert question['response_type'] == ('single' if kind == 'wrong' else 'multiple')
+        assert [c['text'] for c in question['choices']] == [c['text'] for c in q['choices']]
+        right = [c['id'] for c, original in zip(question['choices'], q['choices'])
+                 if original['id'] in q['correct_choice_ids']]
+        def check(ids):
+            return client.post(PRACTICE + 'check/', {**body, 'answers': [
+                {'question_id': question['id'], 'choice_ids': ids}]}, format='json')
+        correct = check(right[::-1]).json()
+        assert correct['correct_count'] == 1 and correct['score'] == 100
+        assert correct['questions'][0]['explanation'] == q['explanation']
+        assert correct['questions'][0]['correct_choice_ids'] == right
+        assert check([]).json()['score'] == 0
+        assert check(right + right).status_code == 400
+        assert check([123456]).status_code == 400
+        if kind == 'wrong':
+            assert check([1, 2]).status_code == 400
+        else:
+            assert check(right[:-1] if len(right) > 1 else right + [question['choices'][-1]['id']]).json()['score'] == 0
+    assert client.get(PROGRESS).json() == before
+    assert ExamAttempt.objects.count() == Result.objects.count() == 2
+    assert client.post(PRACTICE, {'practice_key': body['practice_key'] + 'x'}, format='json').status_code == 400
+    client.force_authenticate(other)
+    assert client.post(PRACTICE, body, format='json').status_code == 404
+    assert check(right).status_code == 404
+    assert APIClient().post(PRACTICE, body, format='json').status_code in (401, 403)
+
+
+def test_practice_skips_stay_in_denominator_and_question_ids_do_not_collide(graph):
+    client, *_ = graph
+    for _ in range(2):
+        ident = start(client).json()['id']
+        client.post(START + ident + '/finish/', {'request_id':str(uuid4()), 'revision':0, 'answers':[]}, format='json')
+    topic = next(t for t in client.get(PROGRESS).json()['groups'][0]['topics'] if t['section_id']=='first_subject')
+    body = {'practice_key': topic['practice_key']}
+    questions = client.post(PRACTICE, body, format='json').json()['questions']
+    assert len(questions) == len({q['id'] for q in questions}) == 6
+    answer = {'question_id':questions[0]['id'], 'choice_ids':[questions[0]['choices'][0]['id']]}
+    def check(answers):
+        return client.post(PRACTICE + 'check/', {**body, 'answers': answers}, format='json')
+    assert check([answer]).json()['score'] == 16
+    assert check([]).json()['correct_count'] == 0
+    assert check([answer, answer]).status_code == 400
+    assert check([{**answer, 'choice_ids':[questions[1]['choices'][0]['id']]}]).status_code == 400
+    assert check([{**answer, 'question_id':999}]).status_code == 400
 
 
 def test_personal_progress_counts_distinct_attempts_and_keeps_skips_separate(graph):

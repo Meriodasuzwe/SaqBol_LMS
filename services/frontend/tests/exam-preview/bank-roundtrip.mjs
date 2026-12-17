@@ -79,6 +79,21 @@ assert.equal(progress[0].topic_attempts, 2);
 assert.equal(progress[0].topics.reduce((n, row) => n + row.unanswered, 0), 50);
 assert.ok(progress[0].topics.every(row => !row.affected_attempts && row.attempts === 2));
 console.log('PASS progress: 70 then 0, all skips tracked separately');
-console.log(JSON.stringify({isolated:true,database:'SQLite :memory:',source:'question_bank',applicationMocks:false,scenarios:6,status:'PASS'}));
+const practiceTopic = progress[0].topics.find(t => t.section_id === 'first_subject');
+const practice = { practice_key: practiceTopic.practice_key };
+const packet = (await real('exams/practice/', 'POST', practice)).data;
+assert.equal(packet.questions.length, 3);
+for (const field of ['correct_choice_ids', 'is_correct', 'explanation', 'source_bank_id', 'difficulty']) {
+  assert.equal(JSON.stringify(packet).includes('"'+field+'"'), false, field);
+}
+const graded = (await real('exams/practice/check/', 'POST', {
+  ...practice, answers: packet.questions.slice(0, 2).map(q => ({question_id:q.id,choice_ids:[q.choices[0].id]})),
+})).data;
+assert.equal(graded.correct_count, 2);
+assert.equal(graded.score, 66);
+assert.ok(graded.questions.every(q => q.explanation && q.correct_choice_ids.length === 1));
+assert.deepEqual((await real('exams/progress/')).data.groups, progress);
+console.log('PASS practice: only missed questions, two correct, one skipped, exam progress unchanged');
+console.log(JSON.stringify({isolated:true,database:'SQLite :memory:',source:'question_bank',applicationMocks:false,scenarios:7,status:'PASS'}));
 
 } catch(error) { console.error(error.stack); process.exitCode=1; }

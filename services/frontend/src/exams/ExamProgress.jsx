@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
 import { formatDate } from './ExamPrimitives';
+import TopicPractice from './TopicPractice';
 
 function ScoreChart({ group, c, language }) {
   const { attempts, max_points: max } = group;
@@ -37,6 +38,7 @@ function ScoreChart({ group, c, language }) {
 }
 
 function TopicHistory({ group, c }) {
+  const [practice, setPractice] = useState(null);
   const { topics, topic_attempts: count, attempts } = group;
   if (!count) return <p className="exam-muted">{c.noTopicHistory}</p>;
   const rows = topics.map(topic => {
@@ -52,7 +54,12 @@ function TopicHistory({ group, c }) {
       </div>
       <div className="exam-error-frequency">
         {topic.affected_attempts > 0 && <strong>{c.affectedExams} · {topic.affected_attempts} / {topic.attempts}</strong>}
-        <Link to={review}>{topic.affected_attempts ? c.reviewMistake : c.reviewSkipped}</Link>
+        <div className="exam-topic-actions">
+          <Link to={review}>{topic.affected_attempts ? c.reviewMistake : c.reviewSkipped}</Link>
+          {topic.practice_count > 0 && <button className="exam-button exam-practice-start" type="button"
+            aria-label={c.practice + ' · ' + topic.title + ' · ' + topic.practice_count}
+            onClick={() => setPractice(topic)}>{c.practice} · {topic.practice_count}</button>}
+        </div>
       </div>
     </li>;
   });
@@ -67,6 +74,7 @@ function TopicHistory({ group, c }) {
         <ul>{rows.slice(3)}</ul>
       </details>}
     </> : <p>{c.noTopicErrors}</p>}
+    {practice && <TopicPractice topic={practice} c={c} onClose={() => setPractice(null)}/>}
   </section>;
 }
 
