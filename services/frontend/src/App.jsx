@@ -37,11 +37,17 @@ import BugReportWidget from './BugReportWidget';
 import About from './About';
 import CorporatePage from './CorporatePage';
 import CorporateDashboard from './CorporateDashboard';
+import { examReturnState } from './utils/examReturn';
 
 function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }) {
   const location = useLocation();
   const isLanding = location.pathname === '/';
   const isExam = location.pathname === '/exams' || location.pathname.startsWith('/exams/');
+  const authState = examReturnState(location.state);
+  const afterLogin = <Navigate replace to={authState?.examReturn ?? '/courses'} />;
+  const examPage = isLoggedIn ? <ExamPage /> : (
+    <Navigate replace to="/login" state={{ examReturn: location.pathname + location.search }} />
+  );
   
   const { t } = useTranslation(); 
 
@@ -56,20 +62,20 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
       {isLanding ? (
         <div className="flex-grow">
           <Routes>
-            <Route path="/" element={<Landing />} />
+            <Route path="/" element={<Landing isLoggedIn={isLoggedIn} />} />
           </Routes>
         </div>
       ) : (
         <main className={isExam ? "exam-app-main flex-grow min-w-0" : "container mx-auto p-4 lg:p-8 flex-grow"}>
           <Routes>
             <Route path="/login" element={
-              !isLoggedIn ? <Login onLoginSuccess={onLoginSuccess} /> : <Navigate to="/courses" />
+              !isLoggedIn ? <Login onLoginSuccess={onLoginSuccess} /> : afterLogin
             } />
             <Route path="/register" element={
-              !isLoggedIn ? <Register /> : <Navigate to="/courses" />
+              !isLoggedIn ? <Register /> : afterLogin
             } />
             <Route path="/verify-email" element={
-              !isLoggedIn ? <VerifyEmail /> : <Navigate to="/courses" />
+              !isLoggedIn ? <VerifyEmail /> : afterLogin
             } />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:uidb64/:token" element={<ResetPassword />} />
@@ -81,18 +87,10 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
             <Route path="/quiz/lesson/:lessonId" element={
               isLoggedIn ? <QuizPage /> : <Navigate to="/login" />
             } />
-            <Route path="/exams" element={
-              isLoggedIn ? <ExamPage /> : <Navigate to="/login" />
-            } />
-            <Route path="/exams/attempts/:attemptId" element={
-              isLoggedIn ? <ExamPage /> : <Navigate to="/login" />
-            } />
-            <Route path="/exams/attempts/:attemptId/result" element={
-              isLoggedIn ? <ExamPage /> : <Navigate to="/login" />
-            } />
-            <Route path="/exams/attempts/:attemptId/review" element={
-              isLoggedIn ? <ExamPage /> : <Navigate to="/login" />
-            } />
+            <Route path="/exams" element={examPage} />
+            <Route path="/exams/attempts/:attemptId" element={examPage} />
+            <Route path="/exams/attempts/:attemptId/result" element={examPage} />
+            <Route path="/exams/attempts/:attemptId/review" element={examPage} />
             <Route path="/profile" element={
               isLoggedIn ? <Profile /> : <Navigate to="/login" />
             } />
@@ -152,7 +150,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
                 <li><Link to="/courses" className="hover:text-white transition-colors">{t('footer.navCatalog')}</Link></li>
                 <li><Link to="/#tracks" className="hover:text-white transition-colors">{t('footer.navTracks')}</Link></li>
                 <li><Link to="/#features" className="hover:text-white transition-colors">{t('footer.navFeatures')}</Link></li>
-                <li><Link to="/register" className="hover:text-white transition-colors">{t('footer.navStart')}</Link></li>
+                <li><Link to="/register" state={authState} className="hover:text-white transition-colors">{t('footer.navStart')}</Link></li>
               </ul>
               
             </div>

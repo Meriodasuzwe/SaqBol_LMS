@@ -6,6 +6,8 @@ import { Award, Download, Briefcase, ArrowRight, Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getMediaUrl } from './utils/mediaUrl';
 import { getKtQuizCopy } from './ktQuizCopy';
+import StudentProfile from './student/StudentProfile';
+import { getExamCopy } from './exams/examCopy';
 
 function Profile() {
     const { t, i18n } = useTranslation();
@@ -42,6 +44,7 @@ function Profile() {
                 const userRes = await api.get('users/me/');
                 const userData = userRes.data;
                 setUser(userData);
+                if (userData.role === 'student') return;
 
                 const resultsRes = await api.get('quizzes/my-results/');
                 setResults(resultsRes.data);
@@ -200,6 +203,17 @@ function Profile() {
                 <span className="loading loading-spinner text-blue-600"></span>
             </div>
         );
+    }
+
+    if (!user) {
+        return <div className="py-16 text-center" role="alert">
+            <p>{t('profile.profileLoadError')}</p>
+            <button className="btn mt-4" onClick={() => window.location.reload()}>{getExamCopy(i18n.language).retry}</button>
+        </div>;
+    }
+
+    if (user.role === 'student') {
+        return <StudentProfile key={user.id} user={user} contact={displaySubtext} onPhoto={handleAvatarUpload} />;
     }
 
     return (
