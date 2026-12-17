@@ -128,6 +128,49 @@ test('topic practice retains choices on failure, reveals explanations after chec
  });
 });
 
+test('corrections survive closing the dialog and shortened retries keep the full set available',async()=>{
+ const history=[{...active,status:'completed',completed_at:active.started_at,earned_points:52}];
+ const topic={title:'SQL',section_id:'second_subject',section_title:'Базы данных',attempts:1,affected_attempts:1,
+  incorrect:1,partial:0,unanswered:1,review_attempt_id:'a1',question_id:31,practice_key:'full',practice_count:2,
+  remaining_count:2,remaining_key:null};
+ const group={configuration_id:'kk',language:'kk',title:'M094',max_points:70,attempts:history,topic_attempts:1,topics:[topic]};
+ const question=(id,text)=>({id,text,response_type:'single',choices:[{id,text:'Option'}]});
+ const post=async(path,body)=>{
+  const full=body.practice_key==='full';
+  const questions=full?[question(1,'First task'),question(2,'Second task')]:[question(1,'Second task')];
+  if(path==='exams/practice/')return {data:{questions}};
+  const correct=body.answers[0].choice_ids.length;
+  return {data:{correct_count:correct,total_questions:questions.length,score:correct*100/questions.length,
+   remaining_count:questions.length-correct,remaining_key:full?'rest':null,
+   questions:questions.map(q=>({id:q.id,is_correct:q.id===1&&!!correct,correct_choice_ids:[q.id]}))}};
+ };
+ await setup({active:async()=>[],history,progress:async()=>({groups:[group]}),post},async({click,posts})=>{
+  const dialog=()=>document.querySelector('.exam-practice');
+  const pick=()=>act(async()=>dialog().querySelector('input').click());
+  await click('Тренироваться · 2');
+  await pick();
+  await click('Следующий вопрос',dialog());
+  await click('Проверить ответы',dialog());
+  await click('Повторить оставшиеся · 1',dialog());
+  assert.equal(posts.at(-1).body.practice_key,'rest');
+  assert.match(dialog().textContent,/Second task/);
+  assert.equal(dialog().querySelector(':checked'),null);
+  await click('Проверить ответы',dialog());
+  await click('К моей динамике',dialog());
+  assert.match(document.querySelector('.exam-practice-count').textContent,/1 из 2/);
+  await click('Повторить оставшиеся · 1');
+  assert.equal(posts.at(-1).body.practice_key,'rest');
+  await pick();
+  await click('Проверить ответы',dialog());
+  await click('К моей динамике',dialog());
+  assert.match(document.querySelector('.exam-practice-count').textContent,/2 из 2/);
+  assert.doesNotMatch(document.querySelector('.exam-topic-actions').textContent,/оставшиеся/);
+  await click('Повторить все · 2');
+  assert.equal(posts.at(-1).body.practice_key,'full');
+  assert.match(dialog().textContent,/First task/);
+ });
+});
+
 test('failed progress request leaves history and start available',async()=>{
  const history=[{...active,status:'completed',completed_at:active.started_at}];
  await setup({active:async()=>[],history,progress:async()=>{throw Error('offline')}},async()=>{

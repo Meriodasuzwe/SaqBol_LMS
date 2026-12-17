@@ -2,7 +2,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 from .serializers import SubmissionIdField, SubmissionUUIDField
-from .exam_practice import practice_key
+from .exam_practice import corrected_refs, practice_key, remaining_practice
 
 
 class StrictSerializer(serializers.Serializer):
@@ -130,8 +130,10 @@ def progress_data(config, attempts):
                 row['affected_attempts'] += 1
             if error or not row['affected_attempts']:
                 row.update(review_attempt_id=str(attempt.pk), question_id=(error or issues[0])['id'])
+    corrected = corrected_refs([item['id'] for item in series]) if practice else set()
     for key, refs in practice.items():
-        totals[key].update(practice_key=practice_key(refs.values()), practice_count=len(refs))
+        totals[key].update(practice_key=practice_key(refs.values()), practice_count=len(refs),
+                           **remaining_practice(refs.values(), corrected))
     topics = sorted(
         (row for row in totals.values() if row['affected_attempts'] or row['unanswered']),
         key=lambda row: (-row['affected_attempts'], -row['incorrect'] - row['partial'],

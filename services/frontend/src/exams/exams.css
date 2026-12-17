@@ -117,8 +117,9 @@
 .exam-error-topics h4 { font-weight: 600; overflow-wrap: anywhere; }
 .exam-error-counts, .exam-error-frequency { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .875rem; }
 .exam-error-counts { margin-top: 6px; color: var(--exam-muted); }
-.exam-error-frequency { flex-direction: column; align-items: end; }
-.exam-topic-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+.exam-error-frequency { flex-direction: column; align-items: end; max-width: 28rem; }
+.exam-practice-count { color: var(--exam-accent-text); margin-top: 6px; font-size: .875rem; font-weight: 600; }
+.exam-topic-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 6px 16px; }
 .exam-topic-actions .exam-practice-start { background: var(--exam-tint); border-color: transparent; color: var(--exam-accent-text); font-weight: 650; }
 .exam-topic-actions .exam-practice-start:hover { border-color: var(--exam-accent-text); }
 .exam-dialog.exam-practice { width: min(780px, calc(100% - 24px)); overflow-wrap: anywhere; }
@@ -140,12 +141,15 @@
 .exam-practice .exam-review-feedback h3 { margin-top: 10px; font-weight: 600; }
 .exam-error-frequency a, .exam-error-topics summary, .exam-trend p a { color: var(--exam-accent-text); cursor: pointer; font-weight: 600; padding-block: 10px; min-height: 44px; }
 .exam-error-frequency a, .exam-trend p a { display: inline-flex; align-items: center; text-decoration: underline; }
+@media (max-width: 860px) {
+  .exam-error-topics li { grid-template-columns: minmax(0,1fr); }
+  .exam-error-frequency { align-items: start; max-width: none; }
+  .exam-topic-actions { justify-content: start; }
+}
 @media (max-width: 640px) {
   .exam-trend-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; overflow-wrap: anywhere; }
   .exam-trend-stats strong { font-size: 1rem; }
   .exam-trend-stats span { font-size: .75rem; }
-  .exam-error-topics li { grid-template-columns: minmax(0,1fr); }
-  .exam-error-frequency { align-items: start; }
 }
 /* Active attempt and frozen review */
 .exam-workspace { padding-top: 0; padding-bottom: 40px; }

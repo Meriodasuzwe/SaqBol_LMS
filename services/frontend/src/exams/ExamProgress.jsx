@@ -37,11 +37,15 @@ function ScoreChart({ group, c, language }) {
   </div>;
 }
 
-function TopicHistory({ group, c }) {
+function TopicHistory({ group, c, onChecked }) {
   const [practice, setPractice] = useState(null);
   const { topics, topic_attempts: count, attempts } = group;
   if (!count) return <p className="exam-muted">{c.noTopicHistory}</p>;
   const rows = topics.map(topic => {
+    const total = topic.practice_count;
+    const left = topic.remaining_count ?? total;
+    const practiceLabel = left === total ? c.practice : left ? c.practiceRemaining : c.practiceAll;
+    const open = key => setPractice({topic, key});
     const review = '/exams/attempts/' + topic.review_attempt_id + '/review?section=' + topic.section_id + '&question=' + topic.question_id;
     return <li key={review}>
       <div>
@@ -51,14 +55,20 @@ function TopicHistory({ group, c }) {
           {['incorrect','partial','unanswered'].map(state => topic[state] > 0 &&
             <span key={state}>{c[state]} · {topic[state]}</span>)}
         </div>
+        {left < total && <p className="exam-practice-count">
+          {c.practiceCorrected} · {total - left} {c.of} {total}
+        </p>}
       </div>
       <div className="exam-error-frequency">
         {topic.affected_attempts > 0 && <strong>{c.affectedExams} · {topic.affected_attempts} / {topic.attempts}</strong>}
         <div className="exam-topic-actions">
           <Link to={review}>{topic.affected_attempts ? c.reviewMistake : c.reviewSkipped}</Link>
-          {topic.practice_count > 0 && <button className="exam-button exam-practice-start" type="button"
-            aria-label={c.practice + ' · ' + topic.title + ' · ' + topic.practice_count}
-            onClick={() => setPractice(topic)}>{c.practice} · {topic.practice_count}</button>}
+          {left > 0 && left < total && <button type="button" className="exam-button exam-button-quiet"
+            aria-label={c.practiceAll + ' · ' + topic.title}
+            onClick={() => open(topic.practice_key)}>{c.practiceAll}</button>}
+          {total > 0 && <button className="exam-button exam-practice-start" type="button"
+            aria-label={practiceLabel + ' · ' + topic.title + ' · ' + (left || total)}
+            onClick={() => open(topic.remaining_key || topic.practice_key)}>{practiceLabel} · {left || total}</button>}
         </div>
       </div>
     </li>;
@@ -74,7 +84,9 @@ function TopicHistory({ group, c }) {
         <ul>{rows.slice(3)}</ul>
       </details>}
     </> : <p>{c.noTopicErrors}</p>}
-    {practice && <TopicPractice topic={practice} c={c} onClose={() => setPractice(null)}/>}
+    {practice && <TopicPractice key={practice.key} topic={practice.topic} practiceKey={practice.key} c={c}
+      onRemaining={key => setPractice({...practice, key})}
+      onChecked={update => onChecked(practice.topic.practice_key, update)} onClose={() => setPractice(null)}/>}
   </section>;
 }
 
@@ -97,6 +109,11 @@ export default function ExamProgress({ c, language }) {
   </div>;
   if (!data?.groups?.length) return null;
   const group = data.groups.find(g => g.configuration_id === chosen) || data.groups[0];
+  function updatePractice(key, update) {
+    setData(prev => ({...prev, groups: prev.groups.map(g => g.configuration_id !== group.configuration_id ? g : {
+      ...g, topics: g.topics.map(t => t.practice_key === key ? {...t, ...update} : t),
+    })}));
+  }
   return <section className="exam-progress" aria-labelledby="exam-progress-title">
     <div className="exam-progress-heading">
       <h2 id="exam-progress-title">{c.progressTitle}</h2>
@@ -109,6 +126,6 @@ export default function ExamProgress({ c, language }) {
       {group.attempts.length > 1 && <> · {c.recentExams} — {group.attempts.length}</>}
     </p>
     <ScoreChart group={group} c={c} language={language}/>
-    <TopicHistory key={group.configuration_id} group={group} c={c}/>
+    <TopicHistory key={group.configuration_id} group={group} c={c} onChecked={updatePractice}/>
   </section>;
 }

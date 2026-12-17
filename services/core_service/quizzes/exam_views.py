@@ -53,7 +53,7 @@ class PracticeStartView(ExamView):
     def post(self, request):
         serializer = PracticeStartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        questions, _, _ = load_practice(request.user, serializer.validated_data['practice_key'])
+        questions, _, _, _ = load_practice(request.user, serializer.validated_data['practice_key'])
         return Response({'questions': questions})
 
 

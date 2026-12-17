@@ -92,8 +92,17 @@ const graded = (await real('exams/practice/check/', 'POST', {
 assert.equal(graded.correct_count, 2);
 assert.equal(graded.score, 66);
 assert.ok(graded.questions.every(q => q.explanation && q.correct_choice_ids.length === 1));
+assert.equal(practiceTopic.remaining_count, 3);
+assert.equal(graded.remaining_count, 1);
+assert.ok(graded.remaining_key);
+const remaining = {practice_key: graded.remaining_key};
+const retryItems = (await real('exams/practice/', 'POST', remaining)).data.questions;
+assert.equal(retryItems.length, 1);
+assert.equal(retryItems[0].text, packet.questions[2].text);
+practiceTopic.remaining_count = 1;
+practiceTopic.remaining_key = graded.remaining_key;
 assert.deepEqual((await real('exams/progress/')).data.groups, progress);
-console.log('PASS practice: only missed questions, two correct, one skipped, exam progress unchanged');
+console.log('PASS practice: two corrections persisted, only the skip left to retry, exam scores unchanged');
 console.log(JSON.stringify({isolated:true,database:'SQLite :memory:',source:'question_bank',applicationMocks:false,scenarios:7,status:'PASS'}));
 
 } catch(error) { console.error(error.stack); process.exitCode=1; }
