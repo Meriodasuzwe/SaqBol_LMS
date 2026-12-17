@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from './api';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { examReturnState } from './utils/examReturn';
 import { toast } from 'react-toastify';
 import { useGoogleLogin } from '@react-oauth/google';
 import TelegramLoginButton from 'react-telegram-login';
@@ -17,7 +18,6 @@ function Login({ onLoginSuccess }) {
     const [showPassword, setShowPassword] = useState(false);
     const [rememberMe, setRememberMe]     = useState(false);
 
-    const navigate = useNavigate();
     const location = useLocation();
     const isNewUser = location.state?.isNewUser;
 
@@ -31,7 +31,6 @@ function Login({ onLoginSuccess }) {
             localStorage.setItem('refresh', response.data.refresh);
             toast.success(isNewUser ? `${t('auth.welcomeNew')}, ${username}!` : `${t('auth.welcomeBack')}, ${username}!`);
             onLoginSuccess();
-            navigate('/courses');
         } catch (err) {
             setError(t('auth.errorInvalid'));
         } finally {
@@ -55,7 +54,6 @@ function Login({ onLoginSuccess }) {
                     : `${t('auth.welcomeBack')}, ${response.data.username}!`
                 );
                 onLoginSuccess();
-                navigate('/courses');
             } catch (err) {
                 console.error(err);
                 setError(t('auth.errorGoogle'));
@@ -82,7 +80,6 @@ function Login({ onLoginSuccess }) {
                 : `${t('auth.welcomeBack')}, ${response.data.user.username}!`
             );
             onLoginSuccess();
-            navigate('/courses');
         } catch (err) {
             console.error(err);
             setError(t('auth.errorTelegram'));
@@ -385,6 +382,7 @@ function Login({ onLoginSuccess }) {
                         {t('auth.noAccount')}{' '}
                         <Link
                             to="/register"
+                            state={examReturnState(location.state)}
                             style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}
                             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
                             onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import NotificationBell from './NotificationBell';
 import { getMediaUrl } from './utils/mediaUrl';
+import { examReturnState } from './utils/examReturn';
 
 
 function Navbar({ isLoggedIn, userRole, onLogout }) {
@@ -259,13 +260,13 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
                             </div>
                         ) : (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <Link to="/login" className="hidden sm:block"
+                                <Link to="/login" state={examReturnState(location.state)} className="hidden sm:block"
                                     style={{ padding: '8px 16px', fontSize: 13, fontWeight: 600, color: themeColors.textMute, borderRadius: 10, textDecoration: 'none', transition: 'background 0.15s' }}
                                     onMouseEnter={e => { e.currentTarget.style.background = themeColors.hover; e.currentTarget.style.color = themeColors.text; }}
                                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = themeColors.textMute; }}>
                                     {t('nav.login')}
                                 </Link>
-                                <Link to="/register"
+                                <Link to="/register" state={examReturnState(location.state)}
                                     style={{ padding: '8px 18px', fontSize: 13, fontWeight: 700, background: '#2563eb', color: '#fff', borderRadius: 10, textDecoration: 'none', boxShadow: '0 4px 12px rgba(37,99,235,0.3)', transition: 'background 0.15s' }}
                                     onMouseEnter={e => e.currentTarget.style.background = '#1d4ed8'}
                                     onMouseLeave={e => e.currentTarget.style.background = '#2563eb'}>

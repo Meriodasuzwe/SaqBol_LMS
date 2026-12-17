@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { examReturnState } from './utils/examReturn';
 import api from './api';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next'; // 🔥 ИМПОРТИРУЕМ ХУК
@@ -8,6 +9,7 @@ const VerifyEmail = () => {
     const { t } = useTranslation(); // 🔥 ПОДКЛЮЧАЕМ ПЕРЕВОДЫ
 
     const location = useLocation();
+    const authState = examReturnState(location.state);
     const navigate = useNavigate();
 
     const initialEmail = location.state?.email || '';
@@ -36,7 +38,7 @@ const VerifyEmail = () => {
         try {
             await api.post('users/verify-email/', { email, code });
             toast.success(t('auth.successVerify'));
-            navigate('/login', { state: { isNewUser: true } });
+            navigate('/login', { replace: true, state: { ...authState, isNewUser: true } });
         } catch (err) {
             console.error(err);
             if (err.response?.data) {
@@ -240,7 +242,7 @@ const VerifyEmail = () => {
                         )}
 
                         <div style={{ marginTop: 12 }}>
-                            <Link to="/register"
+                            <Link to="/register" state={authState}
                                 className="auth-hint"
                                 style={{ fontSize: 12, color: '#94a3b8', textDecoration: 'none', fontWeight: 500 }}
                                 onMouseEnter={e => e.currentTarget.style.color = '#2563eb'}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { examReturnState } from './utils/examReturn';
 import api from './api';
 import { toast } from 'react-toastify';
 import { Eye, EyeOff, Info } from 'lucide-react';
@@ -15,6 +16,7 @@ const Register = () => {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const navigate = useNavigate();
+    const authState = examReturnState(useLocation().state);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -47,7 +49,7 @@ const Register = () => {
                 password: formData.password,
             });
             toast.success(t('auth.successReg'));
-            navigate('/verify-email', { state: { email: formData.email } });
+            navigate('/verify-email', { state: { ...authState, email: formData.email } });
         } catch (err) {
             console.error(err);
             if (err.response?.data) {
@@ -224,7 +226,7 @@ const Register = () => {
                     {/* Footer */}
                     <p className="auth-hint" style={{ textAlign: 'center', fontSize: 13, color: '#64748b', margin: '20px 0 0', fontWeight: 500 }}>
                         {t('auth.alreadyHave')} {' '}
-                        <Link to="/login" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}
+                        <Link to="/login" state={authState} style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}
                             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
                             onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>
                             {t('auth.loginBtn')}
