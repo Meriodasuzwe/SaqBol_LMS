@@ -13,7 +13,8 @@ Object.assign(kk,{existingAttempt:'Бұл сынақта аяқталмаған 
 Object.assign(en,{existingAttempt:'You already have an unfinished attempt for this exam.',resumeHint:'Continue with your saved answers. If there are several attempts, this opens the most recently started one; the others remain available above.',checkingAttempts:'Checking unfinished attempts…',resumeCheckError:'Could not check unfinished attempts. Retry the check before starting again.',newAttempt:'Start a new attempt',newAttemptTitle:'Start a separate new attempt?',newAttemptHint:'A separate attempt with empty answers will be created. Your existing attempt and its answers will be kept.',confirmNewAttempt:'Yes, start a new one'});
 Object.assign(ru, {
   practice: 'Тренироваться', practiceTitle: 'Тренировка по ошибкам',
-  practiceHint: 'Здесь ваши ошибки и пропуски по теме без повторов. За точный ответ — 1 балл. Результат тренировки не сохраняется и не меняет баллы пробника.',
+  practiceHint: 'За точный ответ — 1 балл. После проверки запомним, какие вопросы вы решили верно. Баллы пробника не изменятся.',
+  practiceCorrected: 'Исправлено в тренировке', practiceRemaining: 'Повторить оставшиеся', practiceAll: 'Повторить все',
   practiceScore: 'Верных ответов', practiceAgain: 'Пройти заново', checkPractice: 'Проверить ответы',
   practiceExit: 'Закрыть тренировку? Выбранные ответы не сохранятся.', discardPractice: 'Выйти без сохранения',
   backProgress: 'К моей динамике', practiceLoadError: 'Не удалось открыть тренировку. Если ошибка повторится, обновите страницу.',
@@ -32,7 +33,8 @@ Object.assign(ru, {
 });
 Object.assign(kk, {
   practice: 'Жаттығу', practiceTitle: 'Қателермен жұмыс',
-  practiceHint: 'Осы тақырыпта қате кеткен және жауапсыз қалған сұрақтар қайталанбай беріледі. Дәл жауапқа 1 балл беріледі. Жаттығу нәтижесі сақталмайды және сынақ балына әсер етпейді.',
+  practiceHint: 'Дәл жауапқа 1 балл беріледі. Тексергеннен кейін дұрыс жауап берген сұрақтарыңызды сақтаймыз. Сынақ балы өзгермейді.',
+  practiceCorrected: 'Жаттығуда түзетілгені', practiceRemaining: 'Қалғандарын қайталау', practiceAll: 'Барлығын қайталау',
   practiceScore: 'Дұрыс жауаптар', practiceAgain: 'Қайта өту', checkPractice: 'Жауаптарды тексеру',
   practiceExit: 'Жаттығуды жабу керек пе? Таңдалған жауаптар сақталмайды.', discardPractice: 'Сақтамай шығу',
   backProgress: 'Нәтижелеріме оралу', practiceLoadError: 'Жаттығуды ашу мүмкін болмады. Қате қайталанса, бетті жаңартыңыз.',
@@ -51,7 +53,8 @@ Object.assign(kk, {
 });
 Object.assign(en, {
   practice: 'Practise', practiceTitle: 'Practise missed questions',
-  practiceHint: 'Review your mistakes and skipped questions in this topic once each. An exact match earns 1 point. Practice results are not saved and do not change exam scores.',
+  practiceHint: 'An exact answer earns 1 point. We remember which questions you got right after checking. Your exam scores stay the same.',
+  practiceCorrected: 'Corrected in practice', practiceRemaining: 'Retry remaining', practiceAll: 'Repeat all',
   practiceScore: 'Correct answers', practiceAgain: 'Try again', checkPractice: 'Check answers',
   practiceExit: 'Close practice? Your selections will be lost.', discardPractice: 'Leave without saving',
   backProgress: 'Back to progress', practiceLoadError: 'Could not load practice. Refresh the page if this continues.',

@@ -143,6 +143,8 @@ def run_checks():
     assert len(items) == 3
     practice['answers'] = [{'question_id': q['id'], 'choice_ids': [q['choices'][0]['id']]} for q in items]
     assert client.post('/exams/practice/check/', practice, format='json').json()['score'] == 100
+    assert topic['remaining_count'] == 3
+    topic['remaining_count'] = 0
     assert client.get('/exams/progress/').json()['groups'] == groups
-    observations.append({'case': 'practice_from_frozen_questions', 'correct': 3, 'progress_unchanged': True})
+    observations.append({'case': 'practice_from_frozen_questions', 'correct': 3, 'remaining': 0, 'scores_unchanged': True})
     return observations

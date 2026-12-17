@@ -132,6 +132,18 @@ class ExamAttempt(models.Model):
         indexes = [models.Index(fields=['status', 'deadline'], name='exam_status_deadline_idx')]
 
 
+class PracticeCorrection(models.Model):
+    """First exact practice answer to a specific missed question in a frozen exam."""
+    attempt = models.ForeignKey(ExamAttempt, on_delete=models.CASCADE)
+    question_id = models.PositiveIntegerField()
+    corrected_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['attempt', 'question_id'], name='unique_exam_practice_correction'),
+        ]
+
+
 class QuestionImage(models.Model):
     """Append-only. A snapshot may still refer to a replaced image."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

@@ -236,7 +236,11 @@ def test_practice_from_progress_is_private_frozen_and_independent_of_exam_scores
             assert check([1, 2]).status_code == 400
         else:
             assert check(right[:-1] if len(right) > 1 else right + [question['choices'][-1]['id']]).json()['score'] == 0
-    assert client.get(PROGRESS).json() == before
+    after = client.get(PROGRESS).json()
+    for topic in topics:
+        assert topic['remaining_count'] == 1
+        topic['remaining_count'] = 0
+    assert after == before  # Only the practice counter changed.
     assert ExamAttempt.objects.count() == Result.objects.count() == 2
     assert client.post(PRACTICE, {'practice_key': body['practice_key'] + 'x'}, format='json').status_code == 400
     client.force_authenticate(other)
@@ -262,6 +266,56 @@ def test_practice_skips_stay_in_denominator_and_question_ids_do_not_collide(grap
     assert check([answer, answer]).status_code == 400
     assert check([{**answer, 'choice_ids':[questions[1]['choices'][0]['id']]}]).status_code == 400
     assert check([{**answer, 'question_id':999}]).status_code == 400
+
+
+def test_practice_saves_only_corrected_items_and_new_exam_misses_return(graph):
+    client, _, student, other = graph
+    pool = draw(client)
+    BankQuestion.objects.exclude(pk__in=pool).update(exam_status='draft')
+
+    def finish_empty(attempt_id):
+        response = client.post(START + str(attempt_id) + '/finish/', {
+            'request_id': str(uuid4()), 'revision': 0, 'answers': [],
+        }, format='json')
+        assert response.status_code == 200
+
+    def topic():
+        topics = client.get(PROGRESS).json()['groups'][0]['topics']
+        return next(t for t in topics if t['section_id'] == 'first_subject')
+
+    def load(key):
+        return client.post(PRACTICE, {'practice_key': key}, format='json').json()['questions']
+
+    def check(key, items):
+        return client.post(PRACTICE + 'check/', {'practice_key': key, 'answers': [
+            {'question_id': q['id'], 'choice_ids': [q['choices'][0]['id']]} for q in items
+        ]}, format='json')
+
+    finish_empty(ExamAttempt.objects.get().pk)
+    original = topic()
+    key = original['practice_key']
+    items = load(key)
+    assert original['remaining_count'] == len(items) == 3
+    assert check(key, [items[0], items[0]]).status_code == 400
+    assert topic() == original
+    for _ in range(2):
+        result = check(key, items[:1]).json()
+        assert result['remaining_count'] == 2
+    assert topic()['remaining_key'] == result['remaining_key']
+    pending = load(result['remaining_key'])
+    assert [q['text'] for q in pending] == [q['text'] for q in items[1:]]
+    client.force_authenticate(other)
+    assert check(result['remaining_key'], pending).status_code == 404
+    client.force_authenticate(student)
+    assert topic()['remaining_count'] == 2
+    assert check(result['remaining_key'], pending).json()['remaining_count'] == 0
+    assert topic()['remaining_key'] is None
+    assert load(key) == items
+    assert check(key, []).json()['remaining_count'] == 0
+    finish_empty(start(client).json()['id'])
+    assert topic()['remaining_count'] == 3
+    assert check(key, items).json()['remaining_count'] == 0
+    assert topic()['remaining_count'] == 3
 
 
 def test_personal_progress_counts_distinct_attempts_and_keeps_skips_separate(graph):

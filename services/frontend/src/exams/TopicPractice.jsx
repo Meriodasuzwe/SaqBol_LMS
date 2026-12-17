@@ -39,7 +39,7 @@ function PracticeQuestion({ question, selected, change, feedback, busy, c }) {
   </>;
 }
 
-export default function TopicPractice({ topic, c, onClose }) {
+export default function TopicPractice({ topic, practiceKey, c, onClose, onChecked, onRemaining }) {
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [index, setIndex] = useState(0);
@@ -56,11 +56,11 @@ export default function TopicPractice({ topic, c, onClose }) {
   useEffect(() => {
     let live = true;
     setError(false);
-    api.post('exams/practice/', { practice_key: topic.practice_key }).then(({data}) => {
+    api.post('exams/practice/', { practice_key: practiceKey }).then(({data}) => {
       if (live) setQuestions(data.questions);
     }).catch(() => { if (live) setError(true); });
     return () => { live = false; };
-  }, [topic.practice_key, reload]);
+  }, [practiceKey, reload]);
 
   useEffect(() => {
     if (!heading.current) return;
@@ -82,11 +82,16 @@ export default function TopicPractice({ topic, c, onClose }) {
     setError(false);
     try {
       const { data } = await api.post('exams/practice/check/', {
-        practice_key: topic.practice_key,
+        practice_key: practiceKey,
         answers: questions.map(q => ({question_id: q.id, choice_ids: answers[q.id] || []})),
       });
       setIndex(0);
       setResult(data);
+      if (data.remaining_count != null) {
+        // If nothing new was solved in a shortened round its original key still applies.
+        onChecked({remaining_count: data.remaining_count,
+          remaining_key: data.remaining_count ? data.remaining_key || practiceKey : null});
+      }
     } catch {
       setError(true);
     } finally {
@@ -100,7 +105,7 @@ export default function TopicPractice({ topic, c, onClose }) {
     else onClose();
   };
   const last = index === questions.length - 1;
-  return <ExamDialog open title={c.practiceTitle} className="exam-practice" onClose={close} closeLabel={c.close}>
+  return <ExamDialog open locked={busy} title={c.practiceTitle} className="exam-practice" onClose={close} closeLabel={c.close}>
     {confirmExit ? <>
       <h3 ref={heading} tabIndex={-1}>{c.practiceExit}</h3>
       <div className="exam-dialog-actions">
@@ -114,6 +119,8 @@ export default function TopicPractice({ topic, c, onClose }) {
       {question && <>
         {result && <div role="status" className="practice-score">
           <strong>{c.practiceScore} · {result.correct_count} / {result.total_questions} ({result.score}%)</strong>
+          {result.remaining_key && <button type="button" className="exam-button exam-button-primary"
+            onClick={() => onRemaining(result.remaining_key)}>{c.practiceRemaining} · {result.remaining_count}</button>}
           <button type="button" className="exam-button" onClick={() => {
             setAnswers({}); setIndex(0); setResult(null);
           }}>{c.practiceAgain}</button>

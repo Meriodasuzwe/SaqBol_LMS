@@ -1,9 +1,10 @@
-"""Read-only practice from a student's completed exam snapshots."""
+"""Practice from frozen exams. Only corrections are written, never exam scores."""
 from django.core import signing
+from django.db import transaction
 from rest_framework.exceptions import NotFound, ValidationError
 
 from .grading import calculate_submission_score
-from .models import ExamAttempt
+from .models import ExamAttempt, PracticeCorrection
 from .serializers import QuizSubmissionSerializer
 
 
@@ -16,9 +17,22 @@ def practice_key(references):
     return _signer().sign_object(list(references), compress=True)
 
 
+def corrected_refs(attempt_ids):
+    rows = PracticeCorrection.objects.filter(attempt_id__in=attempt_ids)
+    return {(str(attempt), qid) for attempt, qid in rows.values_list('attempt_id', 'question_id')}
+
+
+def remaining_practice(refs, corrected):
+    remaining = [ref for ref in refs if ref not in corrected]
+    return {
+        'remaining_count': len(remaining),
+        'remaining_key': practice_key(remaining) if 0 < len(remaining) < len(refs) else None,
+    }
+
+
 def load_practice(user, key):
     try:
-        refs = _signer().unsign_object(key)
+        refs = [tuple(ref) for ref in _signer().unsign_object(key)]
     except signing.BadSignature:
         raise ValidationError({'practice_key': 'Некорректная подборка.'})
 
@@ -51,11 +65,11 @@ def load_practice(user, key):
             answer_key[question_id][choice_id] = option['id'] in original['correct_choice_ids']
         questions.append(item)
         explanations[question_id] = original['explanation']
-    return questions, answer_key, explanations
+    return questions, answer_key, explanations, refs
 
 
 def check_practice(user, key, answers):
-    questions, answer_key, explanations = load_practice(user, key)
+    questions, answer_key, explanations, refs = load_practice(user, key)
     submission = QuizSubmissionSerializer(data={'answers': answers}, context={'question_choices': answer_key})
     submission.is_valid(raise_exception=True)
     validated = submission.validated_data['answers']
@@ -64,7 +78,17 @@ def check_practice(user, key, answers):
         if question['response_type'] == 'single' and len(answer['choice_ids']) > 1:
             raise ValidationError({'answers': 'Для этого вопроса выберите один вариант.'})
     score = calculate_submission_score(answer_key, validated)
+    # The unique snapshot reference makes retries and concurrent checks additive.
+    # A later miss in a new exam has a different attempt ID, even for the same bank item.
+    with transaction.atomic():
+        PracticeCorrection.objects.bulk_create([
+            PracticeCorrection(attempt_id=attempt_id, question_id=original_id)
+            for qid, (attempt_id, original_id) in enumerate(refs, 1)
+            if score['is_correct_by_question'][qid]
+        ], ignore_conflicts=True)
+        corrected = corrected_refs({attempt_id for attempt_id, _ in refs})
     return {
+        **remaining_practice(refs, corrected),
         'score': score['score'], 'correct_count': score['correct_count'], 'total_questions': len(questions),
         'questions': [{
             'id': qid, 'is_correct': score['is_correct_by_question'][qid],
