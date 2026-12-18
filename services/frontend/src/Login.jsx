@@ -26,13 +26,13 @@ function Login({ onLoginSuccess }) {
         setError('');
         setLoading(true);
         try {
-            const response = await api.post('users/login/', { username, password });
+            const response = await api.post('users/login/', { username, password }, { inlineError: true });
             localStorage.setItem('access', response.data.access);
             localStorage.setItem('refresh', response.data.refresh);
             toast.success(isNewUser ? `${t('auth.welcomeNew')}, ${username}!` : `${t('auth.welcomeBack')}, ${username}!`);
             onLoginSuccess();
         } catch (err) {
-            setError(t('auth.errorInvalid'));
+            setError(t([400, 401].includes(err.response?.status) ? 'auth.errorInvalid' : 'auth.errServer'));
         } finally {
             setLoading(false);
         }
@@ -46,7 +46,7 @@ function Login({ onLoginSuccess }) {
             try {
                 const response = await api.post('users/google-login/', {
                     credential: tokenResponse.access_token,
-                });
+                }, { inlineError: true });
                 localStorage.setItem('access', response.data.access);
                 localStorage.setItem('refresh', response.data.refresh);
                 toast.success(isNewUser
@@ -57,14 +57,12 @@ function Login({ onLoginSuccess }) {
             } catch (err) {
                 console.error(err);
                 setError(t('auth.errorGoogle'));
-                toast.error(t('auth.errorGoogleToast'));
             } finally {
                 setLoading(false);
             }
         },
         onError: () => {
             setError(t('auth.errorGoogle'));
-            toast.error(t('auth.errorGoogleToast'));
         },
     });
 
@@ -72,7 +70,7 @@ function Login({ onLoginSuccess }) {
         setLoading(true);
         setError('');
         try {
-            const response = await api.post('users/telegram-auth/', tgData);
+            const response = await api.post('users/telegram-auth/', tgData, { inlineError: true });
             localStorage.setItem('access', response.data.access);
             localStorage.setItem('refresh', response.data.refresh);
             toast.success(isNewUser
@@ -83,7 +81,6 @@ function Login({ onLoginSuccess }) {
         } catch (err) {
             console.error(err);
             setError(t('auth.errorTelegram'));
-            toast.error(t('auth.errorTelegramToast'));
         } finally {
             setLoading(false);
         }
@@ -189,13 +186,13 @@ function Login({ onLoginSuccess }) {
                             {t('auth.loginTitle')}
                         </h1>
                         <p className="auth-sub" style={{ fontSize: 13, color: '#64748b', margin: 0, fontWeight: 500 }}>
-                            {t('auth.loginSubtitle')}
+                            {t(isNewUser ? 'auth.successVerify' : 'auth.loginSubtitle')}
                         </p>
                     </div>
 
                     {/* ── Error ── */}
                     {error && (
-                        <div style={{
+                        <div role="alert" style={{
                             background: '#fef2f2',
                             border: '1px solid #fecaca',
                             borderRadius: 12,

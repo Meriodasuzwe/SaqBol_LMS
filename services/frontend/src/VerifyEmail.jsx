@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { examReturnState } from './utils/examReturn';
 import api from './api';
-import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next'; // 🔥 ИМПОРТИРУЕМ ХУК
 
 const VerifyEmail = () => {
@@ -20,6 +19,7 @@ const VerifyEmail = () => {
     const [error, setError]         = useState('');
     const [timeLeft, setTimeLeft]   = useState(60);
     const [isResending, setIsResending] = useState(false);
+    const [resent, setResent] = useState(false);
 
     // Таймер обратного отсчёта
     useEffect(() => {
@@ -32,21 +32,15 @@ const VerifyEmail = () => {
     // Проверка кода
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setResent(false);
         setError('');
         if (code.length !== 6) { setError(t('auth.errCodeLength')); return; }
         setLoading(true);
         try {
-            await api.post('users/verify-email/', { email, code });
-            toast.success(t('auth.successVerify'));
+            await api.post('users/verify-email/', { email, code }, { inlineError: true });
             navigate('/login', { replace: true, state: { ...authState, isNewUser: true } });
         } catch (err) {
-            console.error(err);
-            if (err.response?.data) {
-                const msg = Object.values(err.response.data).flat().join(', ');
-                setError(msg || t('auth.errInvalidCode'));
-            } else {
-                setError(t('auth.errServer')); // Берем из предыдущих ключей
-            }
+            setError(t(err.response?.status === 400 ? 'auth.errInvalidCode' : 'auth.errServer'));
         } finally {
             setLoading(false);
         }
@@ -54,15 +48,16 @@ const VerifyEmail = () => {
 
     // Повторная отправка кода
     const handleResendCode = async () => {
+        setResent(false);
         if (!email) { setError(t('auth.errNoEmail')); return; }
         setIsResending(true);
         setError('');
         try {
-            await api.post('users/resend-verification/', { email });
-            toast.info(t('auth.successResend'));
+            await api.post('users/resend-verification/', { email }, { inlineError: true });
+            setResent(true);
             setTimeLeft(60);
-        } catch (err) {
-            setError(err.response?.data?.error || t('auth.errResend'));
+        } catch {
+            setError(t('auth.errResend'));
         } finally {
             setIsResending(false);
         }
@@ -137,8 +132,9 @@ const VerifyEmail = () => {
                     </div>
 
                     {/* Error */}
+                    {resent && <p role="status">{t('auth.successResend')}</p>}
                     {error && (
-                        <div style={{
+                        <div role="alert" style={{
                             background: '#fef2f2', border: '1px solid #fecaca',
                             borderRadius: 12, padding: '11px 14px',
                             marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8,

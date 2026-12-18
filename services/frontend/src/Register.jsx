@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { examReturnState } from './utils/examReturn';
 import api from './api';
-import { toast } from 'react-toastify';
 import { Eye, EyeOff, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next'; 
 
@@ -38,7 +37,6 @@ const Register = () => {
         if (formData.password.length < 6) { setError(t('auth.errPassLength')); return; }
         if (formData.password !== formData.confirmPassword) {
             setError(t('auth.errPassMatch'));
-            toast.warn(t('auth.errPassMatchToast'));
             return;
         }
         setLoading(true);
@@ -47,13 +45,11 @@ const Register = () => {
                 username: formData.username,
                 email: formData.email,
                 password: formData.password,
-            });
-            toast.success(t('auth.successReg'));
+            }, { inlineError: true });
             navigate('/verify-email', { state: { ...authState, email: formData.email } });
         } catch (err) {
-            console.error(err);
-            if (err.response?.data) {
-                const msg = Object.values(err.response.data).flat().join(', ');
+            if (err.response?.status === 400 && err.response.data && typeof err.response.data === 'object') {
+                const msg = Object.values(err.response.data).flat().filter(value => typeof value === 'string').join(', ');
                 setError(msg || t('auth.errReg'));
             } else {
                 setError(t('auth.errServer'));
@@ -117,7 +113,7 @@ const Register = () => {
 
                     {/* Error */}
                     {error && (
-                        <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '11px 14px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div role="alert" style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '11px 14px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8 }}>
                             <span style={{ fontSize: 15 }}>⚠️</span>
                             <span style={{ fontSize: 13, color: '#dc2626', fontWeight: 600 }}>{error}</span>
                         </div>
