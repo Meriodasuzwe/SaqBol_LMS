@@ -8,7 +8,7 @@ export const setupAxiosInterceptors = (axiosInstance) => {
         (response) => response,
         (error) => {
 
-            if (error.code === 'ERR_CANCELED') return Promise.reject(error);
+            if (error.code === 'ERR_CANCELED' || error.config?.inlineError) return Promise.reject(error);
 
             // 1. Ошибка сети
             if (!error.response) {
@@ -32,9 +32,10 @@ export const setupAxiosInterceptors = (axiosInstance) => {
             switch (status) {
                 case 400: {
                     const data = error.response.data;
-                    const message = data.detail || JSON.stringify(data);
-                    // 400 могут быть разные — не дедублируем, каждый информативен
-                    toast.warning(`${i18n.t('api.dataError')}: ${message.substring(0, 100)}`);
+                    const message = [data?.detail, data?.error, data?.non_field_errors]
+                        .flat().find(value => typeof value === 'string' && value.trim());
+                    const text = message || i18n.t('api.dataError');
+                    toast.warning(text, { toastId: 'validation-' + text });
                     break;
                 }
 

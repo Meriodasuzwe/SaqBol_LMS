@@ -5,6 +5,7 @@ import QuestionImage from '../question-bank/QuestionImage';
 import api from '../api';
 import BugReportWidget from '../BugReportWidget';
 import useExamSession from './useExamSession';
+import { browserExamStorage } from './examRecovery';
 import { formatRemainingTime, sectionProgress } from './examSession';
 import { DemoNotice, ExamDialog, ExamLoading, ExamText } from './ExamPrimitives';
 import ExamNavigation from './ExamNavigation';
@@ -26,11 +27,11 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
-  const [selectedSection, setSelectedSection] = useState(params.get('section'));
-  const [reviewPositions, setReviewPositions] = useState(() => {
-    const id = Number(params.get('question'));
-    return mode === 'review' && selectedSection && Number.isSafeInteger(id) && id > 0
-      ? { [selectedSection]: id } : {};
+  const sectionKey = 'saqbol:exam:section:' + attemptId;
+  const [resumeSection] = useState(() => {
+    if (mode !== 'active') return null;
+    try { return browserExamStorage.getItem(sectionKey); }
+    catch { return null; }
   });
   const [viewData, setViewData] = useState(null);
   const [viewError, setViewError] = useState(false);
@@ -82,20 +83,29 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   }, [attempt?.status, location.pathname]);
 
   const sections = isReview && viewData ? viewData.sections : attempt?.sections || [];
+  const selectedSection = params.get('section') ?? resumeSection;
   const section = sections.find(item => item.id === selectedSection) || sections[0];
-  const positions = isReview ? { ...session.lastQuestionBySection, ...reviewPositions } : session.lastQuestionBySection;
-  const question = section?.questions.find(item => item.id === positions[section.id]) || section?.questions[0];
+  // The server keeps a question per subject. Only the active subject is local.
+  useEffect(() => {
+    try {
+      if (attempt?.status === 'completed') browserExamStorage.removeItem(sectionKey);
+      else if (mode === 'active' && attempt?.status === 'active' && section) {
+        browserExamStorage.setItem(sectionKey, section.id);
+      }
+    } catch { /* Navigation still works when browser storage is unavailable. */ }
+  }, [attempt?.status, mode, sectionKey, section?.id]);
+  const position = isReview ? Number(params.get('question')) : session.lastQuestionBySection[section?.id];
+  const question = section?.questions.find(item => item.id === position) || section?.questions[0];
   useEffect(() => { if (focusQuestion.current && question) { heading.current?.focus({ preventScroll: true }); heading.current?.closest('.exam-question-area')?.scrollIntoView({ block: 'start' }); focusQuestion.current = false; } }, [question?.id]);
   const selectQuestion = id => {
     focusQuestion.current = true;
     if (isReview) {
-      setReviewPositions(previous => ({ ...previous, [section.id]: id }));
       setParams({ section: section.id, question: String(id) }, { replace: true });
     } else session.setPosition(section.id, id);
     setModal(null);
   };
   const selectSection = id => {
-    focusQuestion.current = true; setSelectedSection(id);
+    focusQuestion.current = true;
     setParams({ section: id }, { replace: true }); setModal(null);
   };
   const leave = async () => {

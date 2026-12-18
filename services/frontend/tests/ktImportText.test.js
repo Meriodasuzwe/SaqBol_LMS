@@ -50,8 +50,8 @@ function renderAttempt(question, { mode = 'active', responseType = 'single' } = 
     ...React,
     useState(initial) {
       // SSR does not execute the API-loading effect. Seed only the existing
-      // third state slot (viewData) with the completed review API response.
-      const isViewData = stateIndex++ === 2 && mode === 'review';
+      // second state slot (viewData) with the completed review API response.
+      const isViewData = stateIndex++ === 1 && mode === 'review';
       if (isViewData) assert.equal(initial, null, 'Review state slot changed; update the fixture');
       return React.useState(isViewData ? { sections } : initial);
     },
@@ -68,6 +68,7 @@ function renderAttempt(question, { mode = 'active', responseType = 'single' } = 
     '../question-bank/QuestionImage': illustration,
     '../BugReportWidget': empty,
     './useExamSession': () => session,
+    './examRecovery': { browserExamStorage: { getItem: () => null } },
     './examSession': examSession,
     './ExamPrimitives': primitives,
     './ExamNavigation': navigation,
