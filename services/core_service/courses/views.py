@@ -18,7 +18,7 @@ from rest_framework.parsers import MultiPartParser
 from django.core.files.storage import default_storage
 from rest_framework.views import APIView
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from django.db.models import Q, Sum
+from django.db.models import Q, Sum, Prefetch
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from notifications.service import send_notification
@@ -52,14 +52,40 @@ class StudyCatalogView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        from .models import ProgramSubject
         if request.user.role not in ('teacher', 'admin') and not request.user.is_superuser:
             raise PermissionDenied()
+        return Response(self.catalog())
+
+    @staticmethod
+    def catalog():
+        from .models import ProgramSubject
         def entry(item):
             return dict(id=item.pk, code=item.code, title=item.title, title_kk=item.title_kk)
         links = ProgramSubject.objects.select_related('program', 'subject').prefetch_related('subject__topics')
-        return Response([dict(id=link.pk, program=entry(link.program), subject=entry(link.subject),
-                              topics=[entry(t) for t in link.subject.topics.all()]) for link in links])
+        return [dict(id=link.pk, program=entry(link.program), subject=entry(link.subject),
+                     topics=[entry(t) for t in link.subject.topics.all()]) for link in links]
+
+
+class LearningView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        rows = StudyCatalogView.catalog()
+        by_link = {row['id']: row for row in rows}
+        for row in rows:
+            row['courses'] = []
+        enrolled = set(Enrollment.objects.filter(student=request.user).values_list('course_id', flat=True))
+        serializer = CourseSerializer(context={'request': request})
+        sections = Lesson.objects.filter(topic_id__isnull=False, steps__isnull=False).distinct().order_by('order', 'pk')
+        courses = Course.objects.filter(status='published', program_subject_id__in=by_link).prefetch_related(
+            Prefetch('lessons', queryset=sections, to_attr='study_lessons')).order_by('title', 'pk')
+        for course in courses:
+            member = course.pk in enrolled
+            lessons = [dict(id=item.pk, title=item.title, topic=item.topic_id) for item in course.study_lessons]
+            by_link[course.program_subject_id]['courses'].append(dict(
+                id=course.pk, title=course.title, language=course.language, lessons=lessons,
+                open_study=course.open_study, progress=serializer.get_progress(course) if member else None))
+        return Response(rows)
 
 
 class CourseListView(generics.ListCreateAPIView):
@@ -233,7 +259,7 @@ class LessonDetailView(generics.RetrieveUpdateDestroyAPIView):
         is_admin = user.role == 'admin' or user.is_superuser
 
         if self.request.method in permissions.SAFE_METHODS:
-            if not (is_enrolled or is_teacher or is_admin):
+            if not (course.open_study or is_enrolled or is_teacher or is_admin):
                 raise PermissionDenied("Доступ к уроку запрещен. Запишитесь на курс.")
         else:
             if not is_teacher and not is_admin:
@@ -299,7 +325,7 @@ class LessonStepDetailView(generics.RetrieveUpdateDestroyAPIView):
         is_admin = user.role == 'admin' or user.is_superuser
 
         if self.request.method in permissions.SAFE_METHODS:
-            if not (is_enrolled or is_teacher or is_admin):
+            if not (course.open_study or is_enrolled or is_teacher or is_admin):
                 raise PermissionDenied("Доступ к шагу запрещен. Запишитесь на курс.")
         else:
             if not is_teacher and not is_admin:
@@ -329,9 +355,11 @@ class MyCoursesView(generics.ListAPIView):
 class MarkStepCompleteView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request, pk):
         step = get_object_or_404(LessonStep, pk=pk)
         user = request.user
+        course = step.lesson.course
         score = request.data.get('score', 10)
         is_admin = user.role == 'admin' or user.is_superuser
 
@@ -342,7 +370,16 @@ class MarkStepCompleteView(APIView):
                     {'error': 'Пробник профильного блока КТ не засчитывается в прогресс курса и выдачу сертификата.'},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-        if step.step_type == 'quiz' and not (step.lesson.course.teacher == user or is_admin):
+        if course.program_subject_id and not course.open_study and not (
+            course.teacher_id == user.pk or is_admin or Enrollment.objects.filter(course=course, student=user).exists()
+        ):
+            raise PermissionDenied()
+        if course.program_subject_id and step.step_type == 'quiz':
+            if not Result.objects.filter(student=user, quiz_id=linked_quiz_id, quiz__lesson=step.lesson,
+                                         quiz__mode=Quiz.Mode.TRAINING, scoring_mode=Quiz.Mode.TRAINING,
+                                         score__gte=70).exists():
+                return Response({'error': 'Сначала пройдите этот тест минимум на 70%.'}, status=400)
+        elif step.step_type == 'quiz' and not (step.lesson.course.teacher == user or is_admin):
             quizzes = Quiz.objects.filter(lesson=step.lesson)
             if quizzes.exists():
                 passed = Result.objects.filter(student=user, quiz__in=quizzes, quiz__mode=Quiz.Mode.TRAINING, scoring_mode=Quiz.Mode.TRAINING, score__gte=70).exists()
@@ -352,13 +389,17 @@ class MarkStepCompleteView(APIView):
                         status=status.HTTP_400_BAD_REQUEST
                     )
 
+        if course.open_study:
+            Enrollment.objects.get_or_create(student=user, course=course)
         progress, created = StepProgress.objects.update_or_create(
             student=user,
             step=step,
             defaults={'score_earned': score, 'is_completed': True}
         )
 
-        course = step.lesson.course
+        # A published subset of a programme is not a completed standalone course.
+        if course.program_subject_id:
+            return Response({'message': 'Шаг пройден!', 'score_earned': score, 'just_completed': False})
         total_steps = LessonStep.objects.filter(lesson__course=course).count()
         completed_steps = StepProgress.objects.filter(
             student=user, 

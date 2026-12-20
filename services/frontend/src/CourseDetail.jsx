@@ -6,17 +6,17 @@ import api from './api';
 import { 
     FileText, PlayCircle, ShieldCheck, HelpCircle, 
     Code2, ChevronRight, CheckCircle2, Clock, 
-    Award, Lock, Briefcase 
+    Award, Lock
 } from 'lucide-react';
 import ReviewSection from './ReviewSection';
 import { sanitizeRichHtml } from './utils/sanitizeHtml';
 
-function CourseDetail({ isLoggedIn }) { 
+function CourseDetail({ isLoggedIn, isAdmin }) {
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const [course, setCourse] = useState(null);
     const [lessons, setLessons] = useState([]); 
@@ -25,9 +25,6 @@ function CourseDetail({ isLoggedIn }) {
     const [enrollLoading, setEnrollLoading] = useState(false); 
     const [buttonSuccess, setButtonSuccess] = useState(false);
 
-    // Состояния для инвайт-кода
-    const [inviteCode, setInviteCode] = useState('');
-    const [isApplyingCode, setIsApplyingCode] = useState(false);
 
     //  Обработка успешной оплаты или отмены от Stripe
     useEffect(() => {
@@ -61,7 +58,7 @@ function CourseDetail({ isLoggedIn }) {
                 setCourse(courseRes.data);
 
                 const lessonsRes = await api.get(`courses/${id}/lessons/`);
-                setLessons(lessonsRes.data.sort((a, b) => a.id - b.id));
+                setLessons(lessonsRes.data.sort((a, b) => a.order - b.order || a.id - b.id));
 
                 const token = localStorage.getItem('access');
                 const userIsActuallyLoggedIn = isLoggedIn || !!token;
@@ -148,39 +145,17 @@ function CourseDetail({ isLoggedIn }) {
         }
     };
 
-    const handleApplyInvite = async () => {
-        const token = localStorage.getItem('access');
-        if (!isLoggedIn && !token) {
-            toast.info(t('courseDetail.toasts.loginToUseCode', 'Пожалуйста, войдите в систему, чтобы использовать код'));
-            navigate('/login');
-            return;
-        }
-
-        if (!inviteCode.trim()) {
-            return toast.warning(t('courseDetail.toasts.enterCorporateCode', 'Введите корпоративный код'));
-        }
-        
-        setIsApplyingCode(true);
-        try {
-            const res = await api.post(`/courses/${id}/activate-invite/`, { code: inviteCode });
-            toast.success(res.data.message || t('courseDetail.toasts.codeActivated', 'Код активирован! Доступ открыт 🎉'));
-            setInviteCode('');
-            
-            setIsEnrolled(true);
-            setCourse(prev => ({ ...prev, progress: 0 })); // Устанавливаем 0% при активации
-            
-            const lessonsRes = await api.get(`courses/${id}/lessons/`);
-            setLessons(lessonsRes.data.sort((a, b) => a.id - b.id));
-            
-        } catch (error) {
-            toast.error(error.response?.data?.error || t('courseDetail.toasts.codeActivationError', 'Ошибка активации кода. Проверьте правильность.'));
-        } finally {
-            setIsApplyingCode(false);
-        }
-    };
+    const openStudy = course?.open_study && isLoggedIn;
+    const nextLesson = lessons.find(item => item.steps?.some(step => !step.is_completed))
+        || lessons.find(item => item.steps?.length);
+    const [editLabel, programme, revisit] = ({
+        kk: ['Курсты өңдеу', 'Бағдарлама бойынша үлгерім', 'Қайталау'],
+        en: ['Edit course', 'Programme progress', 'Review lessons'],
+    })[(i18n.resolvedLanguage || i18n.language).split('-')[0]] ||
+        ['Редактировать курс', 'Прогресс по программе', 'Повторить материал'];
 
     const handleStepClick = (lessonId, stepId) => {
-        if (!isEnrolled) {
+        if (!openStudy && !isEnrolled) {
             toast.info(t('courseDetail.enrollToUnlock'));
             return;
         }
@@ -229,7 +204,7 @@ function CourseDetail({ isLoggedIn }) {
                             </div>
                         )}
 
-                        {course.progress === 100 && isEnrolled && (
+                        {!course.program_subject && course.progress === 100 && isEnrolled && (
                             <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-8 text-white shadow-xl shadow-emerald-500/20 mb-10 flex flex-col md:flex-row items-center justify-between gap-6 transform transition-all hover:scale-[1.01]">
                                 <div className="flex items-center gap-6">
                                     <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center shrink-0 border border-white/30">
@@ -278,7 +253,7 @@ function CourseDetail({ isLoggedIn }) {
                                             {lesson.steps?.map((step, sIdx) => {
                                                 const { icon, label } = getStepStyle(step.step_type);
                                                 const isPassed = step.is_completed;
-                                                const isLocked = !isEnrolled;
+                                                const isLocked = !openStudy && !isEnrolled;
 
                                                 return (
                                                     <button 
@@ -341,8 +316,25 @@ function CourseDetail({ isLoggedIn }) {
                     {/* ── Правая колонка (Плашка записи/прогресса) ── */}
                     <div className="w-full lg:w-[400px] sticky top-24 z-10">
                         <div className="bg-base-100 border border-base-300 rounded-3xl p-8 shadow-2xl shadow-base-300/30 animate-in fade-in duration-300">
-                            
-                            {!isEnrolled ? (
+                            {isAdmin && (
+                                <button className="btn btn-outline w-full mb-5"
+                                    onClick={() => navigate(`/teacher/course/${id}/builder`)}>{editLabel}</button>
+                            )}
+                            {openStudy ? (
+                                <>
+                                    <div className="flex justify-between gap-3 font-semibold">
+                                        {programme}<span>{course.progress ?? 0}%</span>
+                                    </div>
+                                    <progress className="progress progress-info my-5 w-full"
+                                        aria-label={programme} value={course.progress ?? 0} max="100"/>
+                                    {nextLesson && <button className="btn bg-blue-600 hover:bg-blue-700 text-white w-full min-h-12"
+                                        onClick={() => navigate(`/lesson/${nextLesson.id}`)}>
+                                        {nextLesson.steps.every(step => step.is_completed) ? revisit :
+                                            course.progress > 0 ? t('courseDetail.continue') : t('courseDetail.start')}
+                                        <ChevronRight size={18}/>
+                                    </button>}
+                                </>
+                            ) : !isEnrolled ? (
                                 <>
                                     <p className="text-[10px] font-black uppercase tracking-widest text-base-content/40 mb-2">
                                         {t('courseDetail.priceLabel')}
@@ -377,29 +369,6 @@ function CourseDetail({ isLoggedIn }) {
                                             </>
                                         )}
                                     </button>
-
-                                    {/* Блок активации корпоративного инвайта */}
-                                    <div className="mt-6 p-5 bg-base-200/50 rounded-2xl border border-base-300">
-                                        <p className="text-[11px] font-black text-base-content/50 uppercase tracking-widest mb-3">
-                                            {t('courseDetail.corporateAccess') || 'Доступ от работодателя?'}
-                                        </p>
-                                        <div className="flex gap-2">
-                                            <input
-                                                type="text"
-                                                placeholder="XXXX-XXXX-XXXX"
-                                                value={inviteCode}
-                                                onChange={(e) => setInviteCode(e.target.value)}
-                                                className="flex-1 w-full bg-base-100 border border-base-300 rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-blue-500 transition-colors uppercase placeholder:normal-case"
-                                            />
-                                            <button
-                                                onClick={handleApplyInvite}
-                                                disabled={isApplyingCode || !inviteCode.trim()}
-                                                className="bg-base-content text-base-100 hover:bg-base-content/80 px-4 sm:px-6 py-3 rounded-xl text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                            >
-                                                {isApplyingCode ? "..." : (t('courseDetail.apply') || "Применить")}
-                                            </button>
-                                        </div>
-                                    </div>
                                 </>
                             ) : (
                                 <>
@@ -415,7 +384,7 @@ function CourseDetail({ isLoggedIn }) {
                                         <div className="bg-blue-600 h-2.5 rounded-full transition-all duration-1000" style={{ width: `${course.progress || 0}%` }}></div>
                                     </div>
 
-                                    {course.progress === 100 ? (
+                                    {!course.program_subject && course.progress === 100 ? (
                                         <button 
                                             onClick={() => navigate('/profile')}
                                             className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl transition-colors shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2"
@@ -446,31 +415,6 @@ function CourseDetail({ isLoggedIn }) {
                                         <Clock size={12} className="text-blue-600 dark:text-blue-400" />
                                     </div>
                                     <span>{t('courseDetail.selfPaced')}</span>
-                                </div>
-                            </div>
-
-                            {/* КОРПОРАТИВНЫЙ БЛОК (B2B) */}
-                            <div className="mt-6 pt-6 border-t border-base-300">
-                                <div className="bg-indigo-50 dark:bg-indigo-950/20 rounded-2xl p-5 border border-indigo-100 dark:border-indigo-900/50 flex flex-col gap-3">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center shrink-0">
-                                            <Briefcase size={18} />
-                                        </div>
-                                        <div>
-                                            <h4 className="text-sm font-bold text-base-content leading-tight">
-                                                {t('courseDetail.b2bTitle')}
-                                            </h4>
-                                        </div>
-                                    </div>
-                                    <p className="text-xs text-base-content/70 leading-relaxed">
-                                        {t('courseDetail.b2bDesc')}
-                                    </p>
-                                    <button 
-                                        onClick={() => navigate('/corporate', { state: { courseId: course.id, courseTitle: course.title } })}
-                                        className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 transition-colors flex items-center gap-1 mt-1 w-max"
-                                    >
-                                        {t('courseDetail.b2bBtn')} <ChevronRight size={14} />
-                                    </button>
                                 </div>
                             </div>
 

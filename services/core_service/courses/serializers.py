@@ -97,7 +97,7 @@ class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = [
-            'id', 'title', 'description', 'program_subject', 'language',
+            'id', 'title', 'description', 'program_subject', 'language', 'open_study',
             'short_description', 'cover_image', 'image_url',
             'price', 'category', 'category_title', 
             'teacher_name', 'lessons', 'progress', 'status',
@@ -156,6 +156,8 @@ class CourseSerializer(serializers.ModelSerializer):
             return 0
         
         steps = LessonStep.objects.filter(lesson__course=obj)
+        if obj.program_subject_id:
+            return self.programme_progress(obj, steps, request.user)
         total_steps = steps.count()
         if total_steps == 0:
             return 0
@@ -173,6 +175,37 @@ class CourseSerializer(serializers.ModelSerializer):
                     completed_count += 1
                     
         return int((completed_count / total_steps) * 100)
+
+    @staticmethod
+    def programme_progress(course, steps, student):
+        """Each syllabus topic has equal weight, including unpublished topics."""
+        from collections import Counter
+        from fractions import Fraction
+        from quizzes.models import Quiz, Result
+
+        topics = set(course.program_subject.subject.topics.values_list('pk', flat=True))
+        if not topics:
+            return 0
+        done = set(StepProgress.objects.filter(
+            student=student, step__lesson__course=course, is_completed=True
+        ).values_list('step_id', flat=True))
+        passed = set(Result.objects.filter(
+            student=student, quiz__lesson__course=course, quiz__mode=Quiz.Mode.TRAINING,
+            scoring_mode=Quiz.Mode.TRAINING, score__gte=70
+        ).values_list('quiz__lesson_id', 'quiz_id'))
+        totals, completed = Counter(), Counter()
+        for step in steps.filter(lesson__topic_id__in=topics).select_related('lesson'):
+            topic_id = step.lesson.topic_id
+            totals[topic_id] += 1
+            if step.step_type == 'quiz':
+                data = step.scenario_data if isinstance(step.scenario_data, dict) else {}
+                quiz_id = data.get('quiz_id')
+                complete = type(quiz_id) is int and (step.lesson_id, quiz_id) in passed
+            else:
+                complete = step.pk in done
+            completed[topic_id] += int(complete)
+        share = sum(Fraction(completed[key], size) for key, size in totals.items())
+        return int(100 * share / len(topics))
 
     def get_average_rating(self, obj):
         avg = obj.reviews.aggregate(Avg('rating'))['rating__avg']

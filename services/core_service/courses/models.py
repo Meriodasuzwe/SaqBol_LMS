@@ -117,6 +117,10 @@ class Course(models.Model):
     # Даты создания и обновления auto_now_add для автоматической установки при создании и auto_now для обновления при каждом сохранении verbose_name для админки
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def open_study(self):
+        return bool(self.program_subject_id and self.status == 'published' and self.price == 0)
     
 
     class Meta:

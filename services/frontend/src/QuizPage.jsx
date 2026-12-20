@@ -358,7 +358,7 @@ function QuizPage() {
     const showAnswers = isKtProfile ? !!currentResult : isPassed || attempts >= 5; // Показывать ответы если сдал ИЛИ 5 попыток
     const isSingleChoice = isKtProfile && currentQuestion.kt_subject === 'first_subject';
     const currentPoints = currentResult?.grading?.questions?.[currentQuestion.id];
-    const explanation = isKtProfile ? currentResult?.explanations?.[currentQuestion.id] : currentQuestion.explanation;
+    const explanation = currentResult?.explanations?.[currentQuestion.id];
     const answeredCount = questions.filter(q => (selectedAnswers[q.id] || []).length > 0).length;
     const secondaryButtonClass = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-base-content/70 hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600';
     const primaryButtonClass = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-base-200 disabled:text-base-content/50 sm:px-6';

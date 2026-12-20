@@ -206,7 +206,7 @@ function CourseBuilder() {
 
     const fetchQuizForStep = async (lessonId, targetQuizId, isCurrent = () => true) => {
         try {
-            const res = await api.get(`quizzes/lesson/${lessonId}/?t=${new Date().getTime()}`, {
+            const res = await api.get(`quizzes/lesson/${lessonId}/?edit=1&t=${new Date().getTime()}`, {
                 headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
             });
             // A slow response belongs to the step that started it, not the one
