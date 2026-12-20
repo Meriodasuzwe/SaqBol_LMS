@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import api from '../api';
  
 import CourseSettingsTab from './components/CourseSettingsTab';
+import { StudyFields, TopicField, SectionTopic, useStudyCatalog, classificationError, courseFields } from './components/StudyFields';
 import StepEditor from './components/StepEditor';
 import { 
     Settings, Eye, Plus, Trash2, FileText, PlayCircle, HelpCircle, 
@@ -65,6 +66,9 @@ function SortableStep({ step, index, isActive, onClick, getStepIcon, t }) {
 }
 
 function CourseBuilder() {
+    const catalog = useStudyCatalog();
+    const [savedLink,setSavedLink] = useState(null);
+    const [newTopic,setNewTopic] = useState(null);
     const { courseId } = useParams();
     const { t } = useTranslation(); 
 
@@ -108,7 +112,9 @@ function CourseBuilder() {
                 } else {
                     setIsSettingsMode(true);
                 }
-                setCourseData({ 
+                setSavedLink(courseRes.data.program_subject);
+                setCourseData({
+                    ...courseFields(courseRes.data),
                     title: courseRes.data.title, 
                     description: courseRes.data.description || "",
                     price: courseRes.data.price || 0 
@@ -247,6 +253,8 @@ function CourseBuilder() {
     };
 
     const handleSaveCourseSettings = async () => {
+        if (classificationError(catalog,courseData,lessons)) return;
+        const fields = courseFields(courseData);
         setLoading(true);
         try {
             if (courseData.newImageFile) {
@@ -254,11 +262,14 @@ function CourseBuilder() {
                 formData.append('title', courseData.title);
                 formData.append('description', courseData.description);
                 formData.append('price', courseData.price);
+                formData.append('program_subject', fields.program_subject ?? '');
+                formData.append('language', fields.language);
                 formData.append('cover_image', courseData.newImageFile);
                 await api.patch(`courses/${courseId}/`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
             } else {
-                await api.patch(`courses/${courseId}/`, { title: courseData.title, description: courseData.description, price: courseData.price });
+                await api.patch(`courses/${courseId}/`, { title: courseData.title, description: courseData.description, price: courseData.price, ...fields });
             }
+            setSavedLink(fields.program_subject);
             toast.success(t('builder.toasts.settingsSaved'));
         } catch (err) { toast.error(t('builder.toasts.settingsError')); } finally { setLoading(false); }
     };
@@ -266,7 +277,7 @@ function CourseBuilder() {
     const handleCreateLesson = async () => {
         if (!newLessonTitle.trim()) return;
         try {
-            const res = await api.post(`courses/${courseId}/lessons/`, { title: newLessonTitle, order: lessons.length + 1, course: parseInt(courseId) });
+            const res = await api.post(`courses/${courseId}/lessons/`, { title: newLessonTitle, order: lessons.length + 1, course: parseInt(courseId), topic:newTopic });
             setLessons([...lessons, { ...res.data, steps: [] }]);
             setIsLessonModalOpen(false); setNewLessonTitle(""); 
             toast.success(t('builder.toasts.sectionCreated'));
@@ -536,7 +547,7 @@ function CourseBuilder() {
                 <div className="p-2 md:p-4 border-t border-base-200 bg-base-100">
                     <button 
                         className="w-full py-3 border border-base-200 bg-base-100 text-base-content font-bold rounded-xl hover:bg-base-200 hover:border-blue-400 transition-all flex items-center justify-center gap-2 shadow-sm" 
-                        onClick={() => setIsLessonModalOpen(true)}
+                        onClick={() => { setNewTopic(null); setIsLessonModalOpen(true); }}
                     >
                         <Plus size={16} strokeWidth={2.5} /> {t('builder.addSection')}
                     </button>
@@ -548,8 +559,10 @@ function CourseBuilder() {
                 {isSettingsMode ? (
                     <CourseSettingsTab 
                         courseData={courseData} setCourseData={setCourseData} 
-                        onSave={handleSaveCourseSettings} loading={loading} 
-                    />
+                        onSave={handleSaveCourseSettings} loading={loading} invalid={!!classificationError(catalog,courseData,lessons)}
+                    >
+                        <StudyFields catalog={catalog} value={courseData} change={setCourseData} lessons={lessons}/>
+                    </CourseSettingsTab>
                 ) : activeLesson ? (
                     <>
                         {/* Шапка со шагами — не скроллится */}
@@ -585,6 +598,11 @@ function CourseBuilder() {
                             </div>
                         </div>
 
+                        <SectionTopic key={activeLesson.id} catalog={catalog} link={savedLink} lesson={activeLesson}
+                            onSaved={(id,topic) => {
+                                setLessons(prev=>prev.map(l=>l.id===id ? {...l,topic} : l));
+                                setActiveLesson(prev=>prev?.id===id ? {...prev,topic} : prev);
+                            }}/>
                         {/* Единый скролл для всего контента */}
                         <div className="flex-1 overflow-y-auto custom-scrollbar p-3 sm:p-6 md:p-10 bg-base-200/20">
                             {activeStep ? (
@@ -638,6 +656,7 @@ function CourseBuilder() {
                                 autoFocus placeholder={t('builder.sectionNamePh')}
                                 value={newLessonTitle} onChange={(e) => setNewLessonTitle(e.target.value)} 
                             />
+                            <TopicField catalog={catalog} link={savedLink} value={newTopic} change={setNewTopic}/>
                         </div>
                         <button 
                             className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 disabled:bg-base-300 disabled:text-base-content/40 disabled:shadow-none" 

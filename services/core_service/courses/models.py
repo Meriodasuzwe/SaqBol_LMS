@@ -1,7 +1,70 @@
 from django.db import models
 from django.conf import settings
 import uuid
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
+
+
+catalog_code = RegexValidator(r'^[A-Z0-9]+(?:-[A-Z0-9]+)*\Z', 'Используйте латинские заглавные буквы, цифры и дефис.')
+
+
+class CatalogEntry(models.Model):
+    code = models.CharField('Код', max_length=32, unique=True, validators=[catalog_code])
+    title = models.CharField('Название (русский)', max_length=512)
+    title_kk = models.CharField('Название (казахский)', max_length=512, blank=True)
+
+    class Meta:
+        abstract = True
+        ordering = ('code',)
+
+    def __str__(self):
+        return f'{self.code} · {self.title}'
+
+
+class Subject(CatalogEntry):
+    class Meta(CatalogEntry.Meta):
+        verbose_name = 'Предмет'
+        verbose_name_plural = 'Предметы'
+
+
+class Program(CatalogEntry):
+    subjects = models.ManyToManyField(Subject, through='ProgramSubject', related_name='programs')
+
+    class Meta(CatalogEntry.Meta):
+        verbose_name = 'Направление подготовки'
+        verbose_name_plural = 'Направления подготовки'
+
+
+class ProgramSubject(models.Model):
+    program = models.ForeignKey(Program, on_delete=models.PROTECT, related_name='subject_links', verbose_name='Направление')
+    subject = models.ForeignKey(Subject, on_delete=models.PROTECT, related_name='program_links', verbose_name='Предмет')
+    position = models.PositiveSmallIntegerField('Порядок', validators=[MinValueValidator(1)])
+
+    class Meta:
+        verbose_name = 'Предмет направления'
+        verbose_name_plural = 'Предметы направления'
+        ordering = ('program', 'position')
+        constraints = [
+            models.UniqueConstraint(fields=('program', 'subject'), name='unique_program_subject'),
+            models.UniqueConstraint(fields=('program', 'position'), name='unique_program_position'),
+            models.CheckConstraint(check=models.Q(position__gte=1), name='program_position_positive'),
+        ]
+
+    def __str__(self):
+        return f'{self.program.code} · {self.position}. {self.subject.title}'
+
+
+class Topic(CatalogEntry):
+    subject = models.ForeignKey(Subject, on_delete=models.PROTECT, related_name='topics', verbose_name='Предмет')
+    position = models.PositiveSmallIntegerField('Порядок', validators=[MinValueValidator(1)])
+
+    class Meta:
+        verbose_name = 'Тема'
+        verbose_name_plural = 'Темы'
+        ordering = ('subject', 'position')
+        constraints = [
+            models.UniqueConstraint(fields=('subject', 'position'), name='unique_subject_topic_position'),
+            models.CheckConstraint(check=models.Q(position__gte=1), name='topic_position_positive'),
+        ]
 
 # 1. Категории курсов
 class Category(models.Model):
@@ -18,6 +81,10 @@ class Category(models.Model):
 
 # 2. Сам Курс 
 class Course(models.Model):
+    program_subject = models.ForeignKey(ProgramSubject, null=True, blank=True, on_delete=models.PROTECT,
+                                        related_name='courses', verbose_name='Предмет направления')
+    language = models.CharField('Язык курса', max_length=2, blank=True, null=True,
+                                choices=[('ru', 'Русский'), ('kk', 'Қазақша')])
     STATUS_CHOICES = (
         ('draft', 'Черновик (Видит только автор)'),
         ('review', 'На модерации (Проверяется админом)'),
@@ -64,6 +131,8 @@ class Course(models.Model):
 
 # 3. Урок (Теперь это просто контейнер для шагов)
 class Lesson(models.Model):
+    topic = models.ForeignKey(Topic, null=True, blank=True, on_delete=models.PROTECT,
+                              related_name='lessons', verbose_name='Тема спецификации')
     # Урок связан с курсом через внешний ключ и если курс удаляется удаляется все уроки а так же related name для получения всех уроков
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='lessons', verbose_name="Курс")
     # Название урока ограничение на 255 символов

@@ -48,6 +48,20 @@ class CategoryListView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
 
+class StudyCatalogView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from .models import ProgramSubject
+        if request.user.role not in ('teacher', 'admin') and not request.user.is_superuser:
+            raise PermissionDenied()
+        def entry(item):
+            return dict(id=item.pk, code=item.code, title=item.title, title_kk=item.title_kk)
+        links = ProgramSubject.objects.select_related('program', 'subject').prefetch_related('subject__topics')
+        return Response([dict(id=link.pk, program=entry(link.program), subject=entry(link.subject),
+                              topics=[entry(t) for t in link.subject.topics.all()]) for link in links])
+
+
 class CourseListView(generics.ListCreateAPIView):
     serializer_class = CourseSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
@@ -72,6 +86,11 @@ class CourseDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        self.queryset = self.queryset.select_for_update()
+        return super().update(request, *args, **kwargs)
 
     def get_object(self):
         course = super().get_object()
@@ -177,6 +196,10 @@ class LessonListCreateView(generics.ListCreateAPIView):
     serializer_class = LessonSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
     def get_queryset(self):
         course_id = self.kwargs.get('course_id')
         return Lesson.objects.filter(course_id=course_id).order_by('order')
@@ -192,6 +215,10 @@ class LessonListCreateView(generics.ListCreateAPIView):
 
 
 class LessonDetailView(generics.RetrieveUpdateDestroyAPIView):
+    @transaction.atomic
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
     queryset = Lesson.objects.all()
     serializer_class = LessonSerializer
     permission_classes = [permissions.IsAuthenticated]

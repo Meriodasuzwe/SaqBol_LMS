@@ -1,6 +1,55 @@
 from django.contrib import admin
 
 from .models import Category, Course, Lesson, Enrollment, LessonStep, StepProgress, B2BLead, CorporateInvite
+from .models import Program, Subject, ProgramSubject, Topic
+
+
+class CatalogAdmin(admin.ModelAdmin):
+    list_display = ('code', 'title', 'title_kk')
+    search_fields = ('code', 'title', 'title_kk')
+
+    def get_readonly_fields(self, request, obj=None):
+        return ('code',) if obj else ()
+
+
+class ProgramSubjectInline(admin.TabularInline):
+    model = ProgramSubject
+    autocomplete_fields = ('subject',)
+    extra = 0
+
+    def get_formset(self, request, obj=None, **kwargs):
+        formset = super().get_formset(request, obj, **kwargs)
+
+        class LinkedSubjects(formset):
+            def add_fields(self, form, index):
+                super().add_fields(form, index)
+                if form.instance.pk and form.instance.courses.exists():
+                    form.fields['subject'].disabled = True
+
+        return LinkedSubjects
+
+
+@admin.register(Program)
+class ProgramAdmin(CatalogAdmin):
+    inlines = (ProgramSubjectInline,)
+
+
+@admin.register(Subject)
+class SubjectAdmin(CatalogAdmin):
+    pass
+
+
+@admin.register(Topic)
+class TopicAdmin(CatalogAdmin):
+    list_display = ('code', 'subject', 'position', 'title', 'title_kk')
+    list_filter = ('subject',)
+    list_select_related = ('subject',)
+    autocomplete_fields = ('subject',)
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        return fields + ('subject',) if obj and obj.pk and obj.lessons.exists() else fields
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -9,6 +58,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
+    readonly_fields = ('program_subject', 'language')
     # Добавили 'status', чтобы сразу видеть состояние курса
     list_display = ('title', 'teacher', 'category', 'status', 'price', 'created_at') 
     
@@ -23,6 +73,10 @@ class CourseAdmin(admin.ModelAdmin):
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
+    readonly_fields = ('topic',)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ('topic', 'course') if obj and obj.topic_id else ('topic',)
     list_display = ('title', 'course', 'order') 
     list_filter = ('course',) 
     ordering = ('course', 'order') 

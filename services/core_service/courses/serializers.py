@@ -57,7 +57,19 @@ class LessonSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Lesson
-        fields = ['id', 'title', 'order', 'course', 'steps'] 
+        fields = ['id', 'title', 'order', 'course', 'steps', 'topic']
+        read_only_fields = ['course']
+
+    def validate(self, attrs):
+        course_id = self.instance.course_id if self.instance else self.context['view'].kwargs['course_id']
+        if 'course' in self.initial_data and str(self.initial_data['course']) != str(course_id):
+            raise serializers.ValidationError({'course': 'Нельзя переносить раздел в другой курс.'})
+        topic = attrs.get('topic')
+        if topic:
+            course = Course.objects.select_for_update().filter(pk=course_id).first()
+            if not course or not course.program_subject_id or course.program_subject.subject_id != topic.subject_id:
+                raise serializers.ValidationError({'topic': 'Тема не относится к предмету курса.'})
+        return attrs
 
 class CourseSerializer(serializers.ModelSerializer):
     category_title = serializers.ReadOnlyField(source='category.title')
@@ -85,13 +97,33 @@ class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = [
-            'id', 'title', 'description', 
+            'id', 'title', 'description', 'program_subject', 'language',
             'short_description', 'cover_image', 'image_url',
             'price', 'category', 'category_title', 
             'teacher_name', 'lessons', 'progress', 'status',
             'average_rating', 'reviews_count', 
             'is_enrolled', 'modules_count', 'enrolled_students_count' # 🔥 ИЗМЕНЕНИЕ 2: Обновили в fields
         ]
+
+    def validate(self, attrs):
+        if 'program_subject' not in attrs and 'language' not in attrs:
+            return attrs
+        user = self.context['request'].user
+        if user.role not in ('teacher', 'admin') and not user.is_superuser:
+            raise serializers.ValidationError({'program_subject': 'Только для преподавателей.'})
+        link = attrs.get('program_subject', getattr(self.instance, 'program_subject', None))
+        language = attrs.get('language', getattr(self.instance, 'language', ''))
+        if link and not language:
+            raise serializers.ValidationError({'language': 'Укажите язык курса.'})
+        if 'language' in attrs and not language:
+            attrs['language'] = None
+        if self.instance and self.instance.program_subject != link:
+            linked = self.instance.lessons.filter(topic__isnull=False)
+            if link:
+                linked = linked.exclude(topic__subject_id=link.subject_id)
+            if linked.exists():
+                raise serializers.ValidationError({'program_subject': 'Сначала снимите несовместимые темы разделов.'})
+        return attrs
 
     # Метод для подсчета модулей (уроков)
     def get_modules_count(self, obj):
