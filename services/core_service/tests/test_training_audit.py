@@ -467,11 +467,22 @@ def test_control_backend_save_and_read_preserve_nonblank_explanations(training):
         'questions': training.source['questions'],
     }, format='json')
     assert saved.status_code == 201
-    response = training.client.get(f'/quizzes/{training.quiz.id}/')
+    response = training.teacher_client.get(f'/quizzes/{training.quiz.id}/?edit=1')
     assert response.status_code == 200
     expected = {item['question']: item['explanation'] for item in training.source['questions']}
     assert {item['text']: item['explanation'] for item in response.data['questions']} == expected
     assert dict(training.quiz.questions.values_list('text', 'explanation')) == expected
+
+
+def test_training_answers_are_only_available_in_authorized_edit_or_submission(training):
+    for url in ('/quizzes/', f'/quizzes/lesson/{training.lesson.pk}/', f'/quizzes/{training.quiz.pk}/'):
+        for client, suffix in [(training.client, ''), (training.client, '?edit=1'), (training.teacher_client, '')]:
+            response = client.get(url + suffix)
+            assert response.status_code == 200
+            assert b'"explanation"' not in response.content
+            assert b'"is_correct"' not in response.content
+    response = submit(training, fixture_answers(training))
+    assert response.data['explanations'] == dict(training.quiz.questions.values_list('pk', 'explanation'))
 
 
 def test_reproduces_backend_preserving_html_marker_without_sanitizing(training):

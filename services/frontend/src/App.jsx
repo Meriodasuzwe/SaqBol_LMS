@@ -17,6 +17,7 @@ import ForgotPassword from './ForgotPassword';
 import ResetPassword from './ResetPassword';
 import VerifyEmail from './VerifyEmail';
 import CourseList from './CourseList';
+import Learning from './learning/Learning';
 import CourseDetail from './CourseDetail';
 import QuizPage from './QuizPage';
 import ExamPage from './exams/ExamPage';
@@ -42,6 +43,7 @@ import { examReturnState } from './utils/examReturn';
 function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }) {
   const location = useLocation();
   const isLanding = location.pathname === '/';
+  const isLesson = location.pathname.startsWith('/lesson/');
   const isExam = location.pathname === '/exams' || location.pathname.startsWith('/exams/');
   const authState = examReturnState(location.state);
   const afterLogin = <Navigate replace to={authState?.examReturn ?? '/courses'} />;
@@ -79,8 +81,9 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
             } />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:uidb64/:token" element={<ResetPassword />} />
-            <Route path="/courses" element={<CourseList />} />
-            <Route path="/courses/:id" element={<CourseDetail isLoggedIn={isLoggedIn} />} />
+            <Route path="/courses" element={isLoggedIn ? <Learning /> : <CourseList />} />
+            <Route path="/courses/library" element={<CourseList />} />
+            <Route path="/courses/:id" element={<CourseDetail isLoggedIn={isLoggedIn} isAdmin={userRole === 'admin'} />} />
             <Route path="/lesson/:lessonId" element={
               isLoggedIn ? <LessonPage /> : <Navigate to="/login" />
             } />
@@ -147,7 +150,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">{t('footer.col1Title')}</p>
               <ul className="space-y-3 text-sm">
-                <li><Link to="/courses" className="hover:text-white transition-colors">{t('footer.navCatalog')}</Link></li>
+                <li><Link to="/courses/library" className="hover:text-white transition-colors">{t('footer.navCatalog')}</Link></li>
                 <li><Link to="/#tracks" className="hover:text-white transition-colors">{t('footer.navTracks')}</Link></li>
                 <li><Link to="/#features" className="hover:text-white transition-colors">{t('footer.navFeatures')}</Link></li>
                 <li><Link to="/register" state={authState} className="hover:text-white transition-colors">{t('footer.navStart')}</Link></li>
@@ -188,7 +191,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
           </div>
         </div>
       </footer>}
-      {!isExam && !isLanding && <BugReportWidget />}
+      {!isExam && !isLanding && !isLesson && <BugReportWidget />}
     </div>
   );
 }

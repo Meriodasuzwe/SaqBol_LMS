@@ -195,7 +195,7 @@ export default function StudentProfile({user, contact, onPhoto}) {
         <PracticeList {...{progress,copy,c}}/>
         <section>
           <div className="study-heading"><h2>{copy.courses}</h2>
-            <Link to="/courses" className="study-link">{t('footer.navCatalog')} <ArrowRight size={16}/></Link>
+            <Link to="/courses/library" className="study-link">{t('footer.navCatalog')} <ArrowRight size={16}/></Link>
           </div>
           {!courses.data ? <Status section={courses} copy={copy} c={c}/> :
             courses.data.length ? courses.data.map(course=><CourseRow course={course} key={course.id}/>)

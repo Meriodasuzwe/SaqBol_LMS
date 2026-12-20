@@ -167,6 +167,7 @@ class QuizSubmitView(APIView):
             }
         else:
             response_data = calculate_submission_score(question_choices, answers)
+            response_data['explanations'] = {q.pk: q.explanation for q in questions}
             is_correct_by_question = response_data.pop('is_correct_by_question')
         selected_by_question = {answer['question_id']: answer['choice_ids'] for answer in answers}
         result_values = {'score': response_data['score']}

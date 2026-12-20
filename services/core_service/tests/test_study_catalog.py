@@ -111,3 +111,84 @@ def test_builder_catalog_roundtrip_and_access(django_user_model):
     assert client.patch(detail, {'topic': ads['topics'][0]['id']}, format='json').status_code == 200
     old = client.post('/courses/', fields, format='json')
     assert old.status_code == 201 and old.data['program_subject'] is None
+
+
+def test_learning_outline_only_exposes_published_materials_and_own_progress(django_user_model):
+    from courses.models import Category, Enrollment, LessonStep, StepProgress
+    from rest_framework.test import APIClient
+    load()
+    client = APIClient()
+    url = '/courses/learning/'
+    assert client.get(url).status_code in (401, 403)
+    teacher = django_user_model.objects.create_user(username='author', role='teacher')
+    student = django_user_model.objects.create_user(username='learner', role='student')
+    client.force_authenticate(student)
+    link = ProgramSubject.objects.get(subject__code='DB')
+    fields = dict(teacher=teacher, category=Category.objects.create(title='IT'), language='kk')
+    course = Course.objects.create(**fields, title='SQL', program_subject=link, status='published')
+    Course.objects.create(**fields, title='Draft', program_subject=link)
+    Course.objects.create(**fields, title='Legacy', status='published')
+    topic = Topic.objects.get(code='DB-15')
+    lesson = Lesson.objects.create(course=course, topic=topic, title='Forms')
+    Lesson.objects.create(course=course, topic=topic, title='Empty')
+    step = LessonStep.objects.create(lesson=lesson, content='private text')
+    ads, db = client.get(url).json()
+    assert not ads['courses'] and len(db['topics']) == 16
+    assert db['courses'] == [dict(id=course.pk, title='SQL', language='kk', progress=None, open_study=True,
+                                  lessons=[dict(id=lesson.pk, title='Forms', topic=topic.pk)])]
+    Enrollment.objects.create(student=student, course=course)
+    StepProgress.objects.create(student=student, step=step, is_completed=True)
+    # One completed topic out of sixteen, even when the rest are not published.
+    assert client.get(url).json()[1]['courses'][0]['progress'] == 6
+    client.force_authenticate(teacher)
+    assert client.get(url).json()[1]['courses'][0]['progress'] is None
+
+
+def test_free_programme_topic_access_completion_and_admin_edit(django_user_model):
+    from courses.models import Category, Certificate, Enrollment, LessonStep
+    from quizzes.models import Quiz, Question, Choice, Result
+    from rest_framework.test import APIClient
+    load()
+    client = APIClient()
+    admin = django_user_model.objects.create_user(username='editor', role='admin')
+    teacher = django_user_model.objects.create_user(username='author', role='teacher')
+    student = django_user_model.objects.create_user(username='reader', role='student')
+    course = Course.objects.create(teacher=teacher, category=Category.objects.create(title='IT'),
+                                   program_subject=ProgramSubject.objects.get(subject__code='ADS'),
+                                   title='Algorithms', language='ru', status='published')
+    lesson = Lesson.objects.create(course=course, topic=Topic.objects.get(code='ADS-01'), title='Basics')
+    step = LessonStep.objects.create(lesson=lesson, content='Text')
+    quiz = Quiz.objects.create(lesson=lesson, title='Training')
+    question = Question.objects.create(quiz=quiz, text='Q', explanation='Reason')
+    Choice.objects.create(question=question, text='A', is_correct=True)
+    final = LessonStep.objects.create(lesson=lesson, step_type='quiz', scenario_data={'quiz_id': quiz.pk})
+    url = f'/courses/lessons/{lesson.pk}/'
+    edit = f'/courses/steps/{step.pk}/'
+    assert client.get(url).status_code in (401, 403)
+    client.force_authenticate(student)
+    for status, price in [('draft', 0), ('archived', 0), ('published', 10)]:
+        Course.objects.filter(pk=course.pk).update(status=status, price=price)
+        assert client.get(url).status_code == 403
+        assert client.post(edit + 'complete/').status_code == 403
+    Course.objects.filter(pk=course.pk).update(status='published', price=0)
+    assert client.get(url).status_code == 200
+    assert client.patch(edit, {'content': 'no'}).status_code == 403
+    assert not Enrollment.objects.filter(course=course).exists()
+    for _ in range(2):
+        assert client.post(edit + 'complete/').status_code == 200
+    assert Enrollment.objects.filter(course=course, student=student).count() == 1
+    finish = f'/courses/steps/{final.pk}/complete/'
+    Result.objects.create(student=student, quiz=Quiz.objects.create(lesson=lesson, title='Other'), score=100)
+    assert client.post(finish).status_code == 400
+    Result.objects.create(student=student, quiz=quiz, score=70)
+    assert client.post(finish).data['just_completed'] is False
+    assert client.get(f'/courses/{course.pk}/').data['progress'] == 10
+    assert not Certificate.objects.filter(course=course).exists()
+    client.force_authenticate(admin)
+    version = client.get(edit).data['edit_version']
+    assert client.patch(edit, {'expected_version': version, 'content': 'Updated'}, format='json').status_code == 200
+    assert client.get(edit).data['content'] == 'Updated'
+    read = f'/quizzes/lesson/{lesson.pk}/'
+    assert b'"is_correct"' not in client.get(read).content
+    editor = client.get(read + '?edit=1').data[0]['questions'][0]
+    assert editor['explanation'] == 'Reason' and editor['choices'][0]['is_correct']

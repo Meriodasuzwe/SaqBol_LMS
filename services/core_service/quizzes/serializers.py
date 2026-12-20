@@ -6,6 +6,16 @@ from courses.serializers import LessonStepSerializer
 
 # Сериализатор для вариантов ответа
 # ModelSerializer автоматически создает поля на основе модели Choice.
+def can_read_training_key(quiz, context):
+    request = context.get('request')
+    if quiz.mode != Quiz.Mode.TRAINING or not request or request.GET.get('edit') != '1':
+        return False
+    user = request.user
+    return user.is_authenticated and (
+        user.is_superuser or user.role == 'admin' or quiz.lesson.course.teacher_id == user.pk
+    )
+
+
 class ChoiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Choice
@@ -13,17 +23,7 @@ class ChoiceSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
-        request = self.context.get('request')
-        show_answer = False
-        
-        if request and request.user.is_authenticated:
-            if request.user.is_staff:
-                show_answer = True
-            elif hasattr(instance.question.quiz.lesson.course, 'teacher'):
-                if request.user == instance.question.quiz.lesson.course.teacher:
-                    show_answer = True
-
-        if instance.question.quiz.mode == Quiz.Mode.KT_PROFILE or not show_answer:
+        if not can_read_training_key(instance.question.quiz, self.context):
             ret.pop('is_correct', None)
         return ret
 
@@ -38,7 +38,7 @@ class QuestionSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        if instance.quiz.mode == Quiz.Mode.KT_PROFILE:
+        if not can_read_training_key(instance.quiz, self.context):
             data.pop('explanation', None)
         return data
 

@@ -18,6 +18,7 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
     const location  = useLocation();
 
     const { t, i18n } = useTranslation();
+    const learning = ({ru:'Обучение', kk:'Оқу', en:'Learning'})[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || 'Обучение';
     const [theme, setTheme]           = useState(localStorage.getItem('theme') || 'light');
     const [user, setUser]             = useState(null);
     const [dropOpen, setDropOpen]     = useState(false);
@@ -148,16 +149,16 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
 
                     <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
                         <div style={{ width: 32, height: 32, background: '#2563eb', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(37,99,235,0.35)' }}>
-                            <span style={{ color: '#fff', fontWeight: 900, fontSize: 11, letterSpacing: '-0.5px' }}>SQ</span>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 4v16M18 4 9 12l9 8M19 12h1"/></svg>
                         </div>
                         <span style={{ fontWeight: 800, color: themeColors.text, fontSize: 15, letterSpacing: '-0.3px' }}>
-                            SaqBol <span style={{ fontWeight: 400, color: themeColors.textMute }}>Магистратура</span>
+                            Kaz<span style={{color:isDark ? '#83afff' : '#245ce4'}}>Magistr</span>
                         </span>
                     </Link>
 
                     {isLoggedIn && (
                         <nav style={{ alignItems: 'center', gap: 24, marginLeft: 8 }} className="hidden lg:flex">
-                            <NavLink to="/courses" icon={<BookOpen size={14} style={{ opacity: 0.7 }} />}>{t('nav.catalog')}</NavLink>
+                            <NavLink to="/courses" icon={<BookOpen size={14} style={{ opacity: 0.7 }} />}>{learning}</NavLink>
                             <NavLink to="/exams" icon={<ClipboardList size={14} style={{ opacity: 0.7 }} />}>{t('nav.exams')}</NavLink>
                         </nav>
                     )}
@@ -304,7 +305,7 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
                             style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 12, textDecoration: 'none', marginBottom: 2, fontSize: 13, fontWeight: 600, color: isActive('/courses') ? '#3b82f6' : themeColors.text, background: isActive('/courses') ? (isDark ? 'rgba(59,130,246,0.1)' : '#eff6ff') : 'transparent', transition: 'background 0.15s' }}
                             onMouseEnter={e => { if (!isActive('/courses')) e.currentTarget.style.background = themeColors.hover; }}
                             onMouseLeave={e => { if (!isActive('/courses')) e.currentTarget.style.background = 'transparent'; }}>
-                            <BookOpen size={15} style={{ opacity: 0.7 }} />{t('nav.catalog')}
+                            <BookOpen size={15} style={{ opacity: 0.7 }} />{learning}
                         </Link>
 
                         {mobileItems.map(item => (

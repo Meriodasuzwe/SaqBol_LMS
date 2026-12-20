@@ -1,0 +1,94 @@
+.km-study {
+  --line: color-mix(in srgb, currentColor 14%, transparent);
+  --blue: #2258ec;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 64px) 20px 80px;
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .km-study { --blue: #91b5ff; }
+.km-study :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.km-study :is(button, select) { cursor: pointer; }
+.km-study header, .km-course {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.km-study h1, .km-study h2 { font-weight: 750; letter-spacing: -.035em; line-height: 1.15; }
+.km-study h1 { font-size: clamp(26px, 4vw, 44px); }
+.km-study h2 { font-size: 25px; margin: 36px 0 14px; }
+.km-study header a, .km-study li a, .km-study [role=status] button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 42px;
+  width: fit-content;
+}
+.km-study a:hover { text-decoration: underline; }
+.km-program {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 24px 0;
+  font-size: 14px;
+}
+.km-program select {
+  max-width: 100%;
+  background: var(--color-base-100);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 10px;
+}
+.km-subjects { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+.km-subjects button {
+  --ink: #174ac9;
+  --paper: #edf3ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(18px, 2.4vw, 32px);
+  text-align: left;
+  color: #142448;
+  background: var(--paper);
+  border: 2px solid transparent;
+  border-radius: 20px;
+}
+.km-subjects button:nth-child(even) { --paper: #e4f7ef; --ink: #08765e; }
+.km-subjects button:hover { border-color: var(--ink); }
+.km-subjects button[aria-pressed=true] { --paper: #204fe1; --ink: white; color: white; }
+.km-subjects button > span { display: grid; gap: 12px; font-size: 14px; }
+.km-subjects small { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .08em; }
+.km-subjects strong { font-size: clamp(21px, 2vw, 27px); letter-spacing: -.025em; line-height: 1.15; }
+.km-diagram { width: 33%; flex: none; color: var(--ink); }
+.km-study section p, .km-study [role=status] { margin-top: 20px; opacity: .8; }
+.km-course { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.km-course strong { margin-right: auto; }
+.km-course span { font-size: 14px; }
+.km-course progress { display: block; width: 100%; height: 6px; accent-color: var(--blue); }
+.km-study li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 550;
+  font-size: 17px;
+}
+.km-study li small { font: 600 13px/26px monospace; color: var(--blue); }
+@media (max-width: 760px) {
+  .km-subjects { grid-template-columns: 1fr; gap: 12px; }
+  .km-subjects button > span { gap: 6px; }
+  .km-diagram { width: min(28%, 110px); }
+  .km-study li { grid-template-columns: 62px 1fr; font-size: 16px; }
+  .km-program { margin: 16px 0; }
+  .km-program select { width: 100%; }
+  .km-study header a { font-size: 14px; }
+}

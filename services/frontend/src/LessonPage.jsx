@@ -1,25 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import api from './api';
-import { 
-    ChevronLeft, 
-    Check, 
-    PlayCircle, 
-    HelpCircle, 
-    Code2, 
-    FileText, 
+import {
+    ChevronLeft,
+    Check,
+    PlayCircle,
+    HelpCircle,
+    Code2,
+    FileText,
     ArrowRight,
     ArrowLeft,
     Award,
-    Lock
+    List, ChevronDown, Lock
 } from 'lucide-react';
 
+import './lesson.css';
+import BugReportWidget from './BugReportWidget';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
-import PythonEditor from './PythonEditor'; 
+import PythonEditor from './PythonEditor';
 import { sanitizeRichHtml } from './utils/sanitizeHtml';
 
 const renderMath = (html) => {
@@ -46,14 +48,23 @@ function LessonPage() {
     const { lessonId } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
-    const { t } = useTranslation(); 
-    
+    const { t, i18n } = useTranslation();
+    const menu = useRef(null);
+    const [outline, stepLabel, completed] = ({
+        kk: ['Курс мазмұны', 'Қадам', 'Аяқталды'],
+        en: ['Course outline', 'Step', 'Completed'],
+    })[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || ['Содержание курса', 'Шаг', 'Пройдено'];
+
     const [lesson, setLesson] = useState(null);
     const [courseLessons, setCourseLessons] = useState([]);
     const [course, setCourse] = useState(null);
     const [loading, setLoading] = useState(true);
     const [activeStepIndex, setActiveStepIndex] = useState(0);
     const [showCompletionModal, setShowCompletionModal] = useState(false);
+
+    useEffect(() => {
+        if (menu.current) menu.current.open = window.matchMedia('(min-width: 960px)').matches;
+    }, [loading, lessonId]);
 
     const getYoutubeEmbedUrl = (url) => {
         if (!url) return null;
@@ -73,10 +84,10 @@ function LessonPage() {
             try {
                 const lessonRes = await api.get(`courses/lessons/${lessonId}/`);
                 setLesson(lessonRes.data);
-                
+
                 const searchParams = new URLSearchParams(location.search);
                 const targetStepId = searchParams.get('step');
-                
+
                 if (targetStepId && lessonRes.data.steps) {
                     const stepIndex = lessonRes.data.steps.findIndex(step => step.id === parseInt(targetStepId));
                     if (stepIndex !== -1) {
@@ -109,10 +120,10 @@ function LessonPage() {
     const handleStepComplete = async (score = 10) => {
         if (!lesson || !lesson.steps || lesson.steps.length === 0) return;
         const currentStep = lesson.steps[activeStepIndex];
-        
+
         try {
             const res = await api.post(`courses/steps/${currentStep.id}/complete/`, { score });
-            
+
             setLesson(prevLesson => {
                 const updatedSteps = [...prevLesson.steps];
                 updatedSteps[activeStepIndex] = { ...updatedSteps[activeStepIndex], is_completed: true };
@@ -128,9 +139,9 @@ function LessonPage() {
 
             if (res.data?.just_completed) {
                 setShowCompletionModal(true);
-                return; 
+                return;
             }
-            
+
             const currentIndexInCourse = courseLessons.findIndex(l => l.id === lesson.id);
             const nextLessonObj = currentIndexInCourse < courseLessons.length - 1 ? courseLessons[currentIndexInCourse + 1] : null;
 
@@ -140,7 +151,9 @@ function LessonPage() {
                 window.history.replaceState(null, '', `/lesson/${lessonId}?step=${nextStepId}`);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                if (nextLessonObj) {
+                if (course?.program_subject) {
+                    navigate(`/courses/${lesson.course}`);
+                } else if (nextLessonObj) {
                     toast.success(t('builder.toasts.simEnd', 'Раздел завершен! Переходим к следующему.'));
                     setTimeout(() => {
                         navigate(`/lesson/${nextLessonObj.id}`);
@@ -148,7 +161,7 @@ function LessonPage() {
                 } else {
                     toast.success(t('builder.toasts.simCongrat', 'Поздравляем! Вы завершили курс.'));
                     setTimeout(() => {
-                        navigate(`/course/${lesson.course}`);
+                        navigate(`/courses/${lesson.course}`);
                     }, 1500);
                 }
             }
@@ -176,10 +189,11 @@ function LessonPage() {
 
     // 🔥 ИДЕАЛЬНАЯ И БЕЗОПАСНАЯ ЛОГИКА БЛОКИРОВКИ 🔥
     const isModuleLocked = (idx) => {
+        if (course?.open_study) return false;
         // 1. Блокируем ТОЛЬКО последний урок
         if (idx !== courseLessons.length - 1) return false;
-        if (courseLessons.length <= 1) return false; 
-        
+        if (courseLessons.length <= 1) return false;
+
         // 2. Если юзер УЖЕ находится в этом уроке, замок не ставим
         if (lesson?.id === courseLessons[idx].id) return false;
 
@@ -188,10 +202,10 @@ function LessonPage() {
         if (prevLesson && typeof prevLesson.is_completed !== 'undefined') {
             return !prevLesson.is_completed;
         }
-        
+
         // 4. Резервная защита: если бэкенд не вернул is_completed, не блочим наглухо!
         // Требуем лишь половину общего прогресса, чтобы избежать вечной блокировки.
-        return (course?.progress || 0) < 50; 
+        return (course?.progress || 0) < 50;
     };
 
     if (loading) return (
@@ -204,270 +218,220 @@ function LessonPage() {
 
     const currentStep = lesson.steps && lesson.steps.length > 0 ? lesson.steps[activeStepIndex] : null;
     const isLastLessonInCourse = courseLessons.findIndex(l => l.id === lesson.id) === courseLessons.length - 1;
+    const topicAction = ({
+        kk: 'Бағдарламаға оралу', en: 'Back to programme',
+    })[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || 'К программе';
+
+    const lessonIndex = courseLessons.findIndex(item => item.id === lesson.id);
+    const steps = lesson.steps || [];
+    const heading = currentStep?.title || lesson.title;
+    const selectStep = (index) => {
+        handleTabClick(index, steps[index].id);
+        if (window.matchMedia('(max-width: 959px)').matches) menu.current.open = false;
+        window.scrollTo(0, 0);
+    };
 
     return (
-        <div className="min-h-screen bg-base-200 flex justify-center pb-20 font-sans text-base-content transition-colors duration-200">
-            <div className="flex w-full max-w-7xl mx-auto pt-8 px-6 lg:px-8 gap-12 relative">
-                
-                {/* ── ЛЕВЫЙ САЙДБАР ── */}
-                <aside className="hidden lg:flex flex-col w-[300px] shrink-0">
-                    <button 
-                        onClick={() => navigate(`/course/${lesson.course}`)}
-                        className="text-[11px] font-black uppercase tracking-widest text-base-content/50 hover:text-base-content mb-8 flex items-center gap-2 transition-all group"
-                    >
-                        <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-                        {t('lesson.backToCourse', 'Вернуться к курсу')}
-                    </button>
-                    
-                    <div className="bg-base-100 rounded-2xl border border-base-300 shadow-sm overflow-hidden sticky top-8 transition-colors duration-200">
-                        <div className="p-6 border-b border-base-200">
-                            <h2 className="font-black text-sm uppercase tracking-tight text-base-content leading-tight mb-4">
-                                {course?.title}
-                            </h2>
-                            {course && (
-                                <div className="space-y-2">
-                                    <div className="flex justify-between text-[10px] font-bold text-base-content/50 uppercase tracking-widest">
-                                        <span>{t('lesson.progress', 'Прогресс')}</span>
-                                        <span className="text-blue-600 dark:text-blue-400">{course?.progress || 0}%</span>
-                                    </div>
-                                    <div className="h-1.5 w-full bg-base-300 rounded-full overflow-hidden">
-                                        <div
-                                            className="h-full bg-blue-600 transition-all duration-500"
-                                            style={{ width: `${course?.progress || 0}%` }}
-                                        ></div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        <nav className="p-2 overflow-y-auto max-h-[50vh]">
-                            {courseLessons.map((l, idx) => {
-                                const isActiveLesson = lesson.id === l.id;
-                                const isLocked = !isActiveLesson && isModuleLocked(idx);
-
-                                if (isLocked) {
-                                    return (
-                                        <div 
-                                            key={l.id}
-                                            onClick={() => toast.info(t('lesson.lockedModuleToast', 'Пройдите предыдущие модули, чтобы открыть финальное тестирование'))}
-                                            className="flex items-center gap-4 p-3 rounded-xl transition-all cursor-not-allowed opacity-60 bg-base-100 hover:bg-base-200/50"
-                                        >
-                                            <span className="text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border border-base-300 bg-base-200 text-base-content/40">
-                                                <Lock size={10} />
-                                            </span>
-                                            <span className="text-xs font-bold truncate text-base-content/50">{l.title}</span>
-                                        </div>
-                                    );
-                                }
-
-                                return (
-                                    <Link 
-                                        key={l.id}
-                                        to={`/lesson/${l.id}`}
-                                        className={`flex items-center gap-4 p-3 rounded-xl transition-all
-                                            ${isActiveLesson
-                                                ? 'bg-blue-600 text-white shadow-md shadow-blue-900/20'
-                                                : 'hover:bg-base-200 text-base-content/80 hover:text-base-content'
-                                            }`}
-                                    >
-                                        <span className={`text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full border
-                                            ${isActiveLesson ? 'border-white/30' : 'border-base-300 text-base-content/50'}`}>
-                                            {idx + 1}
-                                        </span>
-                                        <span className="text-xs font-bold truncate">{l.title}</span>
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </div>
-                </aside>
-
-                {/* ── ЦЕНТРАЛЬНЫЙ КОНТЕНТ ── */}
-                <main className="flex-1 max-w-4xl">
-                    <header className="mb-8">
-                        <div className="flex items-center gap-3 mb-2">
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-base-content/50">
-                                {t('lesson.lessonLabel', 'Урок')} {courseLessons.findIndex(l => l.id === lesson.id) + 1}
-                            </span>
-                            <div className="h-px flex-1 bg-base-300"></div>
-                        </div>
-                        <h1 className="text-3xl font-black text-base-content tracking-tight leading-tight">{lesson.title}</h1>
-                    </header>
-
-                    <div className="bg-base-100 rounded-3xl border border-base-300 shadow-sm overflow-hidden flex flex-col min-h-[600px] transition-colors duration-200">
-                        
-                        <div className="bg-base-200/50 border-b border-base-300 px-6 py-4 flex items-center gap-3 overflow-x-auto">
-                            {lesson.steps?.map((step, index) => {
-                                const isActive  = index === activeStepIndex;
-                                const isPassed  = step.is_completed;
-                                return (
-                                    <button 
-                                        key={step.id}
-                                        onClick={() => handleTabClick(index, step.id)} 
-                                        className={`w-10 h-10 shrink-0 flex items-center justify-center rounded-xl transition-all duration-200 border-2
-                                            ${isActive
-                                                ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-900/20 scale-105'
-                                                : isPassed
-                                                    ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800/50 text-emerald-600 dark:text-emerald-400'
-                                                    : 'bg-base-100 border-base-200 text-base-content/30 hover:border-base-300 hover:text-base-content/60'
-                                            }`}
-                                        title={step.title}
-                                    >
-                                        {getStepIcon(step.step_type, isPassed, isActive)}
+        <div className="km-lesson">
+            <aside>
+                <Link className="kl-return" to={`/courses/${lesson.course}`}>
+                    <ChevronLeft size={18} />{t('lesson.backToCourse')}
+                </Link>
+                <details ref={menu}>
+                    <summary><List size={18} />{outline}<ChevronDown size={17}/></summary>
+                    {course && <div className="kl-course">
+                        <strong>{course.title}</strong>
+                        <div>{t('lesson.progress')} <span>{course.progress ?? 0}%</span></div>
+                        <progress aria-label={t('lesson.progress')} value={course.progress ?? 0} max="100"/>
+                    </div>}
+                    <nav aria-label={outline}>
+                        {courseLessons.map((item, index) => {
+                            const active = item.id === lesson.id;
+                            const locked = isModuleLocked(index);
+                            const entry = <>
+                                <span className="kl-node">{locked ? <Lock size={13}/> : item.is_completed ?
+                                    <Check size={15} aria-label={completed}/> : index + 1}</span>
+                                {item.title}
+                            </>;
+                            return <div key={item.id} className="kl-unit">
+                                {locked ? <button className="kl-locked" aria-disabled="true"
+                                    onClick={() => toast.info(t('lesson.lockedModuleToast'))}>{entry}</button> :
+                                    <Link to={`/lesson/${item.id}`} aria-current={active ? 'page' : undefined}>{entry}</Link>}
+                                {active && steps.map((step, i) => (
+                                    <button key={step.id} className="kl-step" aria-current={i === activeStepIndex ? 'step' : undefined}
+                                        onClick={() => selectStep(i)}>
+                                        {getStepIcon(step.step_type, step.is_completed, i === activeStepIndex)}
+                                        {step.title || `${stepLabel} ${i+1}`}
+                                        {step.is_completed && <span className="sr-only">{completed}</span>}
                                     </button>
-                                );
-                            })}
-                        </div>
+                                ))}
+                            </div>;
+                        })}
+                    </nav>
+                </details>
+            </aside>
+            <section className="kl-reader">
+                {currentStep && <div className="kl-track">
+                    <span>{stepLabel} {activeStepIndex+1} / {steps.length}</span>
+                    <div>{steps.map((step,i) => (
+                        <button key={step.id} onClick={() => selectStep(i)}
+                            aria-label={`${stepLabel} ${i+1}. ${step.title || ''}${step.is_completed ? '. '+completed : ''}`}
+                            title={step.title} data-done={step.is_completed}
+                            aria-current={i === activeStepIndex ? 'step' : undefined}/>
+                    ))}</div>
+                </div>}
+                <header>
+                    <h1 aria-live="polite">{heading}</h1>
+                    {heading !== lesson.title && <p>{lessonIndex >= 0 && <>{t('lesson.lessonLabel')} {lessonIndex+1} · </>}{lesson.title}</p>}
+                </header>
+                <div>
+                <div className="flex-1 flex flex-col">
+                    {currentStep ? (
+                        <div className="kl-content">
 
-                        <div className="flex-1 flex flex-col">
-                            {currentStep ? (
-                                <div className="animate-in fade-in duration-500">
-                                    
-                                    {(currentStep.step_type === 'video_url' || currentStep.step_type === 'video_file') && (
-                                        <div className="bg-black aspect-video w-full overflow-hidden">
-                                            {currentStep.step_type === 'video_url' ? (
-                                                <iframe src={getYoutubeEmbedUrl(currentStep.content)} className="w-full h-full" frameBorder="0" allowFullScreen></iframe>
-                                            ) : (
-                                                <video src={currentStep.file} controls className="w-full h-full" />
-                                            )}
-                                        </div>
-                                    )}
-
-                                    <div className="p-8 sm:p-12">
-                                        {currentStep.title && (
-                                            <h2 className="text-2xl font-black text-base-content mb-6">{currentStep.title}</h2>
-                                        )}
-
-                                        <div className="text-base-content/80">
-                                            {currentStep.step_type === 'interactive_code' ? (
-                                                <div className="rounded-xl overflow-hidden border border-base-300 dark:border-slate-700">
-                                                    <PythonEditor stepData={currentStep} onSuccess={() => handleStepComplete(20)} />
-                                                </div>
-                                            ) : currentStep.step_type === 'quiz' ? (
-                                                <div className="text-center py-16 bg-base-200 rounded-2xl border border-dashed border-base-300">
-                                                    <div className={`w-16 h-16 rounded-full shadow-sm flex items-center justify-center mx-auto mb-6 ${currentStep.is_completed ? 'bg-emerald-50 dark:bg-emerald-900/30' : 'bg-blue-50 dark:bg-blue-900/30'}`}>
-                                                        {currentStep.is_completed ? (
-                                                            <Check className="text-emerald-600 dark:text-emerald-400" size={32} />
-                                                        ) : (
-                                                            <HelpCircle className="text-blue-600 dark:text-blue-400" size={32} />
-                                                        )}
-                                                    </div>
-                                                    <h3 className="text-xl font-black mb-2 text-base-content">
-                                                        {currentStep.is_completed ? t('lesson.quizPassed', 'Тест пройден!') : t('lesson.quizTitle', 'Проверка знаний')}
-                                                    </h3>
-                                                    <p className="text-base-content/60 text-sm mb-8 max-w-xs mx-auto">
-                                                        {currentStep.is_completed 
-                                                            ? t('lesson.quizPassedDesc', 'Вы успешно сдали тест. Нажмите кнопку ниже, чтобы перейти к следующему этапу.') 
-                                                            : t('lesson.quizDesc', 'Пройдите тест по материалам урока, чтобы разблокировать следующий модуль.')}
-                                                    </p>
-                                                    
-                                                    <div className="flex flex-col items-center gap-4">
-                                                        {/* Кнопка сдачи теста (пропадает, если уже сдал) */}
-                                                        {!currentStep.is_completed && (
-                                                            <Link 
-                                                                to={`/quiz/lesson/${lesson.id}?quiz_id=${currentStep.scenario_data?.quiz_id || ''}`} 
-                                                                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20"
-                                                            >
-                                                                {t('lesson.startQuiz', 'Начать тест')} <ArrowRight size={18} />
-                                                            </Link>
-                                                        )}
-
-                                                        {/* 🔥 ЖЕСТКО ЗАБЛОКИРОВАННАЯ КНОПКА ЗАВЕРШЕНИЯ 🔥 */}
-                                                        <button 
-                                                            onClick={() => handleStepComplete(10)}
-                                                            disabled={!currentStep.is_completed}
-                                                            className={`inline-flex items-center gap-2 px-8 py-3 rounded-xl font-bold transition-all ${
-                                                                currentStep.is_completed 
-                                                                    ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20 cursor-pointer" 
-                                                                    : "bg-base-200 text-base-content/40 cursor-not-allowed border border-base-300"
-                                                            }`}
-                                                        >
-                                                            {activeStepIndex < lesson.steps.length - 1 ? (
-                                                                <>{t('lesson.nextStep', 'Следующий шаг')} <ArrowRight size={18} /></>
-                                                            ) : !isLastLessonInCourse ? (
-                                                                <>{t('lesson.finishSection', 'Завершить раздел')} <Check size={18} /></>
-                                                            ) : (
-                                                                <>{t('lesson.finishCourse', 'Завершить курс')} <Award size={18} /></>
-                                                            )}
-                                                        </button>
-                                                        
-                                                        {!currentStep.is_completed && (
-                                                            <p className="text-[10px] text-base-content/40 uppercase tracking-widest text-center mt-[-8px]">
-                                                                {t('lesson.passQuizToUnlock', 'Сдайте тест, чтобы разблокировать кнопку')}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div
-                                                    className="prose prose-sm sm:prose-base max-w-none prose-headings:font-black prose-img:rounded-2xl dark:prose-invert prose-a:text-blue-600 hover:prose-a:text-blue-500"
-                                                    dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(renderMath(currentStep.content)) }}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="flex-1 flex items-center justify-center text-base-content/30 italic">
-                                    {t('lesson.emptyContent', 'Контент шага пуст')}
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Стандартный подвал для текста и видео */}
-                        {currentStep && !['quiz', 'interactive_code'].includes(currentStep.step_type) && (
-                            <div className="p-6 bg-base-200/50 border-t border-base-300 flex items-center justify-between mt-auto">
-                                {activeStepIndex > 0 ? (
-                                    <button onClick={() => {
-                                        setActiveStepIndex(activeStepIndex - 1); 
-                                        window.history.replaceState(null, '', `/lesson/${lessonId}?step=${lesson.steps[activeStepIndex - 1].id}`);
-                                        window.scrollTo(0, 0);
-                                    }}
-                                        className="flex items-center gap-2 text-xs font-bold text-base-content/50 hover:text-base-content transition-colors uppercase tracking-widest"
-                                    >
-                                        <ArrowLeft size={16} /> {t('lesson.back', 'Назад')}
-                                    </button>
-                                ) : <div />}
-
-                                <button 
-                                    onClick={() => handleStepComplete(10)}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-blue-900/20 ml-auto"
-                                >
-                                    {activeStepIndex < lesson.steps.length - 1 ? (
-                                        <>{t('lesson.nextStep', 'Следующий шаг')} <ArrowRight size={18} /></>
-                                    ) : !isLastLessonInCourse ? (
-                                        <>{t('lesson.finishSection', 'Завершить раздел')} <Check size={18} /></>
+                            {(currentStep.step_type === 'video_url' || currentStep.step_type === 'video_file') && (
+                                <div className="bg-black aspect-video w-full overflow-hidden">
+                                    {currentStep.step_type === 'video_url' ? (
+                                        <iframe title={heading} src={getYoutubeEmbedUrl(currentStep.content)} className="w-full h-full" frameBorder="0" allowFullScreen></iframe>
                                     ) : (
-                                        <>{t('lesson.finishCourse', 'Завершить курс')} <Award size={18} /></>
+                                        <video src={currentStep.file} controls className="w-full h-full" />
                                     )}
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </main>
+                                </div>
+                            )}
 
+                            <div>
+                                <div>
+                                    {currentStep.step_type === 'interactive_code' ? (
+                                        <div className="rounded-xl overflow-hidden border border-base-300 dark:border-slate-700">
+                                            <PythonEditor stepData={currentStep} onSuccess={() => handleStepComplete(20)} />
+                                        </div>
+                                    ) : currentStep.step_type === 'quiz' ? (
+                                        <div className="text-center py-8">
+                                            <div className={`w-16 h-16 rounded-full shadow-sm flex items-center justify-center mx-auto mb-6 ${currentStep.is_completed ? 'bg-emerald-50 dark:bg-emerald-900/30' : 'bg-blue-50 dark:bg-blue-900/30'}`}>
+                                                {currentStep.is_completed ? (
+                                                    <Check className="text-emerald-600 dark:text-emerald-400" size={32} />
+                                                ) : (
+                                                    <HelpCircle className="text-blue-600 dark:text-blue-400" size={32} />
+                                                )}
+                                            </div>
+                                            <h3 className="text-xl font-black mb-2 text-base-content">
+                                                {currentStep.is_completed ? t('lesson.quizPassed', 'Тест пройден!') : t('lesson.quizTitle', 'Проверка знаний')}
+                                            </h3>
+                                            <p className="text-base-content/60 text-sm mb-8 max-w-xs mx-auto">
+                                                {currentStep.is_completed
+                                                    ? t('lesson.quizPassedDesc', 'Вы успешно сдали тест. Нажмите кнопку ниже, чтобы перейти к следующему этапу.')
+                                                    : t('lesson.quizDesc', 'Пройдите тест по материалам урока, чтобы разблокировать следующий модуль.')}
+                                            </p>
+
+                                            <div className="flex flex-col items-center gap-4">
+                                                {/* Кнопка сдачи теста (пропадает, если уже сдал) */}
+                                                {!currentStep.is_completed && (
+                                                    <Link
+                                                        to={`/quiz/lesson/${lesson.id}?quiz_id=${currentStep.scenario_data?.quiz_id || ''}`}
+                                                        className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20"
+                                                    >
+                                                        {t('lesson.startQuiz', 'Начать тест')} <ArrowRight size={18} />
+                                                    </Link>
+                                                )}
+
+                                                {/* 🔥 ЖЕСТКО ЗАБЛОКИРОВАННАЯ КНОПКА ЗАВЕРШЕНИЯ 🔥 */}
+                                                <button
+                                                    onClick={() => handleStepComplete(10)}
+                                                    disabled={!currentStep.is_completed}
+                                                    className={`inline-flex items-center gap-2 px-8 py-3 rounded-xl font-bold transition-all ${
+                                                        currentStep.is_completed
+                                                            ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20 cursor-pointer"
+                                                            : "bg-base-200 text-base-content/40 cursor-not-allowed border border-base-300"
+                                                    }`}
+                                                >
+                                                    {activeStepIndex < lesson.steps.length - 1 ? (
+                                                        <>{t('lesson.nextStep', 'Следующий шаг')} <ArrowRight size={18} /></>
+                                                    ) : course?.program_subject ? (
+                                                        <>{topicAction} <ArrowRight size={18} /></>
+                                                    ) : !isLastLessonInCourse ? (
+                                                        <>{t('lesson.finishSection', 'Завершить раздел')} <Check size={18} /></>
+                                                    ) : (
+                                                        <>{t('lesson.finishCourse', 'Завершить курс')} <Award size={18} /></>
+                                                    )}
+                                                </button>
+
+                                                {!currentStep.is_completed && (
+                                                    <p className="text-[10px] text-base-content/40 uppercase tracking-widest text-center mt-[-8px]">
+                                                        {t('lesson.passQuizToUnlock', 'Сдайте тест, чтобы разблокировать кнопку')}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            className="kl-text"
+                                            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(renderMath(currentStep.content)) }}
+                                        />
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex items-center justify-center text-base-content/30 italic">
+                            {t('lesson.emptyContent', 'Контент шага пуст')}
+                        </div>
+                    )}
+                </div>
+
+                {/* Стандартный подвал для текста и видео */}
+                {currentStep && !['quiz', 'interactive_code'].includes(currentStep.step_type) && (
+                    <div className="kl-actions">
+                        {activeStepIndex > 0 ? (
+                            <button onClick={() => {
+                                setActiveStepIndex(activeStepIndex - 1);
+                                window.history.replaceState(null, '', `/lesson/${lessonId}?step=${lesson.steps[activeStepIndex - 1].id}`);
+                                window.scrollTo(0, 0);
+                            }}
+                                className="flex items-center gap-2 text-xs font-bold text-base-content/50 hover:text-base-content transition-colors uppercase tracking-widest"
+                            >
+                                <ArrowLeft size={16} /> {t('lesson.back', 'Назад')}
+                            </button>
+                        ) : <div />}
+
+                        <button
+                            onClick={() => handleStepComplete(10)}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all shadow-lg shadow-blue-900/20 ml-auto"
+                        >
+                            {activeStepIndex < lesson.steps.length - 1 ? (
+                                <>{t('lesson.nextStep', 'Следующий шаг')} <ArrowRight size={18} /></>
+                            ) : course?.program_subject ? (
+                                <>{topicAction} <ArrowRight size={18} /></>
+                            ) : !isLastLessonInCourse ? (
+                                <>{t('lesson.finishSection', 'Завершить раздел')} <Check size={18} /></>
+                            ) : (
+                                <>{t('lesson.finishCourse', 'Завершить курс')} <Award size={18} /></>
+                            )}
+                        </button>
+                    </div>
+                )}
+            </div>
+                <div className="kl-feedback"><BugReportWidget /></div>
+            </section>
                 {/* Модалка завершения курса */}
                 {showCompletionModal && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-base-300/80 backdrop-blur-md animate-in fade-in duration-300">
                     <div className="bg-base-100 rounded-3xl p-8 max-w-sm w-full shadow-2xl text-center relative animate-in zoom-in-95 duration-300">
-                        <div className="w-24 h-24 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-amber-500/30">
+                        <div className="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 ">
                             <Award size={48} className="text-white" />
                         </div>
                         <h2 className="text-2xl font-black mb-2 text-base-content">{t('lesson.courseCompletedTitle', 'Курс пройден!')}</h2>
-                        <p className="text-sm text-base-content/60 mb-8">
-                            {t('lesson.courseCompletedDesc', 'Вы проделали отличную работу. Ваш сертификат готов и ждет вас в профиле.')}
-                        </p>
-                        <Link 
-                            to="/profile" 
+                        <p className="mb-6">{course?.title}</p>
+                        <Link
+                            to="/profile"
                             className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-lg shadow-blue-600/20"
                         >
                             {t('lesson.goToProfile', 'Перейти в профиль')} <ArrowRight size={18} />
                         </Link>
-                        <button 
+                        <button
                             onClick={() => {
                                 setShowCompletionModal(false);
-                                navigate(`/course/${lesson.course}`);
-                            }} 
+                                navigate(`/courses/${lesson.course}`);
+                            }}
                             className="mt-4 text-sm text-base-content/50 hover:text-base-content font-medium w-full py-2"
                         >
                             {t('lesson.close', 'Закрыть')}
@@ -476,7 +440,6 @@ function LessonPage() {
                 </div>
             )}
             </div>
-        </div>
     );
 }
 
