@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { getMediaUrl } from './utils/mediaUrl';
 import { getKtQuizCopy } from './ktQuizCopy';
 import StudentProfile from './student/StudentProfile';
+import { StudyFields, useStudyCatalog, classificationError, courseFields } from './CourseBuilder/components/StudyFields';
 import { getExamCopy } from './exams/examCopy';
 
 function Profile() {
@@ -24,6 +25,8 @@ function Profile() {
     const [loading, setLoading] = useState(true);
 
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const catalog = useStudyCatalog(isModalOpen);
+    const [study,setStudy] = useState({});
     const [newCourseTitle, setNewCourseTitle] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("");
     const [isCreating, setIsCreating] = useState(false);
@@ -95,7 +98,8 @@ function Profile() {
         setIsCreating(true);
         try {
             const res = await api.post('courses/', {
-                title: newCourseTitle, description: "Описание...", category: selectedCategory, price: 0
+                title: newCourseTitle, description: "Описание...", category: selectedCategory, price: 0,
+                ...courseFields(study)
             });
             setIsModalOpen(false);
             navigate(`/teacher/course/${res.data.id}/builder`);
@@ -401,7 +405,7 @@ function Profile() {
                                 <h3 className="text-lg font-bold">
                                     {t('profile.manageCourses') || 'Мои созданные курсы'}
                                 </h3>
-                                <button onClick={() => setIsModalOpen(true)}
+                                <button onClick={() => { setStudy({}); setIsModalOpen(true); }}
                                     className="btn btn-sm rounded-md shadow-sm bg-blue-600 hover:bg-blue-700 text-white border-0">
                                     {t('profile.createCourseBtn') || 'Создать курс'}
                                 </button>
@@ -597,7 +601,7 @@ function Profile() {
             {/* Модалка создания курса */}
             {isModalOpen && isTeacher && (
                 <div className="fixed inset-0 bg-base-300/50 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-                     <div className="bg-base-100 rounded-2xl shadow-xl border border-base-200 w-full max-w-md p-6">
+                     <div className="bg-base-100 rounded-2xl shadow-xl border border-base-200 w-full max-w-md p-6 max-h-[92dvh] overflow-y-auto">
                         <h3 className="font-bold text-lg mb-4">{t('profile.newCourseModalTitle') || 'Новый курс'}</h3>
                         <div className="space-y-4">
                             <div>
@@ -612,10 +616,11 @@ function Profile() {
                                     ))}
                                 </select>
                             </div>
+                            <StudyFields catalog={catalog} value={study} change={setStudy}/>
                         </div>
                         <div className="flex justify-end gap-3 mt-8">
                             <button className="btn btn-sm btn-ghost" onClick={() => setIsModalOpen(false)}>{t('profile.cancelBtn') || 'Отмена'}</button>
-                            <button className={`btn btn-sm bg-blue-600 text-white border-0 ${isCreating ? 'loading' : ''}`} onClick={handleCreateCourse} disabled={isCreating || !newCourseTitle}>
+                            <button className={`btn btn-sm bg-blue-600 text-white border-0 ${isCreating ? 'loading' : ''}`} onClick={handleCreateCourse} disabled={isCreating || !newCourseTitle.trim() || !!classificationError(catalog,study)}>
                                 {t('profile.createBtn') || 'Создать'}
                             </button>
                         </div>

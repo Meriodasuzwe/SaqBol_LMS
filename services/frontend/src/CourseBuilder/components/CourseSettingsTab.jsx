@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'; // ✅ Подключили i18n
 import { Save, ImagePlus, X, FileText } from 'lucide-react';
 import TiptapEditor from './TiptapEditor'; 
 
-const CourseSettingsTab = ({ courseData, setCourseData, onSave, loading }) => {
+const CourseSettingsTab = ({ courseData, setCourseData, onSave, loading, invalid, children }) => {
     const { t } = useTranslation(); // ✅ Инициализация
     const fileInputRef = useRef(null);
     const [previewUrl, setPreviewUrl] = useState(courseData.image || courseData.cover_image || null);
@@ -94,6 +94,7 @@ const CourseSettingsTab = ({ courseData, setCourseData, onSave, loading }) => {
                         />
                     </div>
 
+                    {children}
                     {/* ОПИСАНИЕ */}
                     <div>
                         <div className="px-6 py-4 border-b border-base-200 bg-base-200/50 flex items-center gap-3 rounded-t-2xl border border-b-0">
@@ -128,7 +129,7 @@ const CourseSettingsTab = ({ courseData, setCourseData, onSave, loading }) => {
                         <button 
                             className="bg-blue-600 text-white px-8 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 disabled:opacity-70 disabled:pointer-events-none w-full sm:w-auto" 
                             onClick={onSave} 
-                            disabled={loading}
+                            disabled={loading || invalid}
                         >
                             {loading ? (
                                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
