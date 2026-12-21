@@ -51,7 +51,10 @@ def main():
             "courses/management/__init__.py",
             "courses/management/commands/__init__.py",
             "courses/management/commands/load_m094_catalog.py",
+            "courses/management/commands/export_lessons.py",
+            "courses/management/commands/import_lessons.py",
             "tests/test_study_catalog.py",
+            "tests/test_lesson_package.py",
             "quizzes/grading.py",
             "quizzes/management/__init__.py",
             "quizzes/management/commands/__init__.py",
@@ -128,6 +131,7 @@ def main():
               ["tests/test_exam_source_configuration.py"] if "--exam-source-config-only" in sys.argv else ["tests/test_exam_bank_start.py"] if "--exam-bank-start-only" in sys.argv else ["tests/test_exam_bank_selection.py"] if "--exam-bank-only" in sys.argv else ["tests/test_text_step_version.py"] if "--text-step-only" in sys.argv else [
             "tests/test_training_audit.py", "tests/test_sql_selection_fixture.py",
             "tests/test_study_catalog.py",
+            "tests/test_lesson_package.py",
             "tests/test_quiz_workflows.py",
             "tests/test_builder_atomic_save.py",
             "tests/test_text_step_version.py",
