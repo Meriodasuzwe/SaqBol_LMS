@@ -28,6 +28,7 @@ Object.assign(ru, {
   reviewMistake: 'Разобрать ошибку', reviewSkipped: 'Открыть пропущенный вопрос',
   classifiedExams: 'Попытки с данными о темах', noTopicHistory: 'В этих попытках темы вопросов не сохранены.',
   noTopicErrors: 'В вопросах с известной темой нет ошибок и пропусков.', progressError: 'Не удалось загрузить динамику результатов.',
+  studyTopic: 'Открыть лекцию', returnExam: 'К результату пробника', examDrill: 'Разобрать ошибки', returnLesson: 'К лекции',
   reviewTopics: 'Что повторить', otherTopics: 'Остальные темы для повторения',
   reviewTopicsHint: 'Сначала темы, где вы потеряли больше баллов в этой попытке. Выберите вопрос для разбора.',
 });
@@ -48,6 +49,7 @@ Object.assign(kk, {
   reviewMistake: 'Қатені талдау', reviewSkipped: 'Жауапсыз сұрақты ашу',
   classifiedExams: 'Тақырыптары бар талпыныстар', noTopicHistory: 'Бұл талпыныстарда сұрақ тақырыптары сақталмаған.',
   noTopicErrors: 'Тақырыбы белгілі сұрақтарда қате де, жауапсыз сұрақ та жоқ.', progressError: 'Нәтижелерді жүктеу мүмкін болмады.',
+  studyTopic: 'Дәрісті ашу', returnExam: 'Сынақ нәтижесіне оралу', examDrill: 'Қателермен жұмыс', returnLesson: 'Дәріске оралу',
   reviewTopics: 'Қайталауға арналған тақырыптар', otherTopics: 'Қалған тақырыптар',
   reviewTopicsHint: 'Алдымен осы талпыныста көбірек балл жоғалтқан тақырыптар көрсетілген. Талдау үшін сұрақты таңдаңыз.',
 });
@@ -68,6 +70,7 @@ Object.assign(en, {
   reviewMistake: 'Review mistake', reviewSkipped: 'Review skipped question',
   classifiedExams: 'Attempts with topic data', noTopicHistory: 'These attempts have no saved question topics.',
   noTopicErrors: 'No mistakes or skips on questions with known topics.', progressError: 'Could not load your progress.',
+  studyTopic: 'Open lesson', returnExam: 'Back to exam result', examDrill: 'Practise mistakes', returnLesson: 'Back to lesson',
   reviewTopics: 'What to review', otherTopics: 'Other topics to review',
   reviewTopicsHint: 'Topics where you lost the most points on this attempt come first. Select a question to review it.',
 });

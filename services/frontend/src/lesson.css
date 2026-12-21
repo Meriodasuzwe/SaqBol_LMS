@@ -1,3 +1,17 @@
+.kl-exam-practice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.kl-exam-practice a { font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+.kl-exam-practice button { padding: 10px 14px; background: var(--wash); color: var(--accent); font-weight: 600; border-radius: 9px; cursor: pointer; }
+.kl-exam-practice :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
 .km-lesson {
   --accent: #1b54df;
   --done: #098261;

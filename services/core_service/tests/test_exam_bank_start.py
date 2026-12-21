@@ -179,6 +179,52 @@ PROGRESS = '/exams/progress/'
 PRACTICE = '/exams/practice/'
 
 
+def test_result_links_open_theory_and_practises_only_this_attempt(graph):
+    from django.core.management import call_command
+    from courses.models import Category, Course, Lesson, LessonStep, ProgramSubject, Topic
+
+    client, teacher, student, other = graph
+    call_command('load_m094_catalog')
+    category = Category.objects.create(title='M094')
+    subject = ProgramSubject.objects.get(subject__code='ADS')
+    topic = Topic.objects.get(code='ADS-01')
+
+    def create(language):
+        course = Course.objects.create(category=category, teacher=teacher, program_subject=subject,
+                                       language=language, title='Course', status='published')
+        lesson = Lesson.objects.create(course=course, title='Different title', topic=topic, order=1)
+        LessonStep.objects.create(lesson=lesson, step_type='quiz', order=1)
+        return lesson
+
+    ru, kk = create('ru'), create('kk')
+    step = LessonStep.objects.create(lesson=ru, order=2, step_type='text', content='Theory')
+    url = START + str(start(client).json()['id']) + '/'
+    assert client.get(url + 'result/').status_code == 409
+    client.post(url + 'finish/', {'request_id': str(uuid4()), 'revision': 0, 'answers': []}, format='json')
+    def linked():
+        topics = client.get(url + 'result/').json()['topics_to_review']
+        return [t for t in topics if 'lesson' in t]
+
+    row, = linked()
+    assert row['lesson'] == {'id': ru.pk, 'step_id': step.pk, 'language': 'ru'}
+    assert_redacted(row)
+    assert client.get(f'/courses/lessons/{ru.pk}/').status_code == 200
+    body = {'practice_key': row['practice_key']}
+    questions = client.post(PRACTICE, body, format='json').json()['questions']
+    assert len(questions) == row['remaining_count'] == 3
+    assert all('ADS-01/' in q['text'] for q in questions)
+    client.force_authenticate(other)
+    assert client.post(PRACTICE, body, format='json').status_code == 404
+    client.force_authenticate(student)
+    LessonStep.objects.create(lesson=kk, order=2, step_type='text', content='Theory')
+    assert linked()[0]['lesson']['id'] == kk.pk
+    Course.objects.filter(pk=kk.course_id).update(status='draft')
+    assert linked()[0]['lesson']['id'] == ru.pk
+    Course.objects.filter(pk=ru.course_id).update(price=10)
+    assert linked() == []
+
+
+
 def test_practice_from_progress_is_private_frozen_and_independent_of_exam_scores(graph):
     client, _, student, other = graph
     # Exact quotas force the same bank items to recur with different local IDs.

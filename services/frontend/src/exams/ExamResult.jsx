@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, RotateCcw } from 'lucide-react';
 import { DemoNotice, formatDate } from './ExamPrimitives';
 
 function TopicsToReview({ attempt, topics, c }) {
@@ -13,6 +13,11 @@ function TopicsToReview({ attempt, topics, c }) {
       </div>
       <p className="exam-topic-score"><strong>{topic.earned_points}</strong> / {topic.max_points} {c.points}</p>
       <div className="exam-topic-links">
+        {topic.lesson && <Link className="exam-lesson-link"
+          to={`/lesson/${topic.lesson.id}?step=${topic.lesson.step_id}&exam=${attempt.id}`}
+          aria-label={`${c.studyTopic} · ${topic.title} · ${topic.lesson.language === 'kk' ? 'Қазақша' : 'Русский'}`}>
+          <BookOpen size={16} aria-hidden="true" />{c.studyTopic} · {topic.lesson.language === 'kk' ? 'Қазақша' : 'Русский'}
+        </Link>}
         {topic.questions.map(question => <Link key={question.id}
           to={'/exams/attempts/' + attempt.id + '/review?section=' + section.id + '&question=' + question.id}>
           {c.question} {question.number} · {c[question.answer_state]}
