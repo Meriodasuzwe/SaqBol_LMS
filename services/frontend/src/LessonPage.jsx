@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 
 import './lesson.css';
+import LessonPractice from './exams/LessonPractice';
+
 import BugReportWidget from './BugReportWidget';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -55,6 +57,9 @@ function LessonPage() {
         en: ['Course outline', 'Step', 'Completed'],
     })[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || ['Содержание курса', 'Шаг', 'Пройдено'];
 
+    const exam = new URLSearchParams(location.search).get('exam');
+    const examId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(exam) ? exam : null;
+    const stepUrl = id => `/lesson/${lessonId}?step=${id}${examId ? '&exam=' + examId : ''}`;
     const [lesson, setLesson] = useState(null);
     const [courseLessons, setCourseLessons] = useState([]);
     const [course, setCourse] = useState(null);
@@ -148,7 +153,7 @@ function LessonPage() {
             if (activeStepIndex < lesson.steps.length - 1) {
                 setActiveStepIndex(activeStepIndex + 1);
                 const nextStepId = lesson.steps[activeStepIndex + 1].id;
-                window.history.replaceState(null, '', `/lesson/${lessonId}?step=${nextStepId}`);
+                window.history.replaceState(null, '', stepUrl(nextStepId));
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 if (course?.program_subject) {
@@ -172,7 +177,7 @@ function LessonPage() {
 
     const handleTabClick = (index, stepId) => {
         setActiveStepIndex(index);
-        window.history.replaceState(null, '', `/lesson/${lessonId}?step=${stepId}`);
+        window.history.replaceState(null, '', stepUrl(stepId));
     };
 
     const getStepIcon = (type, isCompleted, isActive) => {
@@ -271,6 +276,8 @@ function LessonPage() {
                 </details>
             </aside>
             <section className="kl-reader">
+                {examId && <LessonPractice key={examId + ':' + lesson.id} examId={examId}
+                    lessonId={lesson.id} language={i18n.resolvedLanguage || i18n.language} />}
                 {currentStep && <div className="kl-track">
                     <span>{stepLabel} {activeStepIndex+1} / {steps.length}</span>
                     <div>{steps.map((step,i) => (

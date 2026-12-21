@@ -1,5 +1,8 @@
 """Strict exam requests and explicitly redacted attempt representations."""
 from django.utils import timezone
+from django.db.models import F
+from courses.models import Lesson
+from .exam_blueprint import VERSION
 from rest_framework import serializers
 from .serializers import SubmissionIdField, SubmissionUUIDField
 from .exam_practice import corrected_refs, practice_key, remaining_practice
@@ -86,8 +89,43 @@ def _topic_breakdown(attempt):
 
 
 def topics_to_review(attempt):
-    return sorted((t for t in _topic_breakdown(attempt).values() if t['questions']),
-                  key=lambda t: t['max_points'] - t['earned_points'], reverse=True)
+    missed = {key: row for key, row in _topic_breakdown(attempt).items() if row['questions']}
+    config = attempt.configuration_snapshot
+    if (missed and config.get('blueprint_version') == VERSION
+            and config.get('program', {}).get('code') == 'M094'):
+        _link_lessons(attempt, missed)
+    return sorted(missed.values(), key=lambda t: t['max_points'] - t['earned_points'], reverse=True)
+
+
+def _link_lessons(attempt, missed):
+    # Match the frozen classification, never a translated title or a live bank row.
+    language = attempt.configuration_snapshot['language']
+    # Order by lesson and step so the first link always starts on theory.
+    lessons = Lesson.objects.filter(
+        course__status='published', course__price=0, course__language__in=['kk', 'ru'],
+        course__program_subject__program__code='M094',
+        course__program_subject__subject_id=F('topic__subject_id'),
+        topic__code__in=[code for _, code in missed],
+        steps__step_type__in=['text', 'video_url'], steps__content__regex=r'\S',
+    ).order_by('order', 'pk', 'steps__order', 'steps__pk').values(
+        'pk', 'topic__code', 'topic__subject__code', 'course__language', 'steps__pk')
+
+    candidates = {}
+    for lesson in sorted(lessons, key=lambda item: item['course__language'] != language):
+        section = {'ADS': 'first_subject', 'DB': 'second_subject'}.get(lesson['topic__subject__code'])
+        key = (section, lesson['topic__code'])
+        if key not in missed or key in candidates:
+            continue
+        candidates[key] = {'id': lesson['pk'], 'language': lesson['course__language'],
+                           'step_id': lesson['steps__pk']}
+    if not candidates:
+        return
+    corrected = corrected_refs([attempt.pk])
+    for key, lesson in candidates.items():
+        row = missed[key]
+        refs = [(str(attempt.pk), q['id']) for q in row['questions']]
+        row.update(lesson=lesson, practice_key=practice_key(refs),
+                   **remaining_practice(refs, corrected))
 
 
 def progress_data(config, attempts):

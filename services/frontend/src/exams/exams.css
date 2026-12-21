@@ -267,6 +267,8 @@
 .exam-topic-score { font-variant-numeric: tabular-nums; align-self: center; }
 .exam-topic-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 18px; }
 .exam-topic-links a, .exam-topics summary { min-height: 44px; color: var(--exam-accent-text); cursor: pointer; font-size: .875rem; font-weight: 600; }
+.exam-topic-links .exam-lesson-link { gap: 7px; padding: 0 12px; background: var(--exam-tint); border-radius: 9px; text-decoration: none; }
+.exam-topic-links .exam-lesson-link:hover { text-decoration: underline; }
 .exam-topic-links a { display: inline-flex; align-items: center; text-decoration: underline; }
 .exam-topics summary { padding-block: 12px; }
 @media (max-width: 540px) {
