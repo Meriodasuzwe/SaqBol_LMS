@@ -97,9 +97,8 @@ def topics_to_review(attempt):
     return sorted(missed.values(), key=lambda t: t['max_points'] - t['earned_points'], reverse=True)
 
 
-def _link_lessons(attempt, missed):
+def _lesson_candidates(language, missed):
     # Match the frozen classification, never a translated title or a live bank row.
-    language = attempt.configuration_snapshot['language']
     # Order by lesson and step so the first link always starts on theory.
     lessons = Lesson.objects.filter(
         course__status='published', course__price=0, course__language__in=['kk', 'ru'],
@@ -118,6 +117,11 @@ def _link_lessons(attempt, missed):
             continue
         candidates[key] = {'id': lesson['pk'], 'language': lesson['course__language'],
                            'step_id': lesson['steps__pk']}
+    return candidates
+
+
+def _link_lessons(attempt, missed):
+    candidates = _lesson_candidates(attempt.configuration_snapshot['language'], missed)
     if not candidates:
         return
     corrected = corrected_refs([attempt.pk])
@@ -169,7 +173,19 @@ def progress_data(config, attempts):
             if error or not row['affected_attempts']:
                 row.update(review_attempt_id=str(attempt.pk), question_id=(error or issues[0])['id'])
     corrected = corrected_refs([item['id'] for item in series]) if practice else set()
+    candidates = {}
+    if practice and config.get('program', {}).get('code') == 'M094':
+        candidates = _lesson_candidates(config['language'], {
+            (section, code) for version, section, code in practice if version == VERSION})
     for key, refs in practice.items():
+        version, section, code = key
+        lesson = candidates.get((section, code)) if version == VERSION else None
+        if lesson:
+            # A later attempt can already be corrected. Link to one with work left.
+            outstanding = {aid for aid, qid in refs.values() if (aid, qid) not in corrected}
+            if outstanding:
+                latest = next(item['id'] for item in reversed(series) if item['id'] in outstanding)
+                totals[key]['study'] = dict(**lesson, attempt_id=latest)
         totals[key].update(practice_key=practice_key(refs.values()), practice_count=len(refs),
                            **remaining_practice(refs.values(), corrected))
     topics = sorted(
