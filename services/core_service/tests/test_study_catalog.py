@@ -135,7 +135,24 @@ def test_learning_outline_only_exposes_published_materials_and_own_progress(djan
     ads, db = client.get(url).json()
     assert not ads['courses'] and len(db['topics']) == 16
     assert db['courses'] == [dict(id=course.pk, title='SQL', language='kk', progress=None, open_study=True,
-                                  lessons=[dict(id=lesson.pk, title='Forms', topic=topic.pk)])]
+                                  lessons=[dict(id=lesson.pk, title='Forms', topic=topic.pk,
+                                                steps=[dict(id=step.pk, title=step.title, done=False)])])]
+    position = f'/courses/steps/{step.pk}/position/'
+    for _ in range(2):
+        assert client.put(position).status_code == 204
+    assert client.get(url).json()[1]['courses'][0]['position']['step'] == step.pk
+    assert not Enrollment.objects.filter(student=student).exists()
+    assert not StepProgress.objects.filter(student=student).exists()
+    client.force_authenticate(teacher)
+    assert 'position' not in client.get(url).json()[1]['courses'][0]
+    client.force_authenticate(student)
+    Course.objects.filter(pk=course.pk).update(price=5)
+    assert client.put(position).status_code == 403
+    locked = client.get(url).json()[1]['courses'][0]
+    assert 'position' not in locked and 'steps' not in locked['lessons'][0]
+    Course.objects.filter(pk=course.pk).update(status='draft')
+    assert client.put(position).status_code == 404
+    Course.objects.filter(pk=course.pk).update(status='published', price=0)
     Enrollment.objects.create(student=student, course=course)
     StepProgress.objects.create(student=student, step=step, is_completed=True)
     # One completed topic out of sixteen, even when the rest are not published.
@@ -183,6 +200,8 @@ def test_free_programme_topic_access_completion_and_admin_edit(django_user_model
     Result.objects.create(student=student, quiz=quiz, score=70)
     assert client.post(finish).data['just_completed'] is False
     assert client.get(f'/courses/{course.pk}/').data['progress'] == 10
+    outline = client.get('/courses/learning/').json()[0]['courses'][0]['lessons'][0]
+    assert [s['done'] for s in outline['steps']] == [True, True]
     assert not Certificate.objects.filter(course=course).exists()
     client.force_authenticate(admin)
     version = client.get(edit).data['edit_version']

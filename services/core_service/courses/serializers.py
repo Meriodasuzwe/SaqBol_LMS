@@ -157,7 +157,7 @@ class CourseSerializer(serializers.ModelSerializer):
         
         steps = LessonStep.objects.filter(lesson__course=obj)
         if obj.program_subject_id:
-            return self.programme_progress(obj, steps, request.user)
+            return self.programme_progress(obj, steps, request.user)[0]
         total_steps = steps.count()
         if total_steps == 0:
             return 0
@@ -178,14 +178,14 @@ class CourseSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def programme_progress(course, steps, student):
-        """Each syllabus topic has equal weight, including unpublished topics."""
+        """Return the weighted percentage and the same completion decisions for navigation."""
         from collections import Counter
         from fractions import Fraction
         from quizzes.models import Quiz, Result
 
         topics = set(course.program_subject.subject.topics.values_list('pk', flat=True))
         if not topics:
-            return 0
+            return 0, {}
         done = set(StepProgress.objects.filter(
             student=student, step__lesson__course=course, is_completed=True
         ).values_list('step_id', flat=True))
@@ -194,7 +194,9 @@ class CourseSerializer(serializers.ModelSerializer):
             scoring_mode=Quiz.Mode.TRAINING, score__gte=70
         ).values_list('quiz__lesson_id', 'quiz_id'))
         totals, completed = Counter(), Counter()
-        for step in steps.filter(lesson__topic_id__in=topics).select_related('lesson'):
+        outline = {}
+        for step in steps.filter(lesson__topic_id__in=topics).select_related('lesson').only(
+                'lesson__topic_id', 'step_type', 'scenario_data', 'title').order_by('order', 'pk'):
             topic_id = step.lesson.topic_id
             totals[topic_id] += 1
             if step.step_type == 'quiz':
@@ -204,8 +206,9 @@ class CourseSerializer(serializers.ModelSerializer):
             else:
                 complete = step.pk in done
             completed[topic_id] += int(complete)
+            outline.setdefault(step.lesson_id, []).append(dict(id=step.pk, title=step.title, done=complete))
         share = sum(Fraction(completed[key], size) for key, size in totals.items())
-        return int(100 * share / len(topics))
+        return int(100 * share / len(topics)), outline
 
     def get_average_rating(self, obj):
         avg = obj.reviews.aggregate(Avg('rating'))['rating__avg']

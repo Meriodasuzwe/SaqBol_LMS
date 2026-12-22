@@ -25,7 +25,7 @@ from notifications.service import send_notification
 from rest_framework.permissions import AllowAny, IsAdminUser
 from django.core.mail import send_mail
 
-from .models import Category, Course, Enrollment, Lesson, LessonStep, StepProgress, Review, Certificate, B2BLead, CorporateInvite
+from .models import StudyPosition, Category, Course, Enrollment, Lesson, LessonStep, StepProgress, Review, Certificate, B2BLead, CorporateInvite
 from .serializers import CategorySerializer, CourseSerializer, LessonSerializer, LessonStepSerializer, ReviewSerializer, CertificateSerializer, B2BLeadSerializer
 from quizzes.models import Quiz, Result
 from .certificate_generator import generate_certificate_image
@@ -66,6 +66,21 @@ class StudyCatalogView(APIView):
                      topics=[entry(t) for t in link.subject.topics.all()]) for link in links]
 
 
+class StudyPositionView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def put(self, request, pk):
+        step = get_object_or_404(LessonStep.objects.select_related('lesson__course'),
+                                 pk=pk, lesson__topic__isnull=False,
+                                 lesson__course__program_subject__isnull=False,
+                                 lesson__course__status='published')
+        course = step.lesson.course
+        if not course.open_study and not Enrollment.objects.filter(student=request.user, course=course).exists():
+            raise PermissionDenied()
+        StudyPosition.objects.update_or_create(student=request.user, course=course, defaults={'step': step})
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class LearningView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -75,16 +90,26 @@ class LearningView(APIView):
         for row in rows:
             row['courses'] = []
         enrolled = set(Enrollment.objects.filter(student=request.user).values_list('course_id', flat=True))
-        serializer = CourseSerializer(context={'request': request})
+        positions = {p.course_id: p for p in StudyPosition.objects.filter(student=request.user)}
         sections = Lesson.objects.filter(topic_id__isnull=False, steps__isnull=False).distinct().order_by('order', 'pk')
         courses = Course.objects.filter(status='published', program_subject_id__in=by_link).prefetch_related(
             Prefetch('lessons', queryset=sections, to_attr='study_lessons')).order_by('title', 'pk')
         for course in courses:
             member = course.pk in enrolled
             lessons = [dict(id=item.pk, title=item.title, topic=item.topic_id) for item in course.study_lessons]
-            by_link[course.program_subject_id]['courses'].append(dict(
-                id=course.pk, title=course.title, language=course.language, lessons=lessons,
-                open_study=course.open_study, progress=serializer.get_progress(course) if member else None))
+            item = dict(id=course.pk, title=course.title, language=course.language, lessons=lessons,
+                        open_study=course.open_study, progress=None)
+            if member or course.open_study:
+                percent, outline = CourseSerializer.programme_progress(
+                    course, LessonStep.objects.filter(lesson__course=course), request.user)
+                if member:
+                    item['progress'] = percent
+                position = positions.get(course.pk)
+                for lesson in lessons:
+                    lesson['steps'] = outline.get(lesson['id'], [])
+                    if position and any(s['id'] == position.step_id for s in lesson['steps']):
+                        item['position'] = dict(step=position.step_id, viewed_at=position.viewed_at)
+            by_link[course.program_subject_id]['courses'].append(item)
         return Response(rows)
 
 

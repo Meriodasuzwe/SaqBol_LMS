@@ -207,6 +207,9 @@ def test_result_links_open_theory_and_practises_only_this_attempt(graph):
 
     row, = linked()
     assert row['lesson'] == {'id': ru.pk, 'step_id': step.pk, 'language': 'ru'}
+    history = client.get('/exams/progress/').json()['groups'][0]['topics']
+    assert [t['study'] for t in history if 'study' in t] == [
+        dict(**row['lesson'], attempt_id=str(ExamAttempt.objects.get().pk))]
     assert_redacted(row)
     assert client.get(f'/courses/lessons/{ru.pk}/').status_code == 200
     body = {'practice_key': row['practice_key']}

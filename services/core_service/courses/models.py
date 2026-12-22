@@ -201,6 +201,19 @@ class LessonStep(models.Model):
         return f"Шаг {self.order} ({self.get_step_type_display()}) - {self.lesson.title}"
 
 
+class StudyPosition(models.Model):
+    # Reading a step never enrols the student or awards credit.
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    step = models.ForeignKey(LessonStep, on_delete=models.CASCADE)
+    viewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('student', 'course'), name='unique_study_position'),
+        ]
+
+
 # 5. Запись на курс (Без изменений)
 class Enrollment(models.Model):
     # Студент вызван для связи с конкретным пользователем и при удалении пользователя удаляются все записи на курсы related name для получения всех записей студента verbose_name для админки

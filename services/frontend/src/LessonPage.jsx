@@ -66,6 +66,19 @@ function LessonPage() {
     const [loading, setLoading] = useState(true);
     const [activeStepIndex, setActiveStepIndex] = useState(0);
     const [showCompletionModal, setShowCompletionModal] = useState(false);
+    const [positionError, setPositionError] = useState(false);
+    const readingStep = lesson?.steps?.[activeStepIndex]?.id;
+    const trackReading = !loading && lesson?.topic && String(lesson.id) === lessonId &&
+        course?.id === lesson.course && course.program_subject && (course.open_study || course.is_enrolled);
+
+    useEffect(() => {
+        if (!trackReading || !readingStep) return;
+        let live = true;
+        setPositionError(false);
+        api.put(`courses/steps/${readingStep}/position/`, {}, {inlineError:true})
+            .catch(() => { if (live) setPositionError(true); });
+        return () => { live = false; };
+    }, [trackReading, readingStep]);
 
     useEffect(() => {
         if (menu.current) menu.current.open = window.matchMedia('(min-width: 960px)').matches;
@@ -278,6 +291,10 @@ function LessonPage() {
             <section className="kl-reader">
                 {examId && <LessonPractice key={examId + ':' + lesson.id} examId={examId}
                     lessonId={lesson.id} language={i18n.resolvedLanguage || i18n.language} />}
+                {trackReading && positionError && <p role="status" className="text-sm mb-3">
+                    {({kk:'Оқу орнын сақтау мүмкін болмады.', en:'Could not save your reading position.'})[
+                        (i18n.resolvedLanguage || i18n.language).split('-')[0]] || 'Не удалось сохранить место в уроке.'}
+                </p>}
                 {currentStep && <div className="kl-track">
                     <span>{stepLabel} {activeStepIndex+1} / {steps.length}</span>
                     <div>{steps.map((step,i) => (

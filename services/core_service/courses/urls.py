@@ -2,7 +2,7 @@ from django.urls import path
 
 from .views import (
     StudyCatalogView,
-    LearningView,
+    LearningView, StudyPositionView,
     CourseListView, 
     CourseDetailView, 
     CategoryListView,
@@ -44,6 +44,7 @@ from .views import (
 urlpatterns = [
     path('study-catalog/', StudyCatalogView.as_view(), name='study-catalog'),
     path('learning/', LearningView.as_view(), name='learning'),
+    path('steps/<int:pk>/position/', StudyPositionView.as_view(), name='study-position'),
     path('categories/', CategoryListView.as_view(), name='category-list'),
     path('bulk-create/', BulkCreateCourseView.as_view(), name='course-bulk-create'), 
     path('my_courses/', MyCoursesView.as_view(), name='my-courses'),
