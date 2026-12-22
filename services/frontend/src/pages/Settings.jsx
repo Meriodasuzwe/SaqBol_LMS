@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { User, Shield, Mail, Key, Save, AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
 import api from '../api';
+import {PreparationSettings} from '../learning/PreparationForm';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
@@ -153,6 +154,7 @@ function Settings() {
                             {/* ПРОФИЛЬ */}
                             {activeTab === 'profile' && (
                                 <div className="p-8 animate-in fade-in duration-300">
+                                    <PreparationSettings/>
                                     <h2 className="text-xl font-extrabold mb-6">{t('settings.profileTitle')}</h2>
                                     {isFakeEmail && (
                                         <div className="mb-8 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-5 flex gap-4 items-start">

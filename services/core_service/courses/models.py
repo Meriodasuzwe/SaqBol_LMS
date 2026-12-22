@@ -201,6 +201,12 @@ class LessonStep(models.Model):
         return f"Шаг {self.order} ({self.get_step_type_display()}) - {self.lesson.title}"
 
 
+class PreparationPreference(models.Model):
+    student = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    program = models.ForeignKey(Program, on_delete=models.CASCADE)
+    language = models.CharField(max_length=2, choices=Course._meta.get_field('language').choices)
+
+
 class StudyPosition(models.Model):
     # Reading a step never enrols the student or awards credit.
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

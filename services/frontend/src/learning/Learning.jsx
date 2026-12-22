@@ -3,6 +3,8 @@ import {Link, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {ArrowRight, ArrowDown, Check, ChevronDown, Library, Play, RotateCw} from 'lucide-react';
 import api from '../api';
+import {Preparation, usePreparation} from './PreparationForm';
+import {courseLanguage, languageName} from './preparation';
 import {studyPath, reviewLinks} from './studyPath';
 import './learning.css';
 
@@ -51,7 +53,7 @@ function Trail({current,path,c,name,words}) {
       <h2>{heading}</h2>
       {index > 1 && <a href="#km-current">{jump}<ArrowDown size={16}/></a>}
     </div>
-    {!current.courses.length && <p>{c.empty}</p>}
+    {!current.courses.length && !current.missing && <p>{c.empty}</p>}
     {current.topics.length>0 && path.completed.size===current.topics.length &&
       <p className="km-finished"><Check size={20}/>{c.finished}</p>}
     <ol>{current.topics.map((topic,i)=>{
@@ -112,6 +114,8 @@ export default function Learning() {
   const c = labels[lang] || labels.ru;
   const name = item => lang==='kk' && item.title_kk ? item.title_kk : item.title;
   const [params,setParams] = useSearchParams();
+  const prep = usePreparation();
+  const pref = prep.preference;
   const [rows,setRows] = useState(null);
   const [reviews,setReviews] = useState(null);
   const [reviewRetry,setReviewRetry] = useState(0);
@@ -131,9 +135,10 @@ export default function Learning() {
     return ()=>controller.abort();
   },[retry]);
   const programs = [...new Map((rows || []).map(r=>[r.program.code,r.program])).values()];
-  const program = programs.find(p=>p.code===params.get('program')) || programs.find(p=>p.code==='M094') || programs[0];
-  const subjects = (rows || []).filter(r=>r.program.id===program?.id);
-  const paths = new Map(subjects.map(r=>[r.id,studyPath(r,lang)]));
+  const program = programs.find(p=>p.code===params.get('program')) || programs.find(p=>p.code===pref?.program_code) || programs.find(p=>p.code==='M094') || programs[0];
+  const subjects = (rows || []).filter(r=>r.program.id===program?.id)
+    .map(row=>courseLanguage(row,pref,params.get('materials')));
+  const paths = new Map(subjects.map(r=>[r.id,studyPath(r,r.language || lang)]));
   const recent = subjects.filter(r=>paths.get(r.id).last && paths.get(r.id).resume)
     .sort((a,b)=>paths.get(b.id).last.localeCompare(paths.get(a.id).last))[0];
   const current = subjects.find(r=>r.subject.code===params.get('subject')) || recent ||
@@ -145,23 +150,36 @@ export default function Learning() {
   const courses = current?.courses || [];
   return <div className="km-study">
     <header><h1>{c.title}</h1><Link to="/courses/library"><Library size={18}/>{c.all}</Link></header>
-    {!current ? <div role="status">{rows===false ? <>{c.error} <button onClick={()=>{setRows(null);setRetry(n=>n+1)}}><RotateCw size={16}/>{c.retry}</button></> : rows===null ? c.loading : c.none}</div> : <>
+    {!pref && <Preparation state={prep} onSave={({program_code})=>setParams({program:program_code},{replace:true})}/>}
+    {!current || prep.pending ? <div role="status">{rows===false ? <>{c.error} <button onClick={()=>{setRows(null);setRetry(n=>n+1)}}><RotateCw size={16}/>{c.retry}</button></> : rows===null || prep.pending ? c.loading : c.none}</div> : <>
       <div className="km-program">
         {programs.length===1 ? <span>{program.code} · {name(program)}</span> :
           <select aria-label={c.program} value={program.code} onChange={e=>setParams({program:e.target.value})}>
             {programs.map(p=><option key={p.id} value={p.code}>{p.code} · {name(p)}</option>)}
           </select>}
-        {courses.length===1 && <Link to={'/courses/'+courses[0].id}>{about}<ArrowRight size={16}/></Link>}
+        <div>
+          {pref && <Preparation state={prep}/>}
+          {courses.length===1 && <Link to={'/courses/'+courses[0].id}>{about}<ArrowRight size={16}/></Link>}
+        </div>
       </div>
       <div className="km-subjects" role="group" aria-label={c.subjects}>
         {subjects.map(row=><button type="button" key={row.id} aria-pressed={current.id===row.id}
-            onClick={()=>setParams({program:program.code,subject:row.subject.code},{replace:true})}>
+            onClick={()=>setParams({program:program.code,subject:row.subject.code,...(current.switched?{materials:current.language}:{})},{replace:true})}>
           <span><small>{row.subject.code} {current.id===row.id && <Check size={16}/>}</small>
           <strong>{name(row.subject)}</strong><span>{c.count} · {paths.get(row.id).completed.size} / {row.topics.length}
           {row.courses.length===1 && row.courses[0].progress!=null && ' · '+row.courses[0].progress+'%'}</span></span>
           <Diagram code={row.subject.code}/>
         </button>)}
       </div>
+      {(current.alternate || current.switched) && <div className="prep-alt">
+        {current.missing && <span>{prep.c.missing}</span>}
+        {current.switched && <strong>{languageName[current.language]}</strong>}
+        <button type="button" onClick={()=>setParams({
+          program:program.code,subject:current.subject.code,...(current.switched?{}:{materials:current.alternate})
+        },{replace:true})}>
+          {current.switched ? prep.c.back : prep.c.show+' · '+languageName[current.alternate]}
+        </button>
+      </div>}
       <div key={current.id} className="km-journey" aria-live="polite">
         {(links.length>0 || reviews===false) && <Review c={c} links={links} error={reviews===false}
           retry={()=>{setReviews(null);setReviewRetry(n=>n+1)}}/>}

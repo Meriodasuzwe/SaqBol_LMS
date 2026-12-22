@@ -17,6 +17,38 @@ def load(*args):
     call_command('load_m094_catalog', *args, stdout=StringIO())
 
 
+def test_preparation_is_private_explicit_and_independent_of_study(django_user_model):
+    from courses.models import Enrollment, PreparationPreference, StudyPosition
+    from rest_framework.test import APIClient
+
+    load()
+    client = APIClient()
+    url = '/courses/preparation/'
+    first, other = [django_user_model.objects.create_user(username=name, role='student')
+                    for name in ('learner_one', 'learner_two')]
+    payload = {'program_code': 'M094', 'language': 'kk'}
+    assert client.get(url).status_code in (401, 403)
+    assert client.put(url, payload, format='json').status_code in (401, 403)
+    client.force_authenticate(first)
+    initial = client.get(url).json()
+    assert initial['preference'] is None
+    assert [p['code'] for p in initial['programs']] == ['M094']
+    assert client.put(url, payload, format='json').json() == payload
+    Program.objects.create(code='EMPTY', title='No subjects')
+    for invalid in [dict(language='en'), dict(language=None), dict(student=other.pk),
+                    dict(program_code='EMPTY'), dict(program_code='UNKNOWN')]:
+        assert client.put(url, {**payload, **invalid}, format='json').status_code == 400
+    assert client.get(url).json()['preference'] == payload
+    client.force_authenticate(other)
+    assert client.get(url).json()['preference'] is None
+    client.force_authenticate(first)
+    payload['language'] = 'ru'
+    assert client.put(url, payload, format='json').status_code == 200
+    assert client.get(url).json()['preference'] == payload
+    assert PreparationPreference.objects.count() == 1
+    assert not Enrollment.objects.exists() and not StudyPosition.objects.exists() and not ExamAttempt.objects.exists()
+
+
 def test_dry_run_does_not_persist_catalog():
     load('--dry-run')
     for model in (Program, ProgramSubject, Subject, Topic):
