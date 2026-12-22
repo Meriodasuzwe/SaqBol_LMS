@@ -18,14 +18,14 @@ from rest_framework.parsers import MultiPartParser
 from django.core.files.storage import default_storage
 from rest_framework.views import APIView
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from django.db.models import Q, Sum, Prefetch
+from django.db.models import F, Q, Sum, Prefetch
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from notifications.service import send_notification
 from rest_framework.permissions import AllowAny, IsAdminUser
 from django.core.mail import send_mail
 
-from .models import StudyPosition, Category, Course, Enrollment, Lesson, LessonStep, StepProgress, Review, Certificate, B2BLead, CorporateInvite
+from .models import PreparationPreference, Program, StudyPosition, Category, Course, Enrollment, Lesson, LessonStep, StepProgress, Review, Certificate, B2BLead, CorporateInvite
 from .serializers import CategorySerializer, CourseSerializer, LessonSerializer, LessonStepSerializer, ReviewSerializer, CertificateSerializer, B2BLeadSerializer
 from quizzes.models import Quiz, Result
 from .certificate_generator import generate_certificate_image
@@ -64,6 +64,36 @@ class StudyCatalogView(APIView):
         links = ProgramSubject.objects.select_related('program', 'subject').prefetch_related('subject__topics')
         return [dict(id=link.pk, program=entry(link.program), subject=entry(link.subject),
                      topics=[entry(t) for t in link.subject.topics.all()]) for link in links]
+
+
+class PreparationView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @staticmethod
+    def programs():
+        return Program.objects.filter(subject_links__isnull=False).distinct()
+
+    def get(self, request):
+        programs = list(self.programs().values('code', 'title', 'title_kk'))
+        preference = PreparationPreference.objects.filter(
+            student=request.user, program__code__in=[p['code'] for p in programs]
+        ).values('language', program_code=F('program__code')).first()
+        return Response({'programs': programs, 'preference': preference})
+
+    def put(self, request):
+        data = request.data
+        if not isinstance(data, dict) or set(data) != {'program_code', 'language'}:
+            raise ValidationError('Укажите направление и язык подготовки.')
+        if data['language'] not in ('ru', 'kk'):
+            raise ValidationError({'language': 'Выберите русский или казахский язык.'})
+        if not isinstance(data['program_code'], str):
+            raise ValidationError({'program_code': 'Неверное направление.'})
+        program = self.programs().filter(code=data['program_code']).first()
+        if not program:
+            raise ValidationError({'program_code': 'Направление недоступно.'})
+        PreparationPreference.objects.update_or_create(
+            student=request.user, defaults={'program': program, 'language': data['language']})
+        return Response({'program_code': program.code, 'language': data['language']})
 
 
 class StudyPositionView(APIView):

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Clock3, Check, BookOpen, RotateCcw } from 'lucide-react';
 import api from '../api';
+import {Preparation, usePreparation} from '../learning/PreparationForm';
+import {selectExam, languageName} from '../learning/preparation';
 import { DemoNotice, ExamDialog, ExamLoading, formatDate } from './ExamPrimitives';
 import ExamProgress from './ExamProgress';
 
@@ -50,7 +52,9 @@ export default function ExamSetup({ c, language }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [configurations, setConfigurations] = useState([]);
-  const [selectedId, setSelectedId] = useState('');
+  const prep = usePreparation();
+  const [choice, setSelectedId] = useState('');
+  const selectedId = choice || (prep.pending ? '' : selectExam(configurations, prep.preference, params.get('configuration')));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -66,7 +70,7 @@ export default function ExamSetup({ c, language }) {
     try {
       const { data } = await api.get('exams/configurations/');
       setConfigurations(data);
-      setSelectedId(previous => data.find(item => item.id === previous)?.id || data.find(item => item.id === params.get('configuration') && item.available)?.id || data.find(item => item.available)?.id || data[0]?.id || '');
+      setSelectedId(previous => data.some(item => item.id === previous && item.available) ? previous : '');
     } catch { setError(true); } finally { setLoading(false); }
   }, [params]);
   useEffect(() => { load(); }, [load]);
@@ -114,16 +118,17 @@ export default function ExamSetup({ c, language }) {
     <section className="exam-continue" aria-labelledby="exam-continue-heading"><h2 id="exam-continue-heading"><RotateCcw size={19} aria-hidden="true" />{c.active}</h2><AttemptList type="active" c={c} language={language} /></section>
     <section ref={settingsRef} tabIndex={-1} className="exam-settings" aria-labelledby="exam-format-heading">
       <h2 id="exam-format-heading">{c.format}</h2>
-      {loading ? <ExamLoading label={c.load} /> : error ? <div className="exam-notice" role="alert"><p>{c.loadError}</p><button className="exam-button" onClick={load}>{c.retry}</button></div> : <>
+      <Preparation state={prep} onSave={()=>{setSelectedId(''); setStartError('');}}/>
+      {loading || prep.pending ? <ExamLoading label={c.load} /> : error ? <div className="exam-notice" role="alert"><p>{c.loadError}</p><button className="exam-button" onClick={load}>{c.retry}</button></div> : <>
         <fieldset className="exam-format-grid"><legend className="exam-sr-only">{c.format}</legend>{formats.map(config => <label key={config.id} className={'exam-format-option ' + (selectedId === config.id ? 'is-selected' : '') + (!config.available ? ' is-unavailable' : '')}>
-          <div className="exam-format-title"><input type="radio" name="exam-format" value={config.id} checked={selectedId === config.id} disabled={!config.available || starting} onChange={() => { setSelectedId(config.id); setStartError(''); }} /><strong>{config.format === 'profile' ? c.profile : c.scientific}</strong></div>
+          <div className="exam-format-title"><input type="radio" name="exam-format" value={config.id} checked={selectedId === config.id} disabled={!config.available || starting} onChange={() => { setSelectedId(config.id); setStartError(''); }} /><strong>{config.format === 'profile' ? c.profile : c.scientific} · {languageName[config.language] || config.language}</strong></div>
           <div className="exam-format-metrics"><span>{config.total_questions} {c.questions}</span><span>{config.max_points} {c.points}</span><span><Clock3 size={15} aria-hidden="true" />{config.duration_seconds / 60} {c.minutes}</span></div>
           <p className="exam-muted">{config.sections.map(section => section.title).join(' · ')}</p>
           {!config.available && <p className="exam-unavailable"><strong>{c.unavailable}.</strong> {config.unavailable_reason}</p>}
         </label>)}</fieldset>
         {demo && <div className="exam-demo-choice"><div><strong>{demo.title}</strong><p>{c.demoNotice} {c.noTimer}.</p></div><button className="exam-button" aria-pressed={selectedId === demo.id} disabled={starting} onClick={() => { setSelectedId(demo.id); setStartError(''); }}>{selectedId === demo.id ? <><Check size={16} aria-hidden="true" />{c.demoChosen}</> : c.chooseDemo}</button></div>}
         {selected ? <>
-          <dl className="exam-configuration-facts"><div><dt>{c.program}</dt><dd>{selected.program.code} · {selected.program.title}</dd></div><div><dt>{c.language}</dt><dd>{selected.language === 'ru' ? c.russian : selected.language}</dd><p>{c.materialsHint}</p></div></dl>
+          <dl className="exam-configuration-facts"><div><dt>{c.program}</dt><dd>{selected.program.code} · {selected.program.title}</dd></div><div><dt>{c.language}</dt><dd>{languageName[selected.language] || selected.language}</dd><p>{c.materialsHint}</p></div></dl>
           <section className="exam-start-summary" aria-labelledby="exam-start-heading"><div><h2 id="exam-start-heading">{c.confirm}</h2><p>{selected.title}</p><DemoNotice config={selected} c={c} /></div>
             <div className="exam-summary-sections">{selected.sections.map(section => <div key={section.id}><div><strong>{section.title}</strong><span>{section.response_type === 'single' ? c.singleType : c.multipleType}</span></div><span>{section.question_count} {c.questions}</span><span>{section.max_points} {c.points}</span></div>)}</div>
             <p className="exam-rules">{c.rules} {selected.duration_seconds !== null && c.timerRule}</p>
@@ -136,7 +141,7 @@ export default function ExamSetup({ c, language }) {
               <button type="button" className={'exam-button'+(existing?' exam-button-quiet':' exam-button-primary')} disabled={starting || !selected.available || !resumeReady} onClick={()=>start(false)}>{starting ? c.starting : !resumeReady&&!resumeFailed ? c.checkingAttempts : existing ? c.newAttempt : c.start}{!existing&&<ArrowRight size={18} aria-hidden="true" />}</button>
             </div></div>
           </section>
-        </> : <p className="exam-notice">{c.notAvailable}</p>}
+        </> : <p className="exam-notice">{prep.preference ? prep.c.exam : c.notAvailable}</p>}
       </>}
     </section>
     <ExamDialog open={!!confirmNew} title={c.newAttemptTitle} onClose={()=>setConfirmNew(null)} locked={starting} closeLabel={c.close}>

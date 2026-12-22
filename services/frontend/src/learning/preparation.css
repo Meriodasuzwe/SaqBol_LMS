@@ -1,0 +1,36 @@
+.prep-form {
+  margin: 20px 0 26px;
+  padding: clamp(16px,2vw,24px);
+  border: 1px solid var(--color-base-300);
+  border-radius: 16px;
+  background: color-mix(in srgb,#2860eb 4%,var(--color-base-100));
+  color: var(--color-base-content);
+}
+.prep-form h2 { font-size: 21px; font-weight: 720; line-height: 1.2; }
+.prep-form p, .prep-alt { margin-top: 8px; font-size: 14px; line-height: 1.5; }
+.prep-fields { display:flex; flex-wrap:wrap; align-items:end; gap:16px; margin-top:18px; }
+.prep-fields > label { flex: 1 1 275px; min-width:0; }
+.prep-fields > label, .prep-fields legend { font-size:14px; font-weight:600; }
+.prep-fields fieldset { flex: 1 1 240px; min-width:0; }
+.prep-fields fieldset div { display:flex; gap:8px; margin-top:7px; flex-wrap:wrap; }
+.prep-fields fieldset label, .prep-fields select {
+  cursor:pointer; background:var(--color-base-100); font-size:15px; font-weight:500;
+  padding:0 12px; border:1px solid var(--color-base-300); border-radius:10px; min-height:44px;
+}
+.prep-fields select { display:block; width:100%; margin-top:7px; text-overflow:ellipsis; }
+.prep-fields fieldset label { display:flex; flex:1; align-items:center; justify-content:center; gap:7px; }
+.prep-fields label:has(input:checked) { border-color:#2563eb; background:color-mix(in srgb,#2563eb 10%,var(--color-base-100)); }
+.prep-fields input { width:16px; height:16px; accent-color:#2258ec; }
+.prep-fields button { cursor:pointer; background:#1d4ed8; color:white; min-height:44px; padding:0 18px; border-radius:10px; font-weight:650; }
+.prep-fields button:disabled { opacity:.55; cursor:default; }
+.prep-form :focus-visible { outline:3px solid #4078f6; outline-offset:3px; }
+.prep-form [role=status], .prep-edit, .prep-alt button { display:inline-flex; align-items:center; gap:7px; }
+.prep-edit, .prep-alt button { color:var(--blue,var(--exam-accent-text,#2258ec)); font-size:14px; font-weight:600; min-height:40px; cursor:pointer; }
+.prep-edit:hover, .prep-alt button:hover { text-decoration:underline; }
+.prep-alt { margin:14px 0 0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; }
+.km-program > div { display:flex; gap:8px 18px; align-items:center; flex-wrap:wrap; }
+@media(max-width:560px) {
+  .prep-fields button { width:100%; }
+  .prep-form { padding:14px; }
+  .prep-fields fieldset label { padding:0 7px; }
+}

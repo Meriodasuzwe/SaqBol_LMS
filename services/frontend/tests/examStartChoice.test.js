@@ -9,11 +9,16 @@ import * as router from 'react-router-dom';
 import {createRoot} from 'react-dom/client';
 import {JSDOM} from 'jsdom';
 import {getExamCopy} from '../src/exams/examCopy.js';
+import * as preferences from '../src/learning/preparation.js';
 const api={};
 function load(file){
  const source=readFileSync(new URL('../src/exams/'+file,import.meta.url),'utf8');
  const code=transformSync(source,{loader:'jsx',format:'cjs',jsx:'automatic'}).code,module={exports:{}};
- new Script(code).runInNewContext({module,exports:module.exports,crypto:globalThis.crypto,document:globalThis.document,require:name=>{
+ new Script(code).runInNewContext({module,exports:module.exports,crypto:globalThis.crypto,AbortController,document:globalThis.document,require:name=>{
+  if(name==='../learning/PreparationForm')return load('../learning/PreparationForm.jsx');
+  if(name==='../learning/preparation'||name==='./preparation')return preferences;
+  if(name==='./preparation.css')return {};
+  if(name==='react-i18next')return {useTranslation:()=>({i18n:{language:'ru'}})};
   if(name==='./ExamProgress')return load('ExamProgress.jsx');
   if(name==='./TopicPractice')return load('TopicPractice.jsx');
   if(name==='../question-bank/QuestionImage')return ()=>null;
@@ -45,6 +50,7 @@ async function setup(options,run){
  const posts=[],gets=[];
  api.get=async(path,query)=>{
   gets.push({path,query});
+  if(path==='courses/preparation/')return {data:{programs:[configuration.program],preference:options.preference||null}};
   if(path==='exams/configurations/')return {data:options.configurations||[configuration]};
   if(path==='exams/progress/')return {data:await options.progress()};
   const filter=query?.params;
@@ -57,6 +63,21 @@ async function setup(options,run){
  try{await act(async()=>root.render(React.createElement(router.MemoryRouter,{initialEntries:['/exams']},React.createElement(Component,{c:getExamCopy('ru'),language:'ru'}))));await run({posts,gets,click,root,dom});}
  finally{await act(async()=>root.unmount());dom.window.close();delete globalThis.window;delete globalThis.document;delete globalThis.IS_REACT_ACT_ENVIRONMENT}
 }
+test('saved study language selects the matching exam without starting it',async()=>{
+ const kk={...configuration,id:'profile-kk',language:'kk'};
+ const preference={program_code:'M094',language:'kk'};
+ await setup({preference,configurations:[configuration,kk],active:async()=>[]},async({posts,gets})=>{
+  assert.equal(document.querySelector('input[name=exam-format]:checked').value,kk.id);
+  assert.deepEqual(gets.map(g=>g.query?.params?.configuration_id).filter(Boolean),[kk.id]);
+  assert.equal(posts.length,0);
+ });
+ await setup({preference,active:async()=>[]},async({posts})=>{
+  assert.equal(document.querySelector('input[name=exam-format]:checked'),null);
+  assert.equal(document.querySelector('.exam-start-summary'),null);
+  assert.equal(posts.length,0);
+ });
+});
+
 test('progress shows the actual score series and switches to separate language history',async()=>{
  const attempts=[42,39,46].map((earned_points,i)=>({id:'a'+i,earned_points,completed_at:'2026-12-1'+i+'T10:00:00Z'}));
  const topic={section_id:'second_subject',section_title:'Базы данных',title:'SQL',affected_attempts:2,attempts:3,
