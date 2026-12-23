@@ -16,10 +16,10 @@ const resources = {
     },
         about: {
         title: "О разработчике",
-        subTitle: "SaqBol LMS — создание одного студента",
+        subTitle: "KazMagistr — создание одного студента",
         devTitle: "Full Stack Developer",
         intro: "Я создал эту платформу, чтобы показать, как технологии могут улучшить корпоративную безопасность. Это не просто дипломный проект, а попытка сделать обучение доступным и понятным.",
-        description: "Я студент 4 курса факультета информационных технологий в Карагандинском Техническом Университете имени А.Сагинова . Увлекаюсь созданием сложных веб-приложений и безопасностью. Процесс работы над SaqBol LMS можно увидеть на моем LinkedIn.",
+        description: "Я студент 4 курса факультета информационных технологий в Карагандинском Техническом Университете имени А.Сагинова . Увлекаюсь созданием сложных веб-приложений и безопасностью. Процесс работы над KazMagistr можно увидеть на моем LinkedIn.",
         techStack: "Technological Stack",
         frontend: "Frontend & Design",
         backend: "Backend & Database",
@@ -28,6 +28,7 @@ const resources = {
         faculty: "Факультет информационных технологий, Кафедра Кибербезопасности и Искусственного Интеллекта, 4 курс"
         },
       nav: {
+        study: "Обучение", menu: "Меню", language: "Изменить язык", theme: "Сменить тему",
         catalog: "Каталог курсов",
         exams: "Пробное тестирование",
         dashboard: "Панель управления",
@@ -70,8 +71,8 @@ const resources = {
         error: "Ошибка при отправке заявки"
       },
       auth: {
-        loginTitle: "Вход в SaqBol",
-        loginSubtitle: "Корпоративная платформа цифровой безопасности",
+        loginTitle: "Вход в KazMagistr",
+        loginSubtitle: "Подготовка к КТ в магистратуру",
         errorInvalid: "Неверный логин, email или пароль",
         loginOrEmail: "Логин или Email",
         loginPlaceholder: "Введите логин или почту",
@@ -91,7 +92,7 @@ const resources = {
         errorTelegramToast: "Сбой при входе через Telegram",
         // Register
         regTitle: "Создать аккаунт",
-        regSubtitle: "Присоединитесь к SaqBol LMS",
+        regSubtitle: "Присоединитесь к KazMagistr",
         loginLabel: "Логин",
         loginPlaceholderReg: "Придумайте логин",
         emailLabel: "Email",
@@ -286,7 +287,7 @@ trust3: "Формат настоящего КТА",
         sec1p1: "Регистрируясь на платформе ",
         sec1p2: ", Пользователь дает свое безусловное согласие на сбор, систематизацию, накопление, хранение, уточнение (обновление, изменение), использование и блокирование своих персональных данных.",
         sec2Title: "2. Специфика корпоративного обучения (B2B)",
-        sec2p1_1: "Если доступ к платформе предоставлен вашим Работодателем, платформа SaqBol LMS выступает в роли ",
+        sec2p1_1: "Если доступ к платформе предоставлен вашим Работодателем, платформа KazMagistr выступает в роли ",
         sec2p1_2: ", а Работодатель — в роли ",
         sec2p1_3: ".",
         dataProcessor: "Обработчика данных",
@@ -311,7 +312,7 @@ trust3: "Формат настоящего КТА",
         li2Bold: "Платформа обязуется:",
         li2Text: " обеспечивать круглосуточный доступ к оплаченным материалам (за исключением времени на тех. обслуживание) и сохранять прогресс обучения.",
         sec3Title: "3. Интеллектуальная собственность",
-        sec3Text: "Все материалы на платформе (тексты, видео, код тренажеров, дизайн) являются интеллектуальной собственностью SaqBol LMS. Их распространение, перепродажа или публикация на других ресурсах без письменного разрешения строго запрещены.",
+        sec3Text: "Все материалы на платформе (тексты, видео, код тренажеров, дизайн) являются интеллектуальной собственностью KazMagistr. Их распространение, перепродажа или публикация на других ресурсах без письменного разрешения строго запрещены.",
         sec4Title: "4. Ответственность",
         sec4Text: "Платформа не несет ответственности за сбои в работе, возникшие по вине интернет-провайдеров или из-за использования устаревшего оборудования/браузеров со стороны пользователя."
       },
@@ -574,7 +575,7 @@ trust3: "Формат настоящего КТА",
       verify: {
         notFoundTitle: "Сертификат не найден",
         notFoundDesc: "Возможно, ссылка устарела, либо сертификат был отозван.",
-        backToHome: "На главную SaqBol",
+        backToHome: "На главную KazMagistr",
         verifiedBadge: "Подлинный сертификат",
         completedText: "Успешно завершил(а) курс:",
         issueDate: "Дата выдачи",
@@ -1050,6 +1051,7 @@ weekdays: {
 "clickAfterQuiz": "Нажмите эту кнопку после сдачи теста",
 },
   footer: {
+        top: "Наверх",
     desc: "Интеллектуальная платформа для корпоративного обучения и повышения цифровой грамотности персонала.",
     col1Title: "Платформа",
     navCatalog: "Каталог курсов",
@@ -1066,7 +1068,7 @@ weekdays: {
         navTerms: "Пользовательское соглашение",
         navData: "Обработка данных",
         navCookies: "Cookie",
-        copyright: "© 2026 SaqBol LMS — AI Education Platform. Все права защищены.",
+        copyright: "© 2026 KazMagistr. Все права защищены.",
         country: "🇰🇿 Казахстан"
       }
     }
@@ -1084,10 +1086,10 @@ weekdays: {
 },
         about: {
           title: "Әзірлеуші туралы",
-          subTitle: "SaqBol LMS — бір студенттің туындысы",
+          subTitle: "KazMagistr — бір студенттің туындысы",
           devTitle: "Full Stack Developer",
           intro: "Мен бұл платформаны технологиялардың корпоративті қауіпсіздікті қалай жақсарта алатынын көрсету үшін жасадым. Бұл жай ғана дипломдық жоба емес, оқытуды қолжетімді және түсінікті ету әрекеті.",
-          description: "Мен А. Сағынов атындағы Қарағанды Техникалық Университетінде Ақпараттық технологиялар факультетінің 4 курс студентімін . Мен күрделі веб-қосымшалар мен қауіпсіздік шешімдерін жасаумен айналысамын. SaqBol LMS құру барысын менің Linkedin парақшамда бақылауға болады.",
+          description: "Мен А. Сағынов атындағы Қарағанды Техникалық Университетінде Ақпараттық технологиялар факультетінің 4 курс студентімін . Мен күрделі веб-қосымшалар мен қауіпсіздік шешімдерін жасаумен айналысамын. KazMagistr құру барысын менің Linkedin парақшамда бақылауға болады.",
           techStack: "Technological Stack",
           frontend: "Frontend & Design",
           backend: "Backend & Database",
@@ -1096,6 +1098,7 @@ weekdays: {
           faculty: "Ақпараттық технологиялар факультеті, Киберқауіпсіздік және жасанды интеллект Кафедрасы, 4 курс"
         },
       nav: {
+        study: "Оқу", menu: "Мәзір", language: "Тілді өзгерту", theme: "Тақырыпты ауыстыру",
         catalog: "Курстар каталогы",
         exams: "Сынақ тестілеуі",
         dashboard: "Басқару тақтасы",
@@ -1138,8 +1141,8 @@ weekdays: {
         error: "Өтініш жіберу кезінде қате шықты"
       },
       auth: {
-        loginTitle: "SaqBol-ға кіру",
-        loginSubtitle: "Цифрлық қауіпсіздік корпоративтік платформасы",
+        loginTitle: "KazMagistr-ге кіру",
+        loginSubtitle: "Магистратураға түсу үшін КТ-ға дайындық",
         errorInvalid: "Логин, email немесе құпиясөз қате",
         loginOrEmail: "Логин немесе Email",
         loginPlaceholder: "Логин немесе поштаңызды енгізіңіз",
@@ -1158,7 +1161,7 @@ weekdays: {
         errorTelegram: "Telegram арқылы кіру қатесі",
         errorTelegramToast: "Telegram арқылы кіру сәтсіз аяқталды",
         regTitle: "Аккаунт құру",
-        regSubtitle: "SaqBol LMS-ке қосылыңыз",
+        regSubtitle: "KazMagistr-ге қосылыңыз",
         loginLabel: "Логин",
         loginPlaceholderReg: "Логин ойлап табыңыз",
         emailLabel: "Email",
@@ -1353,7 +1356,7 @@ weekdays: {
         sec1p1: "Пайдаланушы ",
         sec1p2: " платформасында тіркеле отырып, өзінің дербес деректерін жинауға, жүйелеуге, жинақтауға, сақтауға, нақтылауға (жаңартуға, өзгертуге), пайдалануға және бұғаттауға өзінің сөзсіз келісімін береді.",
         sec2Title: "2. Корпоративтік оқытудың ерекшелігі (B2B)",
-        sec2p1_1: "Егер платформаға қол жеткізуді сіздің Жұмыс берушіңіз ұсынса, SaqBol LMS платформасы ",
+        sec2p1_1: "Егер платформаға қол жеткізуді сіздің Жұмыс берушіңіз ұсынса, KazMagistr платформасы ",
         sec2p1_2: " ретінде, ал Жұмыс беруші — ",
         sec2p1_3: " ретінде әрекет етеді.",
         dataProcessor: "Деректерді өңдеуші",
@@ -1378,7 +1381,7 @@ weekdays: {
         li2Bold: "Платформа міндеттенеді:",
         li2Text: " төленген материалдарға тәулік бойы қол жеткізуді қамтамасыз етуге (техникалық қызмет көрсету уақытын қоспағанда) және оқу үлгерімін сақтауға.",
         sec3Title: "3. Зияткерлік меншік",
-        sec3Text: "Платформадағы барлық материалдар (мәтіндер, бейнелер, тренажер кодтары, дизайн) SaqBol LMS зияткерлік меншігі болып табылады. Оларды жазбаша рұқсатсыз таратуға, қайта сатуға немесе басқа ресурстарда жариялауға қатаң тыйым салынады.",
+        sec3Text: "Платформадағы барлық материалдар (мәтіндер, бейнелер, тренажер кодтары, дизайн) KazMagistr зияткерлік меншігі болып табылады. Оларды жазбаша рұқсатсыз таратуға, қайта сатуға немесе басқа ресурстарда жариялауға қатаң тыйым салынады.",
         sec4Title: "4. Жауапкершілік",
         sec4Text: "Платформа интернет-провайдерлердің кінәсінен немесе пайдаланушы тарапынан ескірген жабдықты/браузерлерді пайдаланудан туындаған ақаулар үшін жауап бермейді."
       },
@@ -1641,7 +1644,7 @@ weekdays: {
       verify: {
         notFoundTitle: "Сертификат табылмады",
         notFoundDesc: "Сілтеме ескірген немесе сертификат қайтарып алынған болуы мүмкін.",
-        backToHome: "SaqBol басты бетіне",
+        backToHome: "KazMagistr басты бетіне",
         verifiedBadge: "Түпнұсқа сертификат",
         langCertificate: "Сертификат тілі",
         completedText: "Курсты сәтті аяқтады:",
@@ -2124,6 +2127,7 @@ weekdays: {
 "clickAfterQuiz": "Тест тапсырғаннан кейін осы түймені басыңыз",
 },
       footer: {
+        top: "Жоғары",
         desc: "Корпоративтік оқытуға және қызметкерлердің цифрлық сауаттылығын арттыруға арналған зияткерлік платформа.",
         col1Title: "Платформа",
         navCatalog: "Курстар каталогы",
@@ -2140,7 +2144,7 @@ weekdays: {
         navTerms: "Пайдаланушы келісімі",
         navData: "Деректерді өңдеу",
         navCookies: "Cookie",
-        copyright: "© 2026 SaqBol LMS — AI Education Platform. Барлық құқықтар қорғалған.",
+        copyright: "© 2026 KazMagistr. Барлық құқықтар қорғалған.",
         country: "🇰🇿 Қазақстан"
       }
     }
@@ -2158,10 +2162,10 @@ weekdays: {
 },
       about: {
         title: "About Developer",
-        subTitle: "SaqBol LMS — A student's creation",
+        subTitle: "KazMagistr — A student's creation",
         devTitle: "Full Stack Student Developer",
         intro: "I created this platform to demonstrate how technology can enhance corporate security. It's not just a diploma project, but an attempt to make learning accessible and intuitive.",
-        description: "I am a 4-year IT student at the A.Saginov Karagandy State Technical University. I'm passionate about building complex web applications and security. The process of creating SaqBol LMS can be followed on my LinkedIn.",
+        description: "I am a 4-year IT student at the A.Saginov Karagandy State Technical University. I'm passionate about building complex web applications and security. The process of creating KazMagistr can be followed on my LinkedIn.",
         techStack: "My Tech Stack",
         frontend: "Frontend & Design",
         backend: "Backend & Database",
@@ -2171,6 +2175,7 @@ weekdays: {
       },
 
       nav: {
+        study: "Learning", menu: "Menu", language: "Change language", theme: "Switch theme",
         catalog: "Course Catalog",
         exams: "Practice exam",
         dashboard: "Dashboard",
@@ -2213,8 +2218,8 @@ weekdays: {
         error: "Error submitting application"
       },
       auth: {
-        loginTitle: "Sign in to SaqBol",
-        loginSubtitle: "Corporate digital security platform",
+        loginTitle: "Sign in to KazMagistr",
+        loginSubtitle: "Preparation for the master’s entrance test",
         errorInvalid: "Invalid username, email, or password",
         loginOrEmail: "Username or Email",
         loginPlaceholder: "Enter username or email",
@@ -2234,7 +2239,7 @@ weekdays: {
         errorTelegramToast: "Failed to sign in with Telegram",
         // Register
         regTitle: "Create an Account",
-        regSubtitle: "Join SaqBol LMS",
+        regSubtitle: "Join KazMagistr",
         loginLabel: "Username",
         loginPlaceholderReg: "Create a username",
         emailLabel: "Email",
@@ -2428,7 +2433,7 @@ weekdays: {
         sec1p1: "By registering on the ",
         sec1p2: " platform, the User gives their unconditional consent to the collection, systematization, accumulation, storage, clarification (updating, modification), use, and blocking of their personal data.",
         sec2Title: "2. Specifics of corporate training (B2B)",
-        sec2p1_1: "If access to the platform is provided by your Employer, the SaqBol LMS platform acts as a ",
+        sec2p1_1: "If access to the platform is provided by your Employer, the KazMagistr platform acts as a ",
         sec2p1_2: ", and the Employer acts as a ",
         sec2p1_3: ".",
         dataProcessor: "Data Processor",
@@ -2453,7 +2458,7 @@ weekdays: {
         li2Bold: "The platform agrees:",
         li2Text: " to provide 24/7 access to paid materials (except for maintenance time) and save learning progress.",
         sec3Title: "3. Intellectual property",
-        sec3Text: "All materials on the platform (texts, videos, simulator code, design) are the intellectual property of SaqBol LMS. Their distribution, resale, or publication on other resources without written permission is strictly prohibited.",
+        sec3Text: "All materials on the platform (texts, videos, simulator code, design) are the intellectual property of KazMagistr. Their distribution, resale, or publication on other resources without written permission is strictly prohibited.",
         sec4Title: "4. Liability",
         sec4Text: "The platform is not responsible for malfunctions caused by internet providers or due to the use of outdated equipment/browsers by the user."
       },
@@ -2716,7 +2721,7 @@ weekdays: {
       verify: {
         notFoundTitle: "Certificate Not Found",
         notFoundDesc: "The link might be expired, or the certificate has been revoked.",
-        backToHome: "Back to SaqBol Home",
+        backToHome: "Back to KazMagistr Home",
         verifiedBadge: "Verified Certificate",
         langCertificate: "Certificate Language",
         completedText: "Successfully completed the course:",
@@ -3201,6 +3206,7 @@ weekdays: {
 "clickAfterQuiz": "Click this button after passing the quiz",
 },
       footer: {
+        top: "Back to top",
         desc: "Intelligent platform for corporate training and improving staff digital literacy.",
         col1Title: "Platform",
         navCatalog: "Course Catalog",
@@ -3217,7 +3223,7 @@ weekdays: {
         navTerms: "Terms of Service",
         navData: "Data Processing",
         navCookies: "Cookies",
-        copyright: "© 2026 SaqBol LMS — AI Education Platform. All rights reserved.",
+        copyright: "© 2026 KazMagistr. All rights reserved.",
         country: "🇰🇿 Kazakhstan"
       }
     }

@@ -13,7 +13,7 @@
 .kl-exam-practice :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .km-lesson {
-  --accent: #1b54df;
+  --accent: var(--km-blue);
   --done: #098261;
   --muted: color-mix(in srgb, var(--color-base-content) 72%, var(--color-base-100));
   --rule: color-mix(in srgb, var(--color-base-content) 13%, var(--color-base-100));
@@ -121,8 +121,8 @@
 .kl-actions { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rule); margin-top: 36px; padding-top: 22px; }
 .kl-actions button { text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 600; }
 .kl-actions button:first-child { color: var(--muted); }
-.kl-actions button:last-child { background: #2057e5; box-shadow: 0 3px #123cab; padding: 13px 24px; }
-.kl-actions button:last-child:hover { background: #1647c9; }
+.kl-actions button:last-child { background: var(--km-blue); border-radius: var(--km-radius); box-shadow: none; padding: 13px 24px; }
+.kl-actions button:last-child:hover { background: var(--km-hover); }
 .kl-actions button:last-child:active { transform: translateY(2px); box-shadow: none; }
 @media (max-width: 959px) {
   .km-lesson { display: block; max-width: 710px; }

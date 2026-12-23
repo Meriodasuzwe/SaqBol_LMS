@@ -126,28 +126,9 @@ const LegacyBugReportWidget = () => {
             <button
                 onClick={() => setIsOpen(true)}
                 title="Сообщить об ошибке"
-                style={{
-                    position: 'fixed',
-                    bottom: 24,
-                    right: 24,
-                    zIndex: 9998,
-                    width: 52,
-                    height: 52,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: colors.accent,
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 20px rgba(239,68,68,0.4)',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.1)'; e.currentTarget.style.boxShadow = '0 6px 28px rgba(239,68,68,0.5)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(239,68,68,0.4)'; }}
+                className="km-feedback"
             >
-                <Bug size={22} />
+                <Bug size={19} />
             </button>
 
             {/* Overlay + Panel */}
@@ -169,7 +150,7 @@ const LegacyBugReportWidget = () => {
                         borderRadius: 20,
                         border: `1px solid ${colors.border}`,
                         boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                        fontFamily: "var(--km-font)",
                     }}>
 
                         {/* Header */}

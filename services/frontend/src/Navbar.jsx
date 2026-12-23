@@ -1,3 +1,4 @@
+import Wordmark from './Wordmark';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import api from './api';
@@ -18,12 +19,11 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
     const location  = useLocation();
 
     const { t, i18n } = useTranslation();
-    const learning = ({ru:'Обучение', kk:'Оқу', en:'Learning'})[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || 'Обучение';
+    const learning = t('nav.study');
     const [theme, setTheme]           = useState(localStorage.getItem('theme') || 'light');
     const [user, setUser]             = useState(null);
     const [dropOpen, setDropOpen]     = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [scrolled, setScrolled]     = useState(false);
     
     const [langOpen, setLangOpen]     = useState(false); 
     const dropRef = useRef(null);
@@ -42,18 +42,19 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
     }, [isLoggedIn]);
 
     useEffect(() => {
-        const fn = () => setScrolled(window.scrollY > 8);
-        window.addEventListener('scroll', fn, { passive: true });
-        return () => window.removeEventListener('scroll', fn);
-    }, []);
-
-    useEffect(() => {
         const fn = e => { 
             if (dropRef.current && !dropRef.current.contains(e.target)) setDropOpen(false); 
             if (langRef.current && !langRef.current.contains(e.target)) setLangOpen(false); 
         };
+        const escape = event => {
+            if (event.key === 'Escape') { setDropOpen(false); setLangOpen(false); setMobileOpen(false); }
+        };
+        document.addEventListener('keydown', escape);
         document.addEventListener('mousedown', fn);
-        return () => document.removeEventListener('mousedown', fn);
+        return () => {
+            document.removeEventListener('mousedown', fn);
+            document.removeEventListener('keydown', escape);
+        };
     }, []);
 
     useEffect(() => { setMobileOpen(false); setDropOpen(false); setLangOpen(false); }, [location.pathname]);
@@ -75,7 +76,8 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
         if (window.dispatchEvent(event)) onLogout();
     };
 
-    const isActive = path => location.pathname === path || location.pathname.startsWith(path + '/');
+    const isActive = path => location.pathname === path || location.pathname.startsWith(path + '/') ||
+        (path === '/courses' && /^\/(lesson|quiz\/lesson|teacher\/course)\//.test(location.pathname));
 
     const displayName = user?.first_name
         ? `${user.first_name} ${user.last_name || ''}`.trim()
@@ -83,7 +85,7 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
     const initials = displayName.split(' ').map(w => w[0]?.toUpperCase()).slice(0, 2).join('');
 
     const themeColors = {
-        nav:      isDark ? 'rgba(30,30,35,0.97)'    : 'rgba(255,255,255,0.97)',
+        nav:      'var(--km-sheet)',
         border:   isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.07)',
         text:     isDark ? '#f1f5f9'                : '#0f172a',
         textMute: isDark ? '#94a3b8'                : '#64748b',
@@ -98,26 +100,9 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
         divider:  isDark ? 'rgba(255,255,255,0.07)' : '#f1f5f9',
     };
 
-    const NavLink = ({ to, icon, children }) => {
-        const active = isActive(to);
-        return (
-            <Link to={to}
-                style={{ color: active ? '#3b82f6' : themeColors.textMute, fontFamily: 'inherit' }}
-                className="relative flex items-center gap-1.5 px-1 py-1.5 text-sm font-semibold transition-colors duration-150 group hover:opacity-100"
-                onMouseEnter={e => { if (!active) e.currentTarget.style.color = themeColors.text; }}
-                onMouseLeave={e => { if (!active) e.currentTarget.style.color = themeColors.textMute; }}>
-                {icon}
-                {children}
-                <span style={{
-                    position: 'absolute', bottom: -1, left: 0, right: 0, height: 2,
-                    borderRadius: 9, background: '#3b82f6',
-                    transform: active ? 'scaleX(1)' : 'scaleX(0)',
-                    opacity: active ? 1 : 0,
-                    transition: 'transform 0.2s, opacity 0.2s',
-                }} />
-            </Link>
-        );
-    };
+    const NavLink = ({ to, children }) => (
+        <Link to={to} aria-current={isActive(to) ? 'page' : undefined}>{children}</Link>
+    );
 
     const dropItems = [
         { to: '/profile',     icon: <User size={14} />,       label: t('nav.profile'),    show: true },
@@ -133,45 +118,30 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
     return (
         <>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
                 @keyframes dropIn { from { opacity:0; transform:translateY(-6px) scale(0.97); } to { opacity:1; transform:none; } }
                 .sq-drop  { animation: dropIn 0.15s cubic-bezier(0.16,1,0.3,1) both; }
                 @keyframes slideD { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
                 .sq-slide { animation: slideD 0.2s cubic-bezier(0.16,1,0.3,1) both; }
             `}</style>
 
-            <header style={{
-                position: 'sticky', top: 0, zIndex: 40, width: '100%',
-                background: themeColors.nav, borderBottom: `1px solid ${themeColors.border}`,
-                boxShadow: scrolled ? (isDark ? '0 4px 20px rgba(0,0,0,0.4)' : '0 4px 20px rgba(0,0,0,0.06)') : 'none',
-                backdropFilter: 'blur(16px)', fontFamily: "'Plus Jakarta Sans', sans-serif",
-                transition: 'box-shadow 0.2s',
-            }}>
-                <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 2rem', height: 64, display: 'flex', alignItems: 'center', gap: 24 }}>
-
-                    <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
-                        <div style={{ width: 32, height: 32, background: '#2563eb', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(37,99,235,0.35)' }}>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M5 4v16M18 4 9 12l9 8M19 12h1"/></svg>
-                        </div>
-                        <span style={{ fontWeight: 800, color: themeColors.text, fontSize: 15, letterSpacing: '-0.3px' }}>
-                            Kaz<span style={{color:isDark ? '#83afff' : '#245ce4'}}>Magistr</span>
-                        </span>
-                    </Link>
+            <header className="km-header">
+                <div className="km-frame">
+                    <Link to="/"><Wordmark /></Link>
 
                     {isLoggedIn && (
-                        <nav style={{ alignItems: 'center', gap: 24, marginLeft: 8 }} className="hidden lg:flex">
-                            <NavLink to="/courses" icon={<BookOpen size={14} style={{ opacity: 0.7 }} />}>{learning}</NavLink>
-                            <NavLink to="/exams" icon={<ClipboardList size={14} style={{ opacity: 0.7 }} />}>{t('nav.exams')}</NavLink>
+                        <nav className="km-nav hidden lg:flex" aria-label={t('nav.menu')}>
+                            <NavLink to="/courses">{learning}</NavLink>
+                            <NavLink to="/exams">{t('nav.exams')}</NavLink>
                         </nav>
                     )}
 
-                    <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div className="km-controls">
                         <div style={{ position: 'relative' }} ref={langRef} className="hidden sm:block">
                             <button onClick={() => setLangOpen(o => !o)}
                                 style={{ width: 36, height: 36, borderRadius: 10, border: 'none', cursor: 'pointer', background: langOpen ? themeColors.hover : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', color: themeColors.textMute, transition: 'background 0.15s', fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}
                                 onMouseEnter={e => e.currentTarget.style.background = themeColors.hover}
                                 onMouseLeave={e => { if(!langOpen) e.currentTarget.style.background = 'transparent'; }}
-                                title="Изменить язык">
+                                title={t('nav.language')} aria-expanded={langOpen}>
                                 {(i18n.language || 'ru').startsWith('kk') ? 'KZ' : (i18n.language || 'ru').slice(0, 2)}
                             </button>
 
@@ -199,13 +169,13 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
                             style={{ width: 36, height: 36, borderRadius: 10, border: 'none', cursor: 'pointer', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', color: themeColors.textMute, transition: 'background 0.15s' }}
                             onMouseEnter={e => e.currentTarget.style.background = themeColors.hover}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                            title="Сменить тему">
+                            aria-label={t('nav.theme')} title={t('nav.theme')}>
                             {isDark ? <Sun size={16} /> : <Moon size={16} />}
                         </button>
 
                         {isLoggedIn ? (
                             <div className="hidden lg:block" style={{ position: 'relative' }} ref={dropRef}>
-                                <button onClick={() => setDropOpen(o => !o)}
+                                <button aria-label={t('nav.profile')} aria-expanded={dropOpen} onClick={() => setDropOpen(o => !o)}
                                     style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px 6px 6px', borderRadius: 12, border: 'none', cursor: 'pointer', background: 'transparent', transition: 'background 0.15s' }}
                                     onMouseEnter={e => e.currentTarget.style.background = themeColors.hover}
                                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
@@ -262,24 +232,14 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
                                 )}
                             </div>
                         ) : (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <Link to="/login" state={examReturnState(location.state)} className="hidden sm:block"
-                                    style={{ padding: '8px 16px', fontSize: 13, fontWeight: 600, color: themeColors.textMute, borderRadius: 10, textDecoration: 'none', transition: 'background 0.15s' }}
-                                    onMouseEnter={e => { e.currentTarget.style.background = themeColors.hover; e.currentTarget.style.color = themeColors.text; }}
-                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = themeColors.textMute; }}>
-                                    {t('nav.login')}
-                                </Link>
-                                <Link to="/register" state={examReturnState(location.state)}
-                                    style={{ padding: '8px 18px', fontSize: 13, fontWeight: 700, background: '#2563eb', color: '#fff', borderRadius: 10, textDecoration: 'none', boxShadow: '0 4px 12px rgba(37,99,235,0.3)', transition: 'background 0.15s' }}
-                                    onMouseEnter={e => e.currentTarget.style.background = '#1d4ed8'}
-                                    onMouseLeave={e => e.currentTarget.style.background = '#2563eb'}>
-                                    {t('nav.register')}
-                                </Link>
+                            <div className={'km-auth' + (location.pathname === '/login' ? ' km-on-login' : '')}>
+                                <Link className="km-sign-in" to="/login" state={examReturnState(location.state)}>{t('nav.login')}</Link>
+                                <Link className="km-join" to="/register" state={examReturnState(location.state)}>{t('nav.register')}</Link>
                             </div>
                         )}
 
                         {isLoggedIn && (
-                            <button onClick={() => setMobileOpen(o => !o)} className="lg:hidden"
+                            <button onClick={() => setMobileOpen(o => !o)} className="km-toggle lg:hidden" aria-label={t('nav.menu')} aria-expanded={mobileOpen}
                                 style={{ width: 36, height: 36, borderRadius: 10, border: 'none', cursor: 'pointer', background: 'transparent', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
                                 {[0,1,2].map(i => (
                                     <span key={i} style={{ display: 'block', width: 16, height: 2, background: themeColors.textMute, borderRadius: 2, transition: 'all 0.2s',

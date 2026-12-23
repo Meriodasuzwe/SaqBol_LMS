@@ -89,7 +89,6 @@ function Login({ onLoginSuccess }) {
     return (
         <>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
                 .auth-input {
                     width: 100%;
@@ -168,7 +167,7 @@ function Login({ onLoginSuccess }) {
                 justifyContent: 'center',
                 background: '#f1f5f9',
                 padding: '24px 16px',
-                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontFamily: "var(--km-font)",
             }}>
                 <div className="auth-card" style={{
                     width: '100%',
@@ -305,16 +304,16 @@ function Login({ onLoginSuccess }) {
                             disabled={loading}
                             style={{
                                 width: '100%', padding: '13px',
-                                background: loading ? '#93c5fd' : '#2563eb',
+                                background: loading ? '#93c5fd' : 'var(--km-blue)',
                                 color: '#fff', border: 'none', borderRadius: 12,
                                 fontSize: 14, fontWeight: 700,
                                 cursor: loading ? 'not-allowed' : 'pointer',
                                 transition: 'background 0.15s',
-                                boxShadow: '0 4px 14px rgba(37,99,235,0.25)',
+                                boxShadow: 'none',
                                 fontFamily: 'inherit',
                             }}
-                            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = '#1d4ed8'; }}
-                            onMouseLeave={e => { if (!loading) e.currentTarget.style.background = loading ? '#93c5fd' : '#2563eb'; }}
+                            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = 'var(--km-hover)'; }}
+                            onMouseLeave={e => { if (!loading) e.currentTarget.style.background = loading ? '#93c5fd' : 'var(--km-blue)'; }}
                         >
                             {loading ? t('auth.loggingIn') : t('auth.loginBtn')}
                         </button>
@@ -380,7 +379,7 @@ function Login({ onLoginSuccess }) {
                         <Link
                             to="/register"
                             state={examReturnState(location.state)}
-                            style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}
+                            style={{ color: 'var(--km-blue)', fontWeight: 700, textDecoration: 'none' }}
                             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
                             onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
                         >
@@ -388,9 +387,6 @@ function Login({ onLoginSuccess }) {
                         </Link>
                     </p>
 
-                    <p className="auth-version" style={{ textAlign: 'center', fontSize: 10, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#cbd5e1', margin: 0 }}>
-                        SAQBOL LMS V1.0
-                    </p>
 
                 </div>
             </div>

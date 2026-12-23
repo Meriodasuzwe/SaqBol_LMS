@@ -1,18 +1,10 @@
+import Wordmark from '../../Wordmark';
 import { useEffect } from 'react';
-import { ArrowRight, ArrowUp, ArrowDown, Clock3, Files, Target } from 'lucide-react';
+import { ArrowRight, ArrowDown, Clock3, Files, Target } from 'lucide-react';
 import Routes from './graph';
 import Tour from './tour';
 import { copy } from './copy';
 import './study.css';
-
-function Brand() {
-  return <a className="sl-brand" href="#top">
-    <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
-      <path fill="#225bf5" d="M2 6q9-3 16 3v27Q11 30 2 33ZM22 9q7-6 16-3v27q-9-3-16 3Z"/>
-      <path fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" d="M7 13q3 0 6 2m-6 4q3 0 6 2M27 15q3-2 6-2"/>
-    </svg>SAQBol
-  </a>;
-}
 
 function SubjectIcon({database}) {
   return <svg className="sl-subject-icon sl-pen" viewBox="0 0 90 78" strokeWidth="2.5" aria-hidden="true">
@@ -36,7 +28,7 @@ export default function StudyLanding({lang, onLanguageChange, isLoggedIn = false
     const previousTitle = document.title;
     const previousLang = document.documentElement.lang;
     document.documentElement.lang=lang;
-    document.title='SAQBol · '+c.exam+' M094';
+    document.title='KazMagistr · '+c.exam+' M094';
     return () => {
       document.title = previousTitle;
       document.documentElement.lang = previousLang;
@@ -45,8 +37,8 @@ export default function StudyLanding({lang, onLanguageChange, isLoggedIn = false
   const examLink = (text)=><a className="sl-action" href={site+'/exams'}>{text}<ArrowRight size={21}/></a>;
   return <div className="sq-study">
     <header id="top">
-      <nav className="sl-wrap">
-        <Brand/>
+      <nav className="km-frame">
+        <a className="km-home" href="#top"><Wordmark /></a>
         <div className="sl-menu"><a href="#tour">{c.how}</a><a href="#format">{c.format}</a></div>
         <div className="sl-account">
           <button lang={lang==='ru'?'kk':'ru'} onClick={()=>onLanguageChange(lang==='ru'?'kk':'ru')}>{c.lang}</button>
@@ -92,6 +84,5 @@ export default function StudyLanding({lang, onLanguageChange, isLoggedIn = false
         </div>
       </section>
     </main>
-    <footer className="sl-wrap"><Brand/><p>{c.footer}</p><a href="#top">{c.top}<ArrowUp size={17}/></a></footer>
   </div>;
 }

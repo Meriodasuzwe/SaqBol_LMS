@@ -49,7 +49,7 @@ async function withExam(run) {
   const ExamAttempt = load('exams/ExamAttempt.jsx', {
     react:React, 'react/jsx-runtime':jsx, 'react-router-dom':router,
     'lucide-react':new Proxy({}, {get:()=>empty}), '../question-bank/QuestionImage':empty,
-    '../BugReportWidget':empty, './ExamTools':ExamTools, './ExamResult':empty, './examRecovery':{browserExamStorage},
+    '../Wordmark': empty, '../BugReportWidget':empty, './ExamTools':ExamTools, './ExamResult':empty, './examRecovery':{browserExamStorage},
     './ExamNavigation':({onSection})=>React.createElement('button',{onClick:()=>onSection('second_subject')}),
     './ExamPrimitives':{DemoNotice:empty, ExamDialog:empty, ExamLoading:empty, ExamText:({text})=>text},
     './examSession':{formatRemainingTime:empty,sectionProgress:()=>({})},

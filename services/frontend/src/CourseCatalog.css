@@ -1,6 +1,6 @@
 /* Catalog only: existing DaisyUI theme tokens remain authoritative. */
 .saqbol-catalog {
-    --catalog-accent: #1d4ed8;
+    --catalog-accent: var(--km-blue);
     --catalog-border: color-mix(in srgb, var(--color-base-content) 18%, var(--color-base-100));
     --catalog-muted: color-mix(in srgb, var(--color-base-content) 72%, var(--color-base-100));
     max-width: 1280px;
@@ -95,8 +95,8 @@
 .saqbol-catalog .catalog-empty { display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 12px; padding: 64px 20px; text-align: center; background: var(--color-base-200); border-radius: 16px; }
 .saqbol-catalog .catalog-empty h2 { font-size: 1.5rem; font-weight: 700; }
 .saqbol-catalog .catalog-empty p { max-width: 32ch; font-size: 1rem; line-height: 1.6; color: var(--catalog-muted); }
-.saqbol-catalog .catalog-primary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; gap: 8px; padding: 12px 20px; border-radius: 8px; color: white; background: #2563eb; font-size: .875rem; font-weight: 700; }
-.saqbol-catalog .catalog-primary-button:hover { background: #1d4ed8; }
+.saqbol-catalog .catalog-primary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; gap: 8px; padding: 12px 20px; border-radius: var(--km-radius); color: white; background: var(--km-blue); font-size: .875rem; font-weight: 700; }
+.saqbol-catalog .catalog-primary-button:hover { background: var(--km-hover); }
 .saqbol-catalog .catalog-empty .catalog-primary-button { margin-top: 8px; }
 .saqbol-catalog .catalog-skeleton { min-height: 340px; border: 1px solid var(--catalog-border); border-radius: 16px; overflow: hidden; }
 .saqbol-catalog .catalog-skeleton > div { aspect-ratio: 16/10; background: var(--color-base-200); }

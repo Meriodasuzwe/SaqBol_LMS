@@ -66,7 +66,7 @@ function renderAttempt(question, { mode = 'active', responseType = 'single' } = 
     },
     '../api': { get: () => { throw new Error('Rendering must not call an API'); } },
     '../question-bank/QuestionImage': illustration,
-    '../BugReportWidget': empty,
+    '../Wordmark': empty, '../BugReportWidget': empty,
     './useExamSession': () => session,
     './examRecovery': { browserExamStorage: { getItem: () => null } },
     './examSession': examSession,

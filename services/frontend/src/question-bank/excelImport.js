@@ -14,7 +14,7 @@ export async function downloadTemplate(api, word = false) {
   const url = URL.createObjectURL(data);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'SAQBol-bank-v1.' + (word ? 'docx' : 'xlsx');
+  link.download = 'KazMagistr-bank-v1.' + (word ? 'docx' : 'xlsx');
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

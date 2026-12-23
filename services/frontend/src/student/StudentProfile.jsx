@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookOpen, Camera, ChevronRight, Settings } from 'lucide-react';
+import { ArrowRight, BookOpen, Camera, ChevronDown, ChevronRight, Settings } from 'lucide-react';
 import api from '../api';
 import { getMediaUrl } from '../utils/mediaUrl';
 import { getExamCopy } from '../exams/examCopy';
+import { ScoreChart } from '../exams/ExamProgress';
 import TopicPractice from '../exams/TopicPractice';
 import '../exams/exams.css';
 import { studentCopy } from './studentCopy';
@@ -33,42 +34,43 @@ function Status({section, copy, c}) {
     : <p role="status">{c.load}</p>;
 }
 
-// A family of page curves sharing a spine, like an open book seen from above.
-function BookArt() {
-  return <svg className="study-book" viewBox="0 0 340 225" aria-hidden="true" fill="none" stroke="currentColor">
-    {Array.from({length: 24}, (_, i) => {
-      const y = 86 - i * 3;
-      return <path key={i} strokeOpacity={0.28 + i * 0.029} strokeWidth={i === 23 ? 2 : 1.2}
-        d={'M170 195 Q118 ' + (y+92) + ' 22 ' + (y+112) + ' V' + y +
-          ' Q120 ' + (y-13) + ' 170 83 Q220 ' + (y-13) + ' 318 ' + y +
-          ' v112 Q222 ' + (y+92) + ' 170 195 V83'}/>;
-    })}
-  </svg>;
-}
-
-function ExamBanner({active, copy, c, language}) {
-  const attempt = active.data?.results[0];
-  return <section className="study-banner">
-    <BookArt/>
-    <div>
-      <h2>{c.title}</h2>
-      {active.data ? <>
-        <p>{attempt ? attempt.configuration.title : copy.intro}
-          {attempt?.deadline && <><br/>{copy.deadline} · <time dateTime={attempt.deadline}>
-            {new Date(attempt.deadline).toLocaleString(language, {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
-          </time></>}
-        </p>
-        <div className="study-actions">
-          <Link className="study-open" to={attempt ? '/exams/attempts/' + attempt.id : '/exams'}>
-            {attempt ? copy.resume : copy.open} <ArrowRight size={18}/>
-          </Link>
-          {attempt && <Link to="/exams">{copy.exams}</Link>}
+function ExamOverview({active, progress, copy, c, language}) {
+  const [selected, setSelected] = useState('');
+  const groups = (progress.data?.groups || []).filter(g => g.attempts.length)
+    .sort((a,b) => Date.parse(b.attempts.at(-1).completed_at) - Date.parse(a.attempts.at(-1).completed_at));
+  const group = groups.find(g => String(g.configuration_id) === selected) || groups[0];
+  const attempt = active.data?.results?.[0];
+  const latest = group?.attempts.at(-1);
+  return <section className="study-overview">
+    {!active.data ? <Status section={active} copy={copy} c={c}/> :
+      <div className="study-live">
+        <div>
+          <h2>{attempt ? attempt.configuration.title : c.title}</h2>
+          {attempt?.deadline && <p>{copy.deadline} · <time dateTime={attempt.deadline}>
+            {new Date(attempt.deadline).toLocaleString(language,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+          </time></p>}
+          {!attempt && !latest && <p>{copy.intro}</p>}
         </div>
-      </> : <>
-        <Status section={active} copy={copy} c={c}/>
-        {active.error && <Link to="/exams">{copy.exams}</Link>}
-      </>}
-    </div>
+        <Link className="study-open" to={attempt ? '/exams/attempts/'+attempt.id : '/exams'}>
+          {attempt ? copy.resume : copy.open} <ArrowRight size={17}/>
+        </Link>
+      </div>}
+    {active.error && <Link className="study-link" to="/exams">{copy.exams}</Link>}
+    {!progress.data ? <Status section={progress} copy={copy} c={c}/> : group &&
+      <details className="study-scores">
+        <summary>
+          <span>{c.progressTitle}</span>
+          <span className="study-score">{copy.latest} · {group.language.toUpperCase()} <b>{latest.earned_points} / {group.max_points}</b></span>
+          <ChevronDown aria-hidden="true" size={19}/>
+        </summary>
+      {groups.length > 1 ? <select aria-label={c.language} value={group.configuration_id} onChange={e=>setSelected(e.target.value)}>
+        {groups.map(g=><option key={g.configuration_id} value={g.configuration_id}>{g.title} · {g.language.toUpperCase()}</option>)}
+      </select> : <p>{group.title} · {group.language.toUpperCase()}</p>}
+      <ScoreChart group={group} c={c} language={language}/>
+      {group.attempts.length > 1 && <Link className="study-link" to={'/exams/attempts/'+group.attempts.at(-1).id+'/result'}>
+        {copy.latest} <ArrowRight size={16}/>
+      </Link>}
+      </details>}
   </section>;
 }
 
@@ -85,23 +87,20 @@ function PracticeList({progress, copy, c}) {
       onClick={() => setRound({topic, key: topic.remaining_key || topic.practice_key})}>
       <span className="study-label">
         <strong>{topic.title}</strong>
-        <small>{topic.section_title} · {topic.language.toUpperCase()}</small>
+        <small>{topic.language.toUpperCase()} · {copy.pending} {left} {c.of} {topic.practice_count}</small>
       </span>
-      <span className="study-remaining">{copy.pending} {left} {c.of} {topic.practice_count}</span>
       <ChevronRight size={18} aria-hidden="true"/>
     </button>;
   }
   return <section>
     <div className="study-heading">
       <h2>{copy.practice}</h2>
-      {progress.data?.groups?.length > 0 &&
-        <Link className="study-link" to="/exams">{c.progressTitle} <ArrowRight size={16}/></Link>}
     </div>
     {!progress.data ? <Status section={progress} copy={copy} c={c}/> :
       pending.length ? <>
-        {pending.slice(0,3).map(row)}
-        {pending.length > 3 && <details><summary>{copy.more} ({pending.length - 3})</summary>
-          {pending.slice(3).map(row)}</details>}
+        {pending.slice(0,2).map(row)}
+        {pending.length > 2 && <details><summary>{copy.more} ({pending.length - 2}) <ChevronDown size={16}/></summary>
+          {pending.slice(2).map(row)}</details>}
       </> : <p>{topics.length ? copy.resolved : copy.practiceHint}</p>}
     {round && <TopicPractice key={round.key} topic={round.topic} practiceKey={round.key} c={c}
       onChecked={update => setUpdates(prev => ({...prev, [round.topic.practice_key]: update}))}
@@ -124,7 +123,7 @@ function CourseRow({course}) {
   </Link>;
 }
 
-function Activity({results, copy, t, language}) {
+function Activity({results, copy, language}) {
   const now = new Date().getFullYear();
   const [year, setYear] = useState(now);
   const counts = new Map();
@@ -140,41 +139,49 @@ function Activity({results, copy, t, language}) {
     total++;
   }
   const days = [];
+  const months = [];
+  const [detail, setDetail] = useState('');
+  const month = new Intl.DateTimeFormat(language, {month:'short'});
   const date = new Date(year, 0, 1);
   const offset = (date.getDay()+6)%7;
   const formatter = new Intl.DateTimeFormat(language, {day:'numeric', month:'long'});
   for (;date.getFullYear() === year;date.setDate(date.getDate()+1)) {
     const count = counts.get(date.toDateString()) || 0;
-    days.push(<span key={date.toDateString()} data-level={Math.min(count,3)}
-      style={!days.length ? {gridRowStart:offset+1} : undefined}
-      title={formatter.format(date) + ' · ' + count}/>);
+    const column = Math.floor((offset + days.length) / 7) + 1;
+    if (date.getDate() === 1) months.push(<span key={column} style={{gridColumn:column}}>{month.format(date)}</span>);
+    const label = formatter.format(date) + ' · ' + copy.tests + ' · ' + count;
+    const style = {gridColumn:column, gridRow:(date.getDay()+6)%7+1};
+    const key = date.toDateString();
+    days.push(count ? <button key={key} style={style} data-level={Math.min(count,3)} title={label} aria-label={label}
+      onFocus={()=>setDetail(label)} onClick={()=>setDetail(label)} onBlur={()=>setDetail('')}/> :
+      <span key={key} style={style} title={label}/>);
   }
   return <section className="study-activity">
     <div className="study-heading"><h2>{copy.activity}</h2>
-      <select aria-label={copy.activity} value={year} onChange={e => setYear(Number(e.target.value))}>
+      <select aria-label={copy.activity} value={year} onChange={e => {setYear(Number(e.target.value));setDetail('')}}>
         {[...years].sort((a,b)=>b-a).map(y=><option key={y}>{y}</option>)}
       </select>
     </div>
-    <p><span>{copy.activeDays} · {counts.size}</span> <span>{t('profile.totalTestsLabel')} · {total}</span></p>
+    <p><span>{copy.activeDays} · {counts.size}</span> <span>{copy.tests} · {total}</span></p>
     <div className="study-year" tabIndex={0} role="region" aria-label={copy.activity}>
-      <div>{days}</div>
+      <div style={{'--weeks': Math.ceil((days.length+offset)/7)}}>
+        <div className="study-months">{months}</div>
+        <div className="study-days">{days}</div>
+      </div>
     </div>
+    <small aria-live="polite">{detail}</small>
   </section>;
 }
 
-export default function StudentProfile({user, contact, onPhoto}) {
+export default function StudentProfile({user, contact, onPhoto, children}) {
   const {t, i18n} = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language;
   const c = getExamCopy(language), copy = studentCopy(language);
-  const active = useSection('exams/attempts/', activeParams);
-  const progress = useSection('exams/progress/');
-  const courses = useSection('courses/my_courses/');
-  const results = useSection('quizzes/my-results/');
-  const latest = progress.data?.groups.flatMap(group => group.attempts)
-    .sort((a,b) => Date.parse(b.completed_at)-Date.parse(a.completed_at))[0];
-  const list = results.data || [];
+  const [params] = useSearchParams();
+  const manage = children && params.get('tab') === 'manage';
+  const role = user.role === 'admin' ? copy.admin : user.role === 'teacher' ? t('profile.roleTeacher') : t('profile.roleStudent');
   const name = [user.first_name || user.username, user.last_name].filter(Boolean).join(' ');
-  return <div className="study-home">
+  return <div className={manage ? "study-home" : "study-home study-personal"}>
     <header className="study-user">
       <label className="study-photo" title={copy.photo}>
         {user.avatar ? <img src={getMediaUrl(user.avatar)} alt=""/> : name[0]?.toUpperCase()}
@@ -183,26 +190,43 @@ export default function StudentProfile({user, contact, onPhoto}) {
       </label>
       <div className="study-label">
         <h1>{name}</h1>
-        <small>{t('profile.roleStudent')}{contact && ' · ' + contact}</small>
+        <small>{role}{contact && ' · ' + contact}</small>
       </div>
       <Link className="study-settings" to="/settings" aria-label={t('profile.settingsBtn')}>
         <Settings size={18} aria-hidden="true"/><span>{t('profile.settingsBtn')}</span>
       </Link>
     </header>
+    {children && <nav className="study-tabs">
+      <Link to="/profile" aria-current={!manage ? 'page' : undefined}>{copy.personal}</Link>
+      <Link to="/profile?tab=manage" aria-current={manage ? 'page' : undefined}>{copy.manage}</Link>
+    </nav>}
+    {manage ? children : <Personal {...{copy,c,t,language}}/>}
+  </div>;
+}
+
+function Personal({copy,c,t,language}) {
+  const active = useSection('exams/attempts/', activeParams);
+  const progress = useSection('exams/progress/');
+  const courses = useSection('courses/my_courses/');
+  const results = useSection('quizzes/my-results/');
+  const list = results.data || [];
+  return <>
     <div className="study-layout">
-      <ExamBanner {...{active,copy,c,language}}/>
+      <ExamOverview {...{active,progress,copy,c,language}}/>
       <div className="study-learning">
         <PracticeList {...{progress,copy,c}}/>
         <section>
           <div className="study-heading"><h2>{copy.courses}</h2>
-            <Link to="/courses/library" className="study-link">{t('footer.navCatalog')} <ArrowRight size={16}/></Link>
+            <Link to="/courses" className="study-link">{copy.learn} <ArrowRight size={16}/></Link>
           </div>
           {!courses.data ? <Status section={courses} copy={copy} c={c}/> :
             courses.data.length ? courses.data.map(course=><CourseRow course={course} key={course.id}/>)
               : <p>{t('profile.noActiveCourses')}</p>}
         </section>
       </div>
-      <aside className="study-results">
+    </div>
+    {list.length > 0 && <Activity results={list} {...{copy,language}}/>}
+    <section className="study-results">
         <h2>{t('profile.recentResultsTitle')}</h2>
         {!results.data ? <Status section={results} copy={copy} c={c}/> :
           !list.length ? <p>{copy.empty}</p> : <>
@@ -213,15 +237,8 @@ export default function StudentProfile({user, contact, onPhoto}) {
               </div>
               <b>{r.mode === 'kt_profile' && r.grading ? r.grading.earned_points + ' / ' + r.grading.max_points : r.score + '%'}</b>
             </div>)}
-            <div className="study-summary">
-              <p>{t('profile.totalTestsLabel')} <strong>{list.length}</strong></p>
-              <p>{t('profile.averageScoreLabel')} <strong>{Math.round(list.reduce((n,item)=>n+item.score,0)/list.length)}%</strong></p>
-            </div>
           </>}
-        {latest && <Link className="study-link" to={'/exams/attempts/'+latest.id+'/result'}>{copy.latest} <ArrowRight size={16}/></Link>}
-      </aside>
-    </div>
-    {list.length > 0 && <Activity results={list} {...{copy,t,language}}/>}
+    </section>
     <Link className="study-office" to="/corporate/dashboard">{t('profile.headsoffice')}</Link>
-  </div>;
+  </>;
 }

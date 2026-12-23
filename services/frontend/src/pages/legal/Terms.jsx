@@ -3,7 +3,7 @@ import { ArrowLeft, FileText } from 'lucide-react';
 
 function Terms() {
     return (
-        <div className="min-h-screen bg-base-200 py-12 px-6 transition-colors duration-200" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <div className="min-h-screen bg-base-200 py-12 px-6 transition-colors duration-200" style={{ fontFamily: "var(--km-font)" }}>
             <div className="max-w-3xl mx-auto">
                 <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors mb-8">
                     <ArrowLeft size={16} /> На главную
@@ -24,7 +24,7 @@ function Terms() {
                         <section>
                             <h2 className="text-xl font-bold text-base-content mb-3">1. Предмет соглашения</h2>
                             <p>
-                                Платформа <strong className="text-base-content">SaqBol LMS</strong> предоставляет пользователям доступ к образовательным курсам, интерактивным тренажерам и системам тестирования. Настоящее соглашение регулирует правила использования сервиса как физическими, так и юридическими лицами (B2B).
+                                Платформа <strong className="text-base-content">KazMagistr</strong> предоставляет пользователям доступ к образовательным курсам, интерактивным тренажерам и системам тестирования. Настоящее соглашение регулирует правила использования сервиса как физическими, так и юридическими лицами (B2B).
                             </p>
                         </section>
 
@@ -39,7 +39,7 @@ function Terms() {
                         <section>
                             <h2 className="text-xl font-bold text-base-content mb-3">3. Интеллектуальная собственность</h2>
                             <p>
-                                Все материалы на платформе (тексты, видео, код тренажеров, дизайн) являются интеллектуальной собственностью SaqBol LMS. Их распространение, перепродажа или публикация на других ресурсах без письменного разрешения строго запрещены.
+                                Все материалы на платформе (тексты, видео, код тренажеров, дизайн) являются интеллектуальной собственностью KazMagistr. Их распространение, перепродажа или публикация на других ресурсах без письменного разрешения строго запрещены.
                             </p>
                         </section>
 

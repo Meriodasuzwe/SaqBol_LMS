@@ -1,7 +1,7 @@
 /* Exam-only surfaces. Existing pages and DaisyUI theme remain unchanged. */
 .exam-page, .exam-dialog {
-  --exam-accent: #2563eb;
-  --exam-accent-text: #1d4ed8;
+  --exam-accent: var(--km-blue, #2056e6);
+  --exam-accent-text: var(--km-link, #1d4ed8);
   --exam-fg: var(--color-base-content, #182337);
   --exam-bg: var(--color-base-100, #fff);
   --exam-soft: var(--color-base-200, #f1f5f9);
@@ -38,7 +38,7 @@
 .exam-button svg, .exam-icon-button svg { flex-shrink: 0; }
 .exam-button:hover:not(:disabled), .exam-icon-button:hover:not(:disabled) { background: var(--exam-soft); border-color: var(--exam-muted); }
 .exam-button:disabled, .exam-icon-button:disabled { opacity: .55; cursor: not-allowed; }
-.exam-button-primary { color: #fff; background: var(--exam-accent); border-color: var(--exam-accent); }
+.exam-button-primary { border-radius: var(--km-radius, 12px); color: #fff; background: var(--exam-accent); border-color: var(--exam-accent); }
 .exam-button-primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
 .exam-button-quiet { background: transparent; border-color: transparent; color: var(--exam-muted); }
 .exam-button-quiet:hover:not(:disabled) { border-color: transparent; }

@@ -66,7 +66,6 @@ const VerifyEmail = () => {
     return (
         <>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
                 .auth-input {
                     width: 100%; padding: 12px 16px;
@@ -110,7 +109,7 @@ const VerifyEmail = () => {
             <div className="auth-page" style={{
                 minHeight: '100vh', display: 'flex', alignItems: 'center',
                 justifyContent: 'center', background: '#f1f5f9',
-                padding: '24px 16px', fontFamily: "'Plus Jakarta Sans', sans-serif",
+                padding: '24px 16px', fontFamily: "var(--km-font)",
             }}>
                 <div className="auth-card" style={{
                     width: '100%', maxWidth: 420,
