@@ -72,6 +72,7 @@ function renderAttempt(question, { mode = 'active', responseType = 'single' } = 
     './examSession': examSession,
     './ExamPrimitives': primitives,
     './ExamNavigation': navigation,
+    './ExamTools': empty,
     './ExamResult': empty,
   });
   return renderToStaticMarkup(React.createElement(ExamAttempt, {
