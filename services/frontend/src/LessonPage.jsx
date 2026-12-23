@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import api from './api';
+import CourseEditLink from './learning/CourseEditLink';
 import {
     ChevronLeft,
     Check,
@@ -46,7 +47,7 @@ const renderMath = (html) => {
     }).join('');
 };
 
-function LessonPage() {
+function LessonPage({isAdmin}) {
     const { lessonId } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
@@ -135,6 +136,10 @@ function LessonPage() {
         if (lessonId) fetchLessonData();
     }, [lessonId, location.search]);
 
+    const onPath = course?.id === lesson?.course && course?.status === 'published' &&
+        course.program_subject && lesson.topic;
+    const returnUrl = onPath ? '/courses?course='+course.id : '/courses/'+lesson?.course;
+
     const handleStepComplete = async (score = 10) => {
         if (!lesson || !lesson.steps || lesson.steps.length === 0) return;
         const currentStep = lesson.steps[activeStepIndex];
@@ -170,7 +175,7 @@ function LessonPage() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 if (course?.program_subject) {
-                    navigate(`/courses/${lesson.course}`);
+                    navigate(returnUrl);
                 } else if (nextLessonObj) {
                     toast.success(t('builder.toasts.simEnd', 'Раздел завершен! Переходим к следующему.'));
                     setTimeout(() => {
@@ -236,9 +241,10 @@ function LessonPage() {
 
     const currentStep = lesson.steps && lesson.steps.length > 0 ? lesson.steps[activeStepIndex] : null;
     const isLastLessonInCourse = courseLessons.findIndex(l => l.id === lesson.id) === courseLessons.length - 1;
-    const topicAction = ({
-        kk: 'Бағдарламаға оралу', en: 'Back to programme',
-    })[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || 'К программе';
+    const topicAction = onPath
+        ? ({kk:'Оқу бағытына оралу', en:'Back to learning path'})[
+            (i18n.resolvedLanguage || i18n.language).split('-')[0]] || 'К учебному маршруту'
+        : t('lesson.backToCourse');
 
     const lessonIndex = courseLessons.findIndex(item => item.id === lesson.id);
     const steps = lesson.steps || [];
@@ -252,8 +258,8 @@ function LessonPage() {
     return (
         <div className="km-lesson">
             <aside>
-                <Link className="kl-return" to={`/courses/${lesson.course}`}>
-                    <ChevronLeft size={18} />{t('lesson.backToCourse')}
+                <Link className="kl-return" to={returnUrl}>
+                    <ChevronLeft size={18} />{topicAction}
                 </Link>
                 <details ref={menu}>
                     <summary><List size={18} />{outline}<ChevronDown size={17}/></summary>
@@ -305,7 +311,10 @@ function LessonPage() {
                     ))}</div>
                 </div>}
                 <header>
-                    <h1 aria-live="polite">{heading}</h1>
+                    <div className="flex flex-wrap items-center justify-between gap-x-4">
+                        <h1 aria-live="polite">{heading}</h1>
+                        {isAdmin && <CourseEditLink courseId={lesson.course} stepId={currentStep?.id}/>}
+                    </div>
                     {heading !== lesson.title && <p>{lessonIndex >= 0 && <>{t('lesson.lessonLabel')} {lessonIndex+1} · </>}{lesson.title}</p>}
                 </header>
                 <div>

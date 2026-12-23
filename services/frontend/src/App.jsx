@@ -81,11 +81,11 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
             } />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:uidb64/:token" element={<ResetPassword />} />
-            <Route path="/courses" element={isLoggedIn ? <Learning /> : <CourseList />} />
+            <Route path="/courses" element={isLoggedIn ? <Learning isAdmin={userRole === 'admin'} /> : <CourseList />} />
             <Route path="/courses/library" element={<CourseList />} />
             <Route path="/courses/:id" element={<CourseDetail isLoggedIn={isLoggedIn} isAdmin={userRole === 'admin'} />} />
             <Route path="/lesson/:lessonId" element={
-              isLoggedIn ? <LessonPage /> : <Navigate to="/login" />
+              isLoggedIn ? <LessonPage isAdmin={userRole === 'admin'} /> : <Navigate to="/login" />
             } />
             <Route path="/quiz/lesson/:lessonId" element={
               isLoggedIn ? <QuizPage /> : <Navigate to="/login" />
