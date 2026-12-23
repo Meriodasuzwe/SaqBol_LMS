@@ -59,9 +59,14 @@ class StudyCatalogView(APIView):
 
     @staticmethod
     def catalog():
-        from .models import ProgramSubject
+        from .models import ProgramSubject, Topic
+        from quizzes.bank_topics import TOPICS_KK
+
         def entry(item):
-            return dict(id=item.pk, code=item.code, title=item.title, title_kk=item.title_kk)
+            title_kk = item.title_kk
+            if isinstance(item, Topic) and not title_kk:
+                title_kk = TOPICS_KK.get(item.code, '')
+            return dict(id=item.pk, code=item.code, title=item.title, title_kk=title_kk)
         links = ProgramSubject.objects.select_related('program', 'subject').prefetch_related('subject__topics')
         return [dict(id=link.pk, program=entry(link.program), subject=entry(link.subject),
                      topics=[entry(t) for t in link.subject.topics.all()]) for link in links]

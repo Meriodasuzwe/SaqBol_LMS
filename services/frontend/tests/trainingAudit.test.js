@@ -1,3 +1,4 @@
+import { getKtQuizCopy } from '../src/ktQuizCopy.js';
 // Builder, quiz submit, and HTML boundary regressions assert the desired behavior
 // on actual application expressions and JSX sinks.
 // No app is mounted, no browser event runs, and all fixtures are synthetic.
@@ -332,7 +333,7 @@ function prepareQuizSubmission(answers, { forcedAnswers = answers, request, now 
     const quiz = { id: 801, questions: [{ id: 811 }, { id: 812 }] };
     const response = { id: 901, score: 100, correct_count: 2, total_questions: 2, correct_answers_ids: { 811: [820, 821], 812: [830] } };
     const bindings = {
-        quiz, selectedAnswers: answers, selectedAnswersRef: { current: forcedAnswers },
+        ktCopy: getKtQuizCopy('ru'), quiz, selectedAnswers: answers, selectedAnswersRef: { current: forcedAnswers },
         startTimeRef: { current: 1000 }, Date: { now: () => currentTime }, attempts: 0,
         currentResult: null, submissionRef: { current: null }, submissionRecoveryRef: { current: null }, cheatWarningsRef: { current: 0 }, recoveryStatus: 'none', submissionStatus: 'idle',
         crypto: { randomUUID: () => `00000000-0000-4000-8000-${String(++uuidSequence).padStart(12, '0')}` },

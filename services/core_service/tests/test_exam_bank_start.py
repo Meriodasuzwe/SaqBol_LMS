@@ -468,6 +468,8 @@ def test_result_groups_lost_points_from_snapshot_without_exposing_editorial_data
     result = client.get(url + 'result/').json()
     topics = result['topics_to_review']
     assert len(topics) == 3 and topics[0]['title'] == skipped['topic']
+    from quizzes.bank_topics import TOPICS_KK
+    assert topics[0]['title_kk'] == TOPICS_KK[skipped['exam_topic_code']]
     assert_redacted(topics)
     for q, state, loss in [(first, 'incorrect', 1), (multiple, 'partial', 1), (skipped, 'unanswered', 2)]:
         topic = next(t for t in topics if t['title'] == q['topic'])

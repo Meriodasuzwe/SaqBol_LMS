@@ -150,3 +150,18 @@ test('imported HTML is escaped in the actual question, choice and explanation pa
   assert.equal((html.match(/&lt;script&gt;/g) || []).length, 3);
   assert.doesNotMatch(html, /<(?:img|script)(?:\s|>)/);
 });
+
+test('Kazakh exam dates keep local time and use real month names', () => {
+    const date = new Date(2026, 11, 23, 9, 5);
+    assert.equal(primitives.formatDate(date, 'kk-KZ'), '23 желтоқсан, 09:05');
+    assert.equal(primitives.formatDate('invalid', 'kk'), '');
+    assert.equal(primitives.studyDateFormatter('kk', {month:'short'}).format(date), 'жел');
+    assert.match(primitives.formatDate(date, 'ru'), /декабря/);
+});
+
+test('topic titles respect the interface language and missing translations', () => {
+    const topic = {title:'Графы', title_kk:'Графтар'};
+    assert.equal(primitives.topicTitle(topic, 'kk'), 'Графтар');
+    assert.equal(primitives.topicTitle(topic, 'ru'), 'Графы');
+    assert.equal(primitives.topicTitle({title:'Legacy'}, 'kk'), 'Legacy');
+});
