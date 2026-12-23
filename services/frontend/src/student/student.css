@@ -156,3 +156,7 @@
 .study-goal details { margin-top:14px; }
 .study-goal details div { margin-top:10px; }
 .study-overview .goal-add { margin-top:12px; }
+
+.study-goal .study-reference { display:flex; align-items:center; gap:4px 16px; flex-wrap:wrap; padding:12px 0; }
+.study-reference strong { color:var(--km-ink); font-weight:600; }
+.study-reference:hover span { text-decoration:underline; text-underline-offset:4px; }

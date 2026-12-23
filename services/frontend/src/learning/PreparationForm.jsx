@@ -33,34 +33,44 @@ const copy = {
   },
 };
 
-export function usePreparation() {
+const goalPath = 'courses/preparation/?goals=1';
+
+export function usePreparation(goals=false) {
   const {i18n} = useTranslation();
   const lang = (i18n.resolvedLanguage || i18n.language).split('-')[0];
   const [data,setData] = useState(null);
   const [retry,setRetry] = useState(0);
   useEffect(()=>{
     const controller = new AbortController();
-    api.get('courses/preparation/', {signal:controller.signal, inlineError:true})
+    api.get(goals ? goalPath : 'courses/preparation/', {signal:controller.signal, inlineError:true})
       .then(({data})=>{if(!controller.signal.aborted) setData(data);})
       .catch(()=>{if(!controller.signal.aborted) setData(false);});
     return ()=>controller.abort();
-  },[retry]);
+  },[retry,goals]);
   return {lang, c:copy[lang] || copy.ru, pending:data===null, failed:data===false,
-    programs:data?.programs || [], preference:data?.preference,
+    reference:data?.reference, programs:data?.programs || [], preference:data?.preference,
     retry:()=>{setData(null);setRetry(n=>n+1);},
-    apply:preference=>setData(prev=>({...prev,preference}))};
+    apply:value=>setData(prev=>goals ? value : {...prev,preference:value})};
 }
 
-export function Preparation({state, settings=false, onSave}) {
+export function Preparation({state, settings=false, onSave, intent, onCancel}) {
   const {lang,c,programs,preference} = state;
-  const [code,setCode] = useState('');
+  const [code,setCode] = useState(intent?.program || '');
   const [chosen,setChosen] = useState('');
   const [status,setStatus] = useState('');
   const program = code || preference?.program_code || programs[0]?.code;
   const language = chosen || preference?.language;
-  const [draft,setDraft] = useState(null);
+  const [draft,setDraft] = useState(()=>{
+    if (!intent) return null;
+    const same = intent.program===preference?.program_code && intent.format===preference?.goal?.format &&
+      intent.total===preference?.goal?.total;
+    return same ? preference.goal : {format:intent.format,total:intent.total};
+  });
   const g = subjectLabels(program, goalCopy[lang] || goalCopy.ru);
   const goal = draft ?? preference?.goal ?? {};
+  const option = programs.find(p=>p.code===program);
+  const missingGoal = option?.tracks && !option.tracks.includes(goal.format) &&
+    !(program===preference?.program_code && preference?.goal && !goal.format);
   const limits = goalLimits(goal.format);
   const max = goal.format === 'scientific' ? 150 : 70;
   const sum = Object.values(goal.sections || {}).reduce((a,b)=>a + Number(b),0);
@@ -74,19 +84,22 @@ export function Preparation({state, settings=false, onSave}) {
   if(state.pending) return null;
   if(state.failed) return <p role="alert">{c.load} <button type="button" className="btn btn-sm" onClick={state.retry}>{c.retry}</button></p>;
   if(!programs.length) return settings ? <p>{c.empty}</p> : null;
+  if(settings && !option) return <p role="alert">{c.empty} <button type="button" onClick={onCancel}>{g.cancel}</button></p>;
   if(!settings && preference) return <Link className="prep-edit" to="/settings?tab=preparation" title={c.change}>
     {languageName[preference.language]}<Pencil size={14} aria-label={c.change}/>
   </Link>;
 
   async function save(e) {
     e.preventDefault();
-    if (!changed || mismatch || status==='saving') return;
+    if (!changed || missingGoal || mismatch || status==='saving') return;
     setStatus('saving');
     try {
       const payload = {program_code:program,language};
       if (settings) payload.goal = goal.format ? goal : null;
-      const {data} = await api.put('courses/preparation/',payload,{inlineError:true});
+      const {data} = await api.put(settings ? goalPath : 'courses/preparation/',payload,{inlineError:true});
       setDraft(null);
+      setCode('');
+      setChosen('');
       state.apply(data);
       setStatus('saved');
       onSave?.(data);
@@ -94,10 +107,15 @@ export function Preparation({state, settings=false, onSave}) {
   }
   return <form onSubmit={save} className="prep-form">
     <h2>{settings ? c.settings : c.title}</h2>
-    <p>{c.hint}</p>
+    {intent && <div className="goal-review">
+      <p>{g.confirm}</p>
+      {preference?.goal && <p>{g.currentGoal} · {preference.program_code} · {g[preference.goal.format]} · {preference.goal.total}</p>}
+      {preference?.goal?.sections && !goal.sections && <p>{g.replace}</p>}
+    </div>}
+    <p>{option?.tracks ? g.statsOnly : c.hint}</p>
     <div className="prep-fields">
       <label>{settings ? g.program : c.program}
-        <select value={program} disabled={status==='saving'} onChange={e=>{setCode(e.target.value);setStatus('');}}>
+        <select value={program} disabled={status==='saving'} onChange={e=>{setCode(e.target.value);edit({});}}>
           {programs.map(p=><option key={p.code} value={p.code}>{p.code} · {lang==='kk' && p.title_kk || p.title}</option>)}
         </select>
       </label>
@@ -113,8 +131,8 @@ export function Preparation({state, settings=false, onSave}) {
           <label>{g.type}
             <select value={goal.format || ''} onChange={e=>edit({format:e.target.value})}>
               <option value="">{g.none}</option>
-              <option value="profile">{g.profile} · 70</option>
-              <option value="scientific">{g.scientific} · 150</option>
+              <option value="profile" disabled={option?.tracks && !option.tracks.includes('profile')}>{g.profile} · 70</option>
+              <option value="scientific" disabled={option?.tracks && !option.tracks.includes('scientific')}>{g.scientific} · 150</option>
             </select>
           </label>
           {goal.format && <label>{g.total}
@@ -122,8 +140,9 @@ export function Preparation({state, settings=false, onSave}) {
               onChange={e=>edit({...goal,total:e.target.value===''?'':Number(e.target.value)})}/> / {max}</span>
           </label>}
         </div>
-        {goal.format === 'scientific' && <p>{g.tracked}</p>}
-        {goal.format && <label className="goal-toggle">
+        {missingGoal && <p>{g.needGoal}</p>}
+        {!option?.tracks && goal.format === 'scientific' && <p>{g.tracked}</p>}
+        {!option?.tracks && goal.format && <label className="goal-toggle">
           <input type="checkbox" checked={!!goal.sections} onChange={e=>edit(e.target.checked ?
             {...goal,sections:{}} : {format:goal.format,total:goal.total})}/>{g.split}
         </label>}
@@ -135,14 +154,18 @@ export function Preparation({state, settings=false, onSave}) {
           <p aria-live="polite">{g.sum} · {sum} / {goal.total || '—'} {mismatch && g.mismatch}</p>
         </>}
       </fieldset>}
-      <button type="submit" disabled={!changed || !!mismatch || status==='saving'}>{status==='saving'?'…':c.save}</button>
+      {intent && !language && <p>{g.chooseLang}</p>}
+      <button type="submit" disabled={!changed || !!missingGoal || !!mismatch || status==='saving'}>{status==='saving'?'…':c.save}</button>
+      {intent && <button type="button" className="goal-cancel" disabled={status==='saving'} onClick={onCancel}>{g.cancel}</button>}
     </div>
     {status==='error' && <p role="alert">{c.error}</p>}
     {status==='saved' && <p role="status"><Check size={16}/>{c.saved}</p>}
   </form>;
 }
 
-export function PreparationSettings() {
-  const state = usePreparation();
-  return <Preparation state={state} settings/>;
+export function PreparationSettings({intent, onSaved, onCancel}) {
+  const state = usePreparation(true);
+  if (state.pending) return <div className="loading loading-spinner" role="status"/>;
+  return <Preparation key={intent ? JSON.stringify(intent) : 'settings'} state={state} settings
+    intent={intent} onSave={intent ? onSaved : undefined} onCancel={onCancel}/>;
 }

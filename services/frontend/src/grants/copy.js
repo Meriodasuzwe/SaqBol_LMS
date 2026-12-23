@@ -1,4 +1,5 @@
 const ru = {
+  setGoal:'Установить цель',
   nav:'Гранты', heading:'Баллы на грант в магистратуру', lead:'Летний набор · Общий конкурс',
   program:'Специальность', find:'Код или название', noMatch:'Ничего не найдено. Попробуйте код, например M094.',
   track:'Вид магистратуры', scientific:'Научно-педагогическая', profile:'Профильная',
@@ -13,6 +14,7 @@ const ru = {
   teaser:'Сколько баллов нужно на грант?', browse:'Посмотреть статистику', intro:'Выберите специальность и сравните свой балл с результатами прошлых лет.',
 };
 const kk = {
+  setGoal:'Мақсат қою',
   nav:'Гранттар', heading:'Магистратура грантына өту балдары', lead:'Жазғы қабылдау · Жалпы конкурс',
   program:'Мамандық', find:'Код немесе атау', noMatch:'Ештеңе табылмады. Мысалы, M094 кодын енгізіңіз.',
   track:'Магистратура түрі', scientific:'Ғылыми-педагогикалық', profile:'Бейіндік',
@@ -27,6 +29,7 @@ const kk = {
   teaser:'Грантқа қанша балл керек?', browse:'Статистиканы көру', intro:'Мамандықты таңдап, балыңызды өткен жылдардағы нәтижелермен салыстырыңыз.',
 };
 const en = {
+  setGoal:'Set goal',
   nav:'Grants', heading:'Master’s grant scores', lead:'Summer intake · General competition',
   program:'Programme', find:'Code or name', noMatch:'No matches. Try a code such as M094.',
   track:'Master’s track', scientific:'Research and teaching', profile:'Professional',
