@@ -1,3 +1,5 @@
+import GrantTeaser from '../../grants/GrantTeaser';
+import {grantsCopy} from '../../grants/copy';
 import Wordmark from '../../Wordmark';
 import { useEffect } from 'react';
 import { ArrowRight, ArrowDown, Clock3, Files, Target } from 'lucide-react';
@@ -39,7 +41,7 @@ export default function StudyLanding({lang, onLanguageChange, isLoggedIn = false
     <header id="top">
       <nav className="km-frame">
         <a className="km-home" href="#top"><Wordmark /></a>
-        <div className="sl-menu"><a href="#tour">{c.how}</a><a href="#format">{c.format}</a></div>
+        <div className="sl-menu"><a href="#tour">{c.how}</a><a href="#format">{c.format}</a><a href={site+'/grants'}>{grantsCopy(lang).nav}</a></div>
         <div className="sl-account">
           <button lang={lang==='ru'?'kk':'ru'} onClick={()=>onLanguageChange(lang==='ru'?'kk':'ru')}>{c.lang}</button>
           <a className="sl-login" href={site+(isLoggedIn?'/profile':'/login')}>{isLoggedIn?c.profile:c.login}</a>
@@ -83,6 +85,7 @@ export default function StudyLanding({lang, onLanguageChange, isLoggedIn = false
           {examLink(c.open)}
         </div>
       </section>
+      <GrantTeaser site={site} c={grantsCopy(lang)}/>
     </main>
   </div>;
 }

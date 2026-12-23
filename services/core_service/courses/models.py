@@ -202,6 +202,7 @@ class LessonStep(models.Model):
 
 
 class PreparationPreference(models.Model):
+    goal = models.JSONField(null=True, blank=True)
     student = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     program = models.ForeignKey(Program, on_delete=models.CASCADE)
     language = models.CharField(max_length=2, choices=Course._meta.get_field('language').choices)

@@ -1,0 +1,43 @@
+const ru = {
+  nav:'Гранты', heading:'Баллы на грант в магистратуру', lead:'Летний набор · Общий конкурс',
+  program:'Специальность', find:'Код или название', noMatch:'Ничего не найдено. Попробуйте код, например M094.',
+  track:'Вид магистратуры', scientific:'Научно-педагогическая', profile:'Профильная',
+  minimum:'Минимальный балл', count:'Получили грант', median:'Медиана', mean:'Средний балл', maximum:'Максимум',
+  chart:'Минимум по годам', score:'Мой балл КТ', invalid:'Введите целое число от 0 до',
+  equal:'На уровне минимума', diff:'Разница', year:'Год', source:'Список', unavailable:'Нет данных',
+  hint:'Сравните свой балл с минимумом среди получателей гранта. Результаты прошлых лет не гарантируют поступление.',
+  empty:'По этому направлению в общем конкурсе нет данных за выбранные годы.',
+  detail:'Статистика по годам', notes:'Как считали', explanation:'Учитываем только общий конкурс летнего набора. Отдельные списки вузов, филиалов и международных программ исключены. Минимум — самый низкий балл среди получателей гранта. Совпадение с минимумом не гарантирует грант.',
+  sourceInfo:'В исходных списках есть имена поступивших. Ссылки открывают PDF на странице специальности.',
+  loading:'Загружаем статистику…', error:'Не удалось загрузить статистику.', retry:'Повторить', missing:'Такой специальности в списках нет.',
+  teaser:'Сколько баллов нужно на грант?', browse:'Посмотреть статистику', intro:'Выберите специальность и сравните свой балл с результатами прошлых лет.',
+};
+const kk = {
+  nav:'Гранттар', heading:'Магистратура грантына өту балдары', lead:'Жазғы қабылдау · Жалпы конкурс',
+  program:'Мамандық', find:'Код немесе атау', noMatch:'Ештеңе табылмады. Мысалы, M094 кодын енгізіңіз.',
+  track:'Магистратура түрі', scientific:'Ғылыми-педагогикалық', profile:'Бейіндік',
+  minimum:'Ең төменгі балл', count:'Грант иегерлері', median:'Медиана', mean:'Орташа балл', maximum:'Ең жоғары балл',
+  chart:'Жылдар бойынша ең төменгі балл', score:'Менің КТ балым', invalid:'0-ден мына шекке дейін бүтін сан енгізіңіз',
+  equal:'Ең төменгі балға тең', diff:'Айырма', year:'Жыл', source:'Тізім', unavailable:'Дерек жоқ',
+  hint:'Балыңызды грант иегерлерінің ең төменгі балымен салыстырыңыз. Өткен жылдардағы нәтижелер грант алуға кепілдік бермейді.',
+  empty:'Бұл бағыт бойынша көрсетілген жылдардағы жалпы конкурс деректері жоқ.',
+  detail:'Жылдар бойынша статистика', notes:'Есептеу әдісі', explanation:'Жазғы қабылдаудың жалпы конкурсы ғана ескерілді. ЖОО, филиалдар мен халықаралық бағдарламалардың жеке тізімдері есепке алынбады. Ең төменгі балл — грант иегерлері арасындағы ең аз балл. Бірдей балл жинағандардың бәрі бірдей грант алмауы мүмкін.',
+  sourceInfo:'Бастапқы тізімдерде үміткерлердің есімдері бар. Сілтемелер PDF файлындағы мамандық бетіне апарады.',
+  loading:'Статистика жүктелуде…', error:'Статистика жүктелмеді.', retry:'Қайталау', missing:'Мұндай мамандық тізімде жоқ.',
+  teaser:'Грантқа қанша балл керек?', browse:'Статистиканы көру', intro:'Мамандықты таңдап, балыңызды өткен жылдардағы нәтижелермен салыстырыңыз.',
+};
+const en = {
+  nav:'Grants', heading:'Master’s grant scores', lead:'Summer intake · General competition',
+  program:'Programme', find:'Code or name', noMatch:'No matches. Try a code such as M094.',
+  track:'Master’s track', scientific:'Research and teaching', profile:'Professional',
+  minimum:'Minimum score', count:'Grant recipients', median:'Median', mean:'Average score', maximum:'Highest score',
+  chart:'Minimum by year', score:'My CT score', invalid:'Enter a whole number from 0 to',
+  equal:'At the minimum', diff:'Difference', year:'Year', source:'List', unavailable:'No data',
+  hint:'Compare your score with the lowest score among grant recipients. Past results do not guarantee admission.',
+  empty:'No general competition data for this track in the years shown.',
+  detail:'Yearly statistics', notes:'How this works', explanation:'Summer general competition only. Separate university, branch and international lists are excluded. The minimum is the lowest score among recipients. Ties do not guarantee a grant.',
+  sourceInfo:'The original lists contain applicant names. Links open the programme page in each PDF.',
+  loading:'Loading statistics…', error:'Could not load statistics.', retry:'Retry', missing:'Programme not found.',
+  teaser:'What score did grant recipients need?', browse:'Explore grant scores', intro:'Choose a programme to compare your score with previous years.',
+};
+export const grantsCopy = lang => ({ru,kk,en}[lang?.split('-')[0]] || ru);

@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    PublicGrantsView,
     SubmitQuizAttemptView,
     SubmitScenarioAttemptView,
     TeacherDashboardView,
@@ -7,6 +8,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path('grants/', PublicGrantsView.as_view(), name='public-grants'),
     # Запись результатов (фронт → Django)
     path('quiz-attempt/', SubmitQuizAttemptView.as_view(), name='submit-quiz-attempt'),
     path('scenario-attempt/', SubmitScenarioAttemptView.as_view(), name='submit-scenario-attempt'),

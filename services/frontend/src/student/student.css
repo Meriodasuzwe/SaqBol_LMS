@@ -141,3 +141,18 @@
   .study-overview .exam-trend-stats strong { font-size:1.15rem; }
   .study-tabs { gap:16px; }
 }
+
+.study-goal { padding:26px 0; border-bottom:1px solid var(--rule); }
+.study-goal h2 { font-weight:680; font-size:1.16rem; }
+.study-goal p, .study-goal details, .study-goal a { color:var(--note); font-size:.88rem; }
+.study-goal p { margin-top:4px; }
+.study-goal a { padding:10px; }
+.study-goal a:hover { color:var(--link); }
+.study-goal div { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.study-goal .goal-track { margin:18px 0 8px; font-size:.94rem; }
+.study-goal progress { display:block; width:100%; height:7px; border:none; border-radius:8px; overflow:hidden; background:var(--wash); accent-color:var(--km-blue); }
+.study-goal progress::-webkit-progress-bar { background:var(--wash); }
+.study-goal progress::-webkit-progress-value { background:var(--km-blue); }
+.study-goal details { margin-top:14px; }
+.study-goal details div { margin-top:10px; }
+.study-overview .goal-add { margin-top:12px; }

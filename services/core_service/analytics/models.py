@@ -222,3 +222,44 @@ class ScenarioStepResult(models.Model):
     def __str__(self):
         status = "✅" if self.is_correct else "❌"
         return f"{status} Шаг {self.step_index} — {self.attempt}"
+
+
+class GrantStatistics(models.Model):
+    """One published list, not the number of funded places in the state order."""
+    year = models.PositiveSmallIntegerField()
+    season = models.CharField(max_length=12)
+    program = models.CharField(max_length=8)
+    title = models.CharField(max_length=255)
+    track = models.CharField(max_length=16)
+    scope = models.CharField(max_length=24)
+    university = models.CharField(max_length=8, blank=True)
+    recipients = models.PositiveIntegerField()
+    scores = models.JSONField()
+    places = models.JSONField()
+    page = models.PositiveSmallIntegerField()
+    source_url = models.URLField(max_length=500)
+    source_sha256 = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('year', 'season', 'program', 'track', 'scope', 'university'),
+                                    name='unique_grant_list'),
+            models.CheckConstraint(check=models.Q(recipients__gt=0), name='grant_list_not_empty'),
+        ]
+
+    @property
+    def statistics(self):
+        if not self.scores:
+            return None
+        histogram = sorted((int(score), count) for score, count in self.scores.items())
+        middle = [(self.recipients - 1) // 2, self.recipients // 2]
+        cumulative = 0
+        median_sum = 0
+        for score, count in histogram:
+            median_sum += score * sum(cumulative <= pos < cumulative + count for pos in middle)
+            cumulative += count
+        return {
+            'minimum': histogram[0][0], 'maximum': histogram[-1][0],
+            'mean': sum(score * count for score, count in histogram) / self.recipients,
+            'median': median_sum / 2,
+        }

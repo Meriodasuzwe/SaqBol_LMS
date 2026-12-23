@@ -1,3 +1,4 @@
+import Grants from './grants/Grants';
 import ExamDraftPage from './question-bank/ExamDraftPage';
 import QuestionBankPage from './question-bank/QuestionBankPage';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -90,6 +91,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
             <Route path="/quiz/lesson/:lessonId" element={
               isLoggedIn ? <QuizPage /> : <Navigate to="/login" />
             } />
+            <Route path="/grants" element={<Grants />} />
             <Route path="/exams" element={examPage} />
             <Route path="/exams/attempts/:attemptId" element={examPage} />
             <Route path="/exams/attempts/:attemptId/result" element={examPage} />

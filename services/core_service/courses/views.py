@@ -66,6 +66,28 @@ class StudyCatalogView(APIView):
                      topics=[entry(t) for t in link.subject.topics.all()]) for link in links]
 
 
+def validate_preparation_goal(goal):
+    if goal is None:
+        return
+    if not isinstance(goal, dict) or set(goal) - {'format', 'total', 'sections'}:
+        raise ValidationError({'goal': 'Неверная структура цели.'})
+    limits = {'first_subject': 30, 'second_subject': 40}
+    if goal.get('format') == 'scientific':
+        limits.update(english=50, readiness=30)
+    elif goal.get('format') != 'profile':
+        raise ValidationError({'goal': 'Укажите вид магистратуры.'})
+    total = goal.get('total')
+    if type(total) is not int or not 1 <= total <= sum(limits.values()):
+        raise ValidationError({'goal': 'Проверьте целевой балл.'})
+    if 'sections' in goal:
+        scores = goal['sections']
+        if (not isinstance(scores, dict) or scores.keys() != limits.keys()
+                or any(type(scores[k]) is not int or not 0 <= scores[k] <= limit
+                       for k, limit in limits.items())
+                or sum(scores.values()) != total):
+            raise ValidationError({'goal': 'Проверьте баллы по разделам и их сумму.'})
+
+
 class PreparationView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -77,12 +99,14 @@ class PreparationView(APIView):
         programs = list(self.programs().values('code', 'title', 'title_kk'))
         preference = PreparationPreference.objects.filter(
             student=request.user, program__code__in=[p['code'] for p in programs]
-        ).values('language', program_code=F('program__code')).first()
+        ).values('language', 'goal', program_code=F('program__code')).first()
+        if preference and preference['goal'] is None:
+            del preference['goal']
         return Response({'programs': programs, 'preference': preference})
 
     def put(self, request):
         data = request.data
-        if not isinstance(data, dict) or set(data) != {'program_code', 'language'}:
+        if not isinstance(data, dict) or set(data) - {'goal'} != {'program_code', 'language'}:
             raise ValidationError('Укажите направление и язык подготовки.')
         if data['language'] not in ('ru', 'kk'):
             raise ValidationError({'language': 'Выберите русский или казахский язык.'})
@@ -91,9 +115,16 @@ class PreparationView(APIView):
         program = self.programs().filter(code=data['program_code']).first()
         if not program:
             raise ValidationError({'program_code': 'Направление недоступно.'})
-        PreparationPreference.objects.update_or_create(
-            student=request.user, defaults={'program': program, 'language': data['language']})
-        return Response({'program_code': program.code, 'language': data['language']})
+        defaults = {'program': program, 'language': data['language']}
+        if 'goal' in data:
+            validate_preparation_goal(data['goal'])
+            defaults['goal'] = data['goal']
+        preference, _ = PreparationPreference.objects.update_or_create(
+            student=request.user, defaults=defaults)
+        response = {'program_code': program.code, 'language': data['language']}
+        if preference.goal is not None:
+            response['goal'] = preference.goal
+        return Response(response)
 
 
 class StudyPositionView(APIView):
