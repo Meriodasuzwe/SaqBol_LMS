@@ -563,6 +563,8 @@ def test_exam_frozen_start_content_grades_and_reviews_original_after_source_chan
     assert graph.client.get(url + 'result/').json()['topics_to_review'] == []
     progress = graph.client.get('/exams/progress/').json()['groups'][0]
     assert progress['attempts'][0]['earned_points'] == 70
+    assert progress['program_code'] == 'M094' and progress['format'] == 'profile'
+    assert progress['latest_sections'] == {'first_subject': 30, 'second_subject': 40}
     assert progress['topic_attempts'] == 0 and progress['topics'] == []
     assert review.status_code == 200
     reviewed = questions(review.json())

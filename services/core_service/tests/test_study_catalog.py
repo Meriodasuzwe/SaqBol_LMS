@@ -243,3 +243,37 @@ def test_free_programme_topic_access_completion_and_admin_edit(django_user_model
     assert b'"is_correct"' not in client.get(read).content
     editor = client.get(read + '?edit=1').data[0]['questions'][0]
     assert editor['explanation'] == 'Reason' and editor['choices'][0]['is_correct']
+
+
+def test_personal_goals_are_optional_private_and_bounded(django_user_model):
+    from rest_framework.test import APIClient
+
+    load()
+    client = APIClient()
+    student = django_user_model.objects.create_user(username='goal_owner')
+    client.force_authenticate(student)
+    url = '/courses/preparation/'
+    base = {'program_code': 'M094', 'language': 'ru'}
+    sections = {'english': 40, 'readiness': 25, 'first_subject': 25, 'second_subject': 30}
+    goal = {'format': 'scientific', 'total': 120, 'sections': sections}
+
+    def put(value):
+        return client.put(url, {**base, 'goal': value}, format='json')
+
+    for mode, maximum in [('profile', 70), ('scientific', 150)]:
+        assert put({'format': mode, 'total': maximum}).status_code == 200
+        for bad in [0, -1, True, 2.5, maximum + 1, '10']:
+            assert put({'format': mode, 'total': bad}).status_code == 400
+    assert put(goal).json()['goal'] == goal
+    for invalid in [[], {}, dict(goal, total=119), dict(goal, format='other'),
+                    dict(goal, sections=dict(sections, english=51, readiness=14)),
+                    dict(goal, sections=dict(sections, first_subject=31, second_subject=24)),
+                    dict(goal, sections={}), dict(goal, student=2)]:
+        assert put(invalid).status_code == 400
+    assert client.put(url, dict(base, language='kk'), format='json').json()['goal'] == goal
+    client.force_authenticate(django_user_model.objects.create_user(username='goal_other'))
+    assert client.get(url).json()['preference'] is None
+    client.force_authenticate(student)
+    assert client.get(url).json()['preference']['goal'] == goal
+    assert put(None).json() == base
+    assert client.get(url).json()['preference'] == base

@@ -1,10 +1,11 @@
+import {grantsCopy} from './grants/copy';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp } from 'lucide-react';
 import Wordmark from './Wordmark';
 
 export default function Footer({ landing }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return <footer className={'km-footer' + (landing ? ' km-public' : '')}>
     <div className="km-frame">
       <div className="km-footer-row">
@@ -12,6 +13,7 @@ export default function Footer({ landing }) {
         <nav aria-label={t('footer.col1Title')}>
           <Link to="/courses">{t('nav.study')}</Link>
           <Link to="/exams">{t('nav.exams')}</Link>
+          <Link to="/grants">{grantsCopy(i18n.language).nav}</Link>
           <Link to="/courses/library">{t('footer.navCatalog')}</Link>
           <Link to="/about">{t('footer.navAbout')}</Link>
         </nav>

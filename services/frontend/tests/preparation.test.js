@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {courseLanguage, returningCourse, selectExam} from '../src/learning/preparation.js';
+import {goalProgress, goalLimits, courseLanguage, returningCourse, selectExam} from '../src/learning/preparation.js';
 
 const kk = {program_code:'M094',language:'kk'};
 const ru = {...kk,language:'ru'};
@@ -46,4 +46,25 @@ test('an alternate course is opt-in and never changes the study preference',()=>
   row.courses.push({id:2,language:'kk'});
   assert.deepEqual(courseLanguage(row,kk).courses.map(c=>c.id),[2]);
   assert.equal(courseLanguage(row,ru).courses[0].id,1);
+});
+
+test('goal tracks only the latest matching profile score, including zero', () => {
+  const pref = {program_code:'M094', language:'kk', goal:{format:'profile', total:60}};
+  const group = {program_code:'M094',language:'kk',format:'profile',max_points:70,
+    attempts:[{earned_points:65},{earned_points:0}]};
+  for (const other of [{language:'ru'}, {program_code:'M001'}, {format:'scientific'}, {max_points:150}]) {
+    assert.equal(goalProgress(pref,[{...group,...other}]).remaining,null);
+  }
+  assert.equal(goalProgress(pref,[group]).remaining,60);
+  assert.equal(goalProgress(pref,[{...group,attempts:group.attempts.slice(0,1)}]).remaining,0);
+});
+
+test('scientific target never treats a profile result as a score out of 150', () => {
+  const pref = {program_code:'M094', language:'ru', goal:{format:'scientific',total:120}};
+  const groups = [{program_code:'M094',language:'ru',format:'profile',max_points:70,attempts:[{earned_points:48}]}];
+  assert.equal(goalProgress(pref,groups).remaining,null);
+  pref.goal.sections = {english:40,readiness:25,first_subject:25,second_subject:30};
+  assert.equal(goalProgress(pref,groups).remaining,7);
+  assert.equal(Object.values(goalLimits('scientific')).reduce((a,b)=>a+b),150);
+  assert.equal(Object.values(goalLimits('profile')).reduce((a,b)=>a+b),70);
 });

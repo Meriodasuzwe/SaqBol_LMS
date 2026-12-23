@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {Link} from 'react-router-dom';
 import {Check, Pencil} from 'lucide-react';
 import api from '../api';
-import {languageName} from './preparation';
+import {languageName, goalCopy, goalLimits, subjectLabels} from './preparation';
 import './preparation.css';
 
 const copy = {
@@ -58,20 +58,35 @@ export function Preparation({state, settings=false, onSave}) {
   const [status,setStatus] = useState('');
   const program = code || preference?.program_code || programs[0]?.code;
   const language = chosen || preference?.language;
-  const changed = language && (language!==preference?.language || program!==preference?.program_code);
+  const [draft,setDraft] = useState(null);
+  const g = subjectLabels(program, goalCopy[lang] || goalCopy.ru);
+  const goal = draft ?? preference?.goal ?? {};
+  const limits = goalLimits(goal.format);
+  const max = goal.format === 'scientific' ? 150 : 70;
+  const sum = Object.values(goal.sections || {}).reduce((a,b)=>a + Number(b),0);
+  const mismatch = goal.sections && (sum !== goal.total ||
+    Object.keys(limits).some(key=>!Number.isInteger(goal.sections[key])));
+  const changed = language && (draft !== null || language!==preference?.language || program!==preference?.program_code);
+  function edit(next) {
+    setDraft(next);
+    setStatus('');
+  }
   if(state.pending) return null;
   if(state.failed) return <p role="alert">{c.load} <button type="button" className="btn btn-sm" onClick={state.retry}>{c.retry}</button></p>;
   if(!programs.length) return settings ? <p>{c.empty}</p> : null;
-  if(!settings && preference) return <Link className="prep-edit" to="/settings" title={c.change}>
+  if(!settings && preference) return <Link className="prep-edit" to="/settings?tab=preparation" title={c.change}>
     {languageName[preference.language]}<Pencil size={14} aria-label={c.change}/>
   </Link>;
 
   async function save(e) {
     e.preventDefault();
-    if (!changed || status==='saving') return;
+    if (!changed || mismatch || status==='saving') return;
     setStatus('saving');
     try {
-      const {data} = await api.put('courses/preparation/',{program_code:program,language},{inlineError:true});
+      const payload = {program_code:program,language};
+      if (settings) payload.goal = goal.format ? goal : null;
+      const {data} = await api.put('courses/preparation/',payload,{inlineError:true});
+      setDraft(null);
       state.apply(data);
       setStatus('saved');
       onSave?.(data);
@@ -81,7 +96,7 @@ export function Preparation({state, settings=false, onSave}) {
     <h2>{settings ? c.settings : c.title}</h2>
     <p>{c.hint}</p>
     <div className="prep-fields">
-      <label>{c.program}
+      <label>{settings ? g.program : c.program}
         <select value={program} disabled={status==='saving'} onChange={e=>{setCode(e.target.value);setStatus('');}}>
           {programs.map(p=><option key={p.code} value={p.code}>{p.code} · {lang==='kk' && p.title_kk || p.title}</option>)}
         </select>
@@ -92,7 +107,35 @@ export function Preparation({state, settings=false, onSave}) {
           <label key={key}><input type="radio" name="studyLanguage" value={key} checked={key===language}
             onChange={()=>{setChosen(key);setStatus('');}}/>{name}</label>)}</div>
       </fieldset>
-      <button type="submit" disabled={!changed || status==='saving'}>{status==='saving'?'…':c.save}</button>
+      {settings && <fieldset className="goal-fields" disabled={status==='saving'}>
+        <legend>{g.title}</legend>
+        <div className="goal-pair">
+          <label>{g.type}
+            <select value={goal.format || ''} onChange={e=>edit({format:e.target.value})}>
+              <option value="">{g.none}</option>
+              <option value="profile">{g.profile} · 70</option>
+              <option value="scientific">{g.scientific} · 150</option>
+            </select>
+          </label>
+          {goal.format && <label>{g.total}
+            <span><input type="number" inputMode="numeric" min="1" max={max} required value={goal.total ?? ''}
+              onChange={e=>edit({...goal,total:e.target.value===''?'':Number(e.target.value)})}/> / {max}</span>
+          </label>}
+        </div>
+        {goal.format === 'scientific' && <p>{g.tracked}</p>}
+        {goal.format && <label className="goal-toggle">
+          <input type="checkbox" checked={!!goal.sections} onChange={e=>edit(e.target.checked ?
+            {...goal,sections:{}} : {format:goal.format,total:goal.total})}/>{g.split}
+        </label>}
+        {goal.sections && <>
+          {Object.entries(limits).map(([key,limit])=><label className="goal-subject" key={key}>{g[key]}
+            <span><input type="number" inputMode="numeric" min="0" max={limit} required value={goal.sections[key] ?? ''}
+              onChange={e=>edit({...goal,sections:{...goal.sections,[key]:e.target.value===''?'':Number(e.target.value)}})}/> / {limit}</span>
+          </label>)}
+          <p aria-live="polite">{g.sum} · {sum} / {goal.total || '—'} {mismatch && g.mismatch}</p>
+        </>}
+      </fieldset>}
+      <button type="submit" disabled={!changed || !!mismatch || status==='saving'}>{status==='saving'?'…':c.save}</button>
     </div>
     {status==='error' && <p role="alert">{c.error}</p>}
     {status==='saved' && <p role="status"><Check size={16}/>{c.saved}</p>}

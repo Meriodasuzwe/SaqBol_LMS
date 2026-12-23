@@ -8,6 +8,8 @@ import { getExamCopy } from '../exams/examCopy';
 import { ScoreChart } from '../exams/ExamProgress';
 import TopicPractice from '../exams/TopicPractice';
 import '../exams/exams.css';
+import {usePreparation} from '../learning/PreparationForm';
+import {goalCopy, goalProgress, subjectLabels} from '../learning/preparation';
 import { studentCopy } from './studentCopy';
 import './student.css';
 
@@ -34,6 +36,41 @@ function Status({section, copy, c}) {
     : <p role="status">{c.load}</p>;
 }
 
+function PersonalGoal({progress}) {
+  const {preference, lang, pending, failed} = usePreparation();
+  const g = subjectLabels(preference?.program_code, goalCopy[lang] || goalCopy.ru);
+  if (pending || failed) return null;
+  if (!preference?.goal) return <Link className="study-link goal-add" to="/settings?tab=preparation">
+    {g.set} <ChevronRight size={16}/>
+  </Link>;
+  const {goal, language, program_code} = preference;
+  const scientific = goal.format === 'scientific';
+  const {score,target,sections,remaining} = goalProgress(preference, progress.data?.groups || []);
+  const gap = scientific ? g.subjectGap : g.remaining;
+  const done = scientific ? g.subjectDone : g.reached;
+  return <section className="study-goal">
+    <div><h2>{g.title} · {goal.total} {g.out} {scientific ? 150 : 70}</h2>
+      <Link to="/settings?tab=preparation" aria-label={g.title}><Settings size={17}/></Link>
+    </div>
+    <p>{program_code} · {g[goal.format]} · {language.toUpperCase()}</p>
+    {scientific && <p>{g.tracked}{target != null && ' '+g.target+' · '+target+' / 70'}</p>}
+    {progress.data && (score == null ? <p>{g.waiting}</p> : <>
+      <div className="goal-track">
+        <span>{scientific ? g.subjects : g.current} · <b>{score} / 70</b></span>
+        {remaining !== null && <span>{remaining ? gap+' · '+remaining : done}</span>}
+      </div>
+      {target > 0 && <progress aria-label={scientific ? g.subjects : g.title}
+        max={target} value={Math.min(score,target)}/>}
+    </>)}
+    {goal.sections && <details>
+      <summary>{g.breakdown} <ChevronDown size={16}/></summary>
+      {Object.entries(goal.sections).map(([key,value])=><div key={key}>
+        <span>{g[key]}</span><span>{sections?.[key] != null && sections[key]+' · '}{g.target} {value}</span>
+      </div>)}
+    </details>}
+  </section>;
+}
+
 function ExamOverview({active, progress, copy, c, language}) {
   const [selected, setSelected] = useState('');
   const groups = (progress.data?.groups || []).filter(g => g.attempts.length)
@@ -55,6 +92,7 @@ function ExamOverview({active, progress, copy, c, language}) {
           {attempt ? copy.resume : copy.open} <ArrowRight size={17}/>
         </Link>
       </div>}
+    <PersonalGoal progress={progress}/>
     {active.error && <Link className="study-link" to="/exams">{copy.exams}</Link>}
     {!progress.data ? <Status section={progress} copy={copy} c={c}/> : group &&
       <details className="study-scores">

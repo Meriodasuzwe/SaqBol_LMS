@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, Mail, Key, Save, AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { goalCopy } from '../learning/preparation';
+import { User, Target, Shield, Mail, Key, Save, AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
 import api from '../api';
 import {PreparationSettings} from '../learning/PreparationForm';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
 function Settings() {
-    const { t } = useTranslation(); 
+    const { t, i18n } = useTranslation();
 
-    const [activeTab, setActiveTab] = useState('profile');
+    const [params, setParams] = useSearchParams();
+    const activeTab = ['profile', 'security'].includes(params.get('tab')) ? params.get('tab') : 'preparation';
+    const setActiveTab = tab => setParams({tab});
+    const copy = goalCopy[(i18n.resolvedLanguage || i18n.language).split('-')[0]] || goalCopy.ru;
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -135,26 +140,27 @@ function Settings() {
             <div className="flex flex-col md:flex-row gap-8">
                 
                 <div className="w-full md:w-64 shrink-0">
-                    <nav className="flex md:flex-col gap-2 overflow-x-auto pb-4 md:pb-0">
-                        <button onClick={() => setActiveTab('profile')} className={`flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all whitespace-nowrap ${activeTab === 'profile' ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50' : 'text-base-content/70 hover:bg-base-200 hover:text-base-content border border-transparent'}`}>
-                            <User size={20} /> {t('settings.tabProfile')}
-                        </button>
-                        <button onClick={() => setActiveTab('security')} className={`flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all whitespace-nowrap ${activeTab === 'security' ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50' : 'text-base-content/70 hover:bg-base-200 hover:text-base-content border border-transparent'}`}>
-                            <Shield size={20} /> {t('settings.tabSecurity')}
-                        </button>
+                    <nav className="prep-nav">
+                        {[
+                            ['preparation',Target,copy.tab],
+                            ['profile',User,t('settings.tabProfile')],
+                            ['security',Shield,t('settings.tabSecurity')],
+                        ].map(([key,Icon,title])=><button key={key} onClick={()=>setActiveTab(key)}
+                            aria-current={activeTab===key?'page':undefined}><Icon size={18}/>{title}</button>)}
                     </nav>
                 </div>
 
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                     {loading ? (
                         <div className="flex justify-center py-20"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div></div>
                     ) : (
                         <div className="bg-base-100 rounded-3xl border border-base-300 shadow-sm overflow-hidden transition-colors duration-200">
                             
+                            {activeTab === 'preparation' && <PreparationSettings/>}
                             {/* ПРОФИЛЬ */}
                             {activeTab === 'profile' && (
                                 <div className="p-8 animate-in fade-in duration-300">
-                                    <PreparationSettings/>
+
                                     <h2 className="text-xl font-extrabold mb-6">{t('settings.profileTitle')}</h2>
                                     {isFakeEmail && (
                                         <div className="mb-8 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-5 flex gap-4 items-start">

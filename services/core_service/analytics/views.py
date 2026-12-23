@@ -12,14 +12,14 @@ import logging
 from django.db import transaction
 from django.db.models import Avg, Count, Q, F
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from courses.models import LessonStep
 from quizzes.models import Quiz, Result
 from .models import (
-    QuizAttemptDetail, QuestionAnswer,
+    GrantStatistics, QuizAttemptDetail, QuestionAnswer,
     ScenarioAttempt, ScenarioStepResult,
 )
 from .serializers import (
@@ -397,3 +397,29 @@ class StudentDashboardView(APIView):
             'weak_topics': weak_topics,
             'ai_recommendations': [],  # заполняется отдельным запросом к FastAPI
         })
+
+
+class PublicGrantsView(APIView):
+    """Only summer general competition. Never expose individual or separate lists."""
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        rows = GrantStatistics.objects.filter(
+            season='summer', scope='general', university='', track__in=['scientific', 'profile'],
+        ).only('year', 'track', 'program', 'title', 'scores', 'recipients', 'page', 'source_url'
+               ).order_by('program', 'year', 'track')
+        programs, sources = {}, {}
+        for row in rows:
+            stats = row.statistics
+            if stats is None:
+                continue
+            sources[row.year] = row.source_url
+            program = programs.setdefault(row.program, {'code': row.program, 'profile': [], 'scientific': []})
+            program['title'] = row.title
+            program[row.track].append({
+                'year': row.year, 'page': row.page, 'recipients': row.recipients,
+                **stats, 'mean': round(stats['mean'], 1),
+            })
+        return Response({'programs': list(programs.values()), 'sources': sources},
+                        headers={'Cache-Control': 'public, max-age=300'})

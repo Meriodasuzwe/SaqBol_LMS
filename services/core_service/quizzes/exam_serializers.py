@@ -135,11 +135,13 @@ def _link_lessons(attempt, missed):
 def progress_data(config, attempts):
     """Oldest first. A topic counts at most once per sitting, regardless of quota."""
     series = []
+    latest_sections = {}
     totals = {}
     practice = {}
     classified = 0
     for attempt in attempts:
         snapshot = attempt.configuration_snapshot
+        latest_sections = attempt.result.scoring_details.get('sections', {})
         series.append({
             'id': str(attempt.pk), 'completed_at': attempt.completed_at,
             'earned_points': attempt.result.scoring_details['earned_points'],
@@ -195,6 +197,11 @@ def progress_data(config, attempts):
     )
     return {
         'configuration_id': config['id'], 'title': config['title'], 'language': config['language'],
+        'program_code': config['program']['code'], 'format': config['format'],
+        'latest_sections': {
+            key: score['earned_points']
+            for key, score in latest_sections.items()
+        },
         'max_points': config['max_points'], 'attempts': series, 'topic_attempts': classified, 'topics': topics,
     }
 
