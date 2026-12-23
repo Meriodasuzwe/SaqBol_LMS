@@ -13,17 +13,17 @@ $readinessCode = @'
 import json
 from django.conf import settings
 from quizzes.exam_bank_selection import readiness
-report=readiness('kk')
-print(json.dumps({'local_debug':settings.DEBUG,'ready':report['ready'],'missing':sum(r['missing'] for r in report['requirements'])}))
+reports=[readiness(language) for language in ('kk','ru')]
+print(json.dumps({'local_debug':settings.DEBUG,'ready':all(report['ready'] for report in reports),'missing':sum(r['missing'] for report in reports for r in report['requirements'])}))
 '@
 $readyText = docker exec $container python manage.py shell -c $readinessCode
 if ($LASTEXITCODE -ne 0) { throw 'Cannot check the local bank. No change made.' }
 $ready = $readyText | ConvertFrom-Json
 if (-not $ready.local_debug -or -not $ready.ready -or $ready.missing -ne 0) {
-    throw 'Requires a local DEBUG backend and a complete Kazakh bank. No change made.'
+    throw 'Requires a local DEBUG backend and complete Kazakh and Russian banks. No change made.'
 }
 if (-not $Apply) {
-    Write-Output 'Ready. Run with -Apply to enable the Kazakh bank and recreate only the local backend.'
+    Write-Output 'Ready. Run with -Apply to enable both language pools and recreate only the local backend.'
     exit 0
 }
 # Opaque runtime environment is passed directly back to Compose in memory.
@@ -41,7 +41,7 @@ foreach ($entry in ($runtimeEnvironmentJson | ConvertFrom-Json)) {
 if ($runtimeEnvironment['POSTGRES_HOST'] -notin @('db_core','saqbol_db_core')) {
     throw 'Refusing a backend configured outside the local Docker database.'
 }
-$runtimeEnvironment['EXAM_SOURCE_MODES'] = '{"m094_profile_kk_v1":"question_bank"}'
+$runtimeEnvironment['EXAM_SOURCE_MODES'] = '{"m094_profile_kk_v1":"question_bank","m094_profile_ru_v1":"question_bank"}'
 $environmentFlow = $runtimeEnvironment | ConvertTo-Json -Depth 10 -Compress
 $privateRuntime = "services:`n  core_service:`n    env_file: !reset []`n    command: $runtimeCommandJson`n    environment: $environmentFlow`n"
 try {

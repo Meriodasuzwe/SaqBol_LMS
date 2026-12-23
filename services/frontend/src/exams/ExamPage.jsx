@@ -5,6 +5,7 @@ import { getExamCopy } from './examCopy';
 import ExamSetup from './ExamSetup';
 import ExamAttempt from './ExamAttempt';
 import './exams.css';
+import './examDesk.css';
 
 export default function ExamPage() {
   const { attemptId } = useParams();

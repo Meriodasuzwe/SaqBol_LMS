@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Clock3, Flag, List, LogOut, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock3, Flag, List, RefreshCw } from 'lucide-react';
 import QuestionImage from '../question-bank/QuestionImage';
 import api from '../api';
 import BugReportWidget from '../BugReportWidget';
@@ -9,6 +9,7 @@ import { browserExamStorage } from './examRecovery';
 import { formatRemainingTime, sectionProgress } from './examSession';
 import { DemoNotice, ExamDialog, ExamLoading, ExamText } from './ExamPrimitives';
 import ExamNavigation from './ExamNavigation';
+import ExamTools from './ExamTools';
 import ExamResult from './ExamResult';
 
 function SessionError({ session, c, reload, hideAction = false }) {
@@ -96,12 +97,15 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   }, [attempt?.status, mode, sectionKey, section?.id]);
   const position = isReview ? Number(params.get('question')) : session.lastQuestionBySection[section?.id];
   const question = section?.questions.find(item => item.id === position) || section?.questions[0];
-  useEffect(() => { if (focusQuestion.current && question) { heading.current?.focus({ preventScroll: true }); heading.current?.closest('.exam-question-area')?.scrollIntoView({ block: 'start' }); focusQuestion.current = false; } }, [question?.id]);
-  const selectQuestion = id => {
+  useEffect(() => { if (focusQuestion.current && question) { heading.current?.focus({ preventScroll: true }); heading.current?.closest('.exam-question-area')?.scrollIntoView({ block: 'start' }); focusQuestion.current = false; } }, [question?.id, modal]);
+  const selectQuestion = (id, targetSection = section.id) => {
     focusQuestion.current = true;
     if (isReview) {
       setParams({ section: section.id, question: String(id) }, { replace: true });
-    } else session.setPosition(section.id, id);
+    } else {
+      if (targetSection !== section.id) setParams({ section: targetSection }, { replace: true });
+      session.setPosition(targetSection, id);
+    }
     setModal(null);
   };
   const selectSection = id => {
@@ -139,8 +143,10 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   };
   const toggleChoice = id => session.setAnswer(question.id, section.response_type === 'single' ? [id] : selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id]);
   const modalTitle = modal === 'navigation' ? c.subjects : modal === 'finish' ? c.finishTitle : modal === 'reload' ? c.reloadTitle : c.exitTitle;
-  return <div className="exam-page exam-workspace">
-    <header className="exam-toolbar"><div className="exam-toolbar-title"><strong>{isReview ? c.review : attempt.configuration.program.code + ' · ' + (attempt.configuration.format === 'profile' ? c.profile : c.scientific)}</strong><span>{isReview ? attempt.configuration.title : section.title}</span></div>
+  return <div className={'exam-page exam-workspace' + (isReview ? '' : ' exam-desk')}>
+    <header className="exam-toolbar">
+      {!isReview && <div className="desk-brand">Kaz<span>Magistr</span></div>}
+      <div className="exam-toolbar-title"><strong>{isReview ? c.review : attempt.configuration.program.code + ' · ' + (attempt.configuration.format === 'profile' ? c.profile : c.scientific)}</strong><span>{isReview ? attempt.configuration.title : section.title}</span></div>
       {!isReview && <><div className={'exam-clock ' + (session.remainingSeconds !== null && session.remainingSeconds <= 300 ? 'is-low' : '')} aria-label={c.remaining}><Clock3 size={18} aria-hidden="true" /><span role="timer" aria-live="off">{session.remainingSeconds === null ? c.noTimer : formatRemainingTime(session.remainingSeconds)}</span></div><p className={'exam-save-status status-' + session.saveStatus} role="status" aria-live="polite">{session.saveStatus === 'saved' ? <Check size={16} aria-hidden="true" /> : <RefreshCw size={15} aria-hidden="true" />}{saveNames[session.saveStatus]}</p></>}
       {isReview ? <Link className="exam-button" to={'/exams/attempts/' + attemptId + '/result'}><ArrowLeft size={17} aria-hidden="true" />{c.backResult}</Link> : <button className="exam-button exam-button-primary" disabled={session.deadlineReached || session.finishing} onClick={() => setModal('finish')}>{c.finish}</button>}
     </header>
@@ -149,9 +155,37 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
       <p>{session.localBackup === 'error' ? c.localError : session.recovered ? c.localRecovered : c.localSaved}</p>
     </div>}
     {!isReview && <SessionError session={session} c={c} reload={() => setModal('reload')} />}
-    <div className="exam-mobile-navigation"><button className="exam-button" onClick={() => setModal('navigation')}><List size={18} aria-hidden="true" />{c.subjects}</button><span>{c.question} {question.number} {c.of} {section.questions.length}</span></div>
-    <div className="exam-columns"><aside className="exam-desktop-navigation">{nav}{!isReview && <button className="exam-button exam-button-quiet exam-exit" onClick={() => { leaveAction.current = null; leaveTo.current = '/exams'; setModal('exit'); }}><LogOut size={17} aria-hidden="true" />{c.exit}</button>}</aside>
-      <div className="exam-question-area"><div className="exam-section-heading"><h1>{section.title}</h1><p>{c.answeredLabel}: {answered.answered} {c.of} {answered.total}</p></div>
+    {isReview && <div className="exam-mobile-navigation"><button className="exam-button" onClick={() => setModal('navigation')}><List size={18} aria-hidden="true" />{c.subjects}</button><span>{c.question} {question.number} {c.of} {section.questions.length}</span></div>}
+    <div className="exam-columns">
+      {isReview ? <aside className="exam-desktop-navigation">{nav}</aside> :
+        <ExamTools c={c} sections={sections} question={question} session={session} modal={modal} setModal={setModal}
+          jump={(subject, id) => selectQuestion(id, subject)}
+          leave={() => { leaveAction.current = null; leaveTo.current = '/exams'; setModal('exit'); }}/>}
+      <div className="exam-question-area">
+        {!isReview && <nav className="desk-subjects" aria-label={c.subjects}>
+          {sections.map(item => {
+            const progress = sectionProgress(item, session.answers);
+            return <button key={item.id} aria-current={section.id === item.id ? 'true' : undefined}
+              onClick={() => selectSection(item.id)}>
+              {item.title}<span>{progress.answered} / {progress.total}</span>
+            </button>;
+          })}
+        </nav>}
+        {!isReview && <nav className="desk-numbers" aria-label={section.title}>
+          {section.questions.map(item => {
+            const done = session.answers[item.id]?.length > 0;
+            const marked = session.flaggedQuestionIds.includes(item.id);
+            return <button key={item.id} type="button"
+              className={done ? 'is-answered' : undefined}
+              aria-current={item.id === question.id ? 'step' : undefined}
+              aria-label={[c.question + ' ' + item.number, done ? c.chosen : c.unanswered, marked && c.flagged].filter(Boolean).join(', ')}
+              onClick={() => selectQuestion(item.id)}>
+              {item.number}
+              {marked && <Flag size={10} fill="currentColor" aria-hidden="true" />}
+            </button>;
+          })}
+        </nav>}
+        {isReview && <div className="exam-section-heading"><h1>{section.title}</h1><p>{c.answeredLabel}: {answered.answered} {c.of} {answered.total}</p></div>}
         <section className="exam-question" aria-labelledby="exam-question-heading"><div className="exam-question-top"><h2 id="exam-question-heading" ref={heading} tabIndex={-1}>{c.question} {question.number} {c.of} {section.questions.length}</h2>{!isReview && <button className={'exam-button exam-button-quiet exam-flag ' + (currentFlag ? 'is-flagged' : '')} disabled={!session.editable} aria-pressed={currentFlag} onClick={() => session.toggleFlag(question.id)}><Flag size={16} aria-hidden="true" />{currentFlag ? c.unflag : c.flag}</button>}</div>
           <div id="exam-question-text"><ExamText text={question.text} /><QuestionImage item={question} attemptId={attemptId}/></div>
           <fieldset className="exam-options" disabled={!isReview && !session.editable} aria-describedby="exam-question-text"><legend>{isReview ? c.reviewOptions : section.response_type === 'single' ? c.single : c.multiple}</legend>{question.choices.map((choice, index) => {
@@ -163,10 +197,9 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
           {!isReview ? <div className="exam-question-tools"><button className="exam-button exam-button-quiet" disabled={!session.editable || !selected.length} onClick={() => session.setAnswer(question.id, [])}>{c.clear}</button><BugReportWidget inline context={{ attempt_id: attemptId, section_id: section.id, question_id: question.id, path: location.pathname }} /></div> : <div className="exam-review-feedback"><div className={'exam-question-score state-' + question.answer_state}><strong>{question.answer_state === 'unanswered' ? c.unanswered : question.answer_state === 'correct' ? c.correct : question.answer_state === 'partial' ? c.partial : c.incorrect}</strong><span>{c.questionPoints}: {question.earned_points} / {question.max_points}</span></div><h3>{c.explanation}</h3><ExamText text={question.explanation || c.noExplanation} className="exam-explanation" /><BugReportWidget inline context={{ attempt_id: attemptId, section_id: section.id, question_id: question.id, path: location.pathname }} /></div>}
         </section>
         <nav className="exam-question-actions" aria-label={c.subjects}><button className="exam-button" disabled={questionIndex === 0 || (!isReview && !session.editable)} onClick={() => selectQuestion(section.questions[questionIndex - 1].id)}><ArrowLeft size={17} aria-hidden="true" /><span>{c.previous}</span></button>{isReview && lastQuestion && lastSection ? <Link className="exam-button exam-button-primary" to={'/exams/attempts/' + attemptId + '/result'}>{c.backResult}<ArrowRight size={17} aria-hidden="true" /></Link> : <button className="exam-button exam-button-primary" disabled={!isReview && !session.editable} onClick={next}><span>{!lastQuestion ? c.next : !lastSection ? c.nextSubject : c.toFinish}</span><ArrowRight size={17} aria-hidden="true" /></button>}</nav>
-        {!isReview && <button className="exam-button exam-button-quiet exam-mobile-exit" onClick={() => { leaveAction.current = null; leaveTo.current = '/exams'; setModal('exit'); }}><LogOut size={17} aria-hidden="true" />{c.exit}</button>}
       </div>
     </div>
-    <ExamDialog open={modal !== null} title={modalTitle} closeLabel={c.close} onClose={() => setModal(null)} locked={leaving || session.finishing} className={modal === 'navigation' ? 'exam-nav-dialog' : ''}>
+    <ExamDialog open={modal !== null && modal !== 'map' && modal !== 'calc'} title={modalTitle} closeLabel={c.close} onClose={() => setModal(null)} locked={leaving || session.finishing} className={modal === 'navigation' ? 'exam-nav-dialog' : ''}>
       {modal === 'navigation' ? nav : modal === 'finish' ? <><p>{c.finishHint}</p><div className="exam-finish-overview">{sections.map(item => { const progress = sectionProgress(item, session.answers); const marked = item.questions.filter(q => session.flaggedQuestionIds.includes(q.id)).length; return <div key={item.id}><h3>{item.title}</h3><dl><div><dt>{c.answeredLabel}</dt><dd>{progress.answered} / {progress.total}</dd></div><div><dt>{c.skipped}</dt><dd>{progress.unanswered}</dd></div><div><dt>{c.marked}</dt><dd>{marked}</dd></div></dl></div>; })}</div><SessionError session={session} c={c} hideAction={session.finishUncertain} reload={() => setModal('reload')} /><div className="exam-dialog-actions"><button className="exam-button" disabled={session.finishing} onClick={() => setModal(null)}>{c.backQuestions}</button><button className="exam-button exam-button-primary" disabled={session.finishing || session.deadlineReached || session.saveStatus === 'conflict'} onClick={finish}>{session.finishing ? c.submitting : session.finishUncertain ? c.finishRetry : c.submit}</button></div></> : modal === 'reload' ? <><p>{c.reloadHint}</p><div className="exam-dialog-actions"><button className="exam-button" onClick={() => setModal(null)}>{c.cancel}</button><button className="exam-button exam-button-primary" onClick={async () => { if (await session.reload()) setModal(null); }}>{c.reload}</button></div></> : <><p>{c.exitHint}</p>{attempt.deadline && <p>{c.exitTimer}</p>}<SessionError session={session} c={c} reload={() => setModal('reload')} /><div className="exam-dialog-actions"><button className="exam-button" disabled={leaving} onClick={() => setModal(null)}>{c.stay}</button><button className="exam-button exam-button-primary" disabled={leaving || session.finishUncertain || session.finishing || session.saveStatus === 'conflict'} onClick={leave}>{leaving ? c.savingExit : c.leave}</button></div></>}
     </ExamDialog>
   </div>;

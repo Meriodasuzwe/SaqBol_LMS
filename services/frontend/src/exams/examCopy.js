@@ -74,5 +74,20 @@ Object.assign(en, {
   reviewTopics: 'What to review', otherTopics: 'Other topics to review',
   reviewTopicsHint: 'Topics where you lost the most points on this attempt come first. Select a question to review it.',
 });
+Object.assign(ru, {
+  answerMap: 'Карта ответов', firstMissing: 'К первому пропущенному', calc: 'Калькулятор',
+  calcError: 'Проверьте выражение', eraseDigit: 'Удалить символ', clearCalc: 'Очистить',
+  fullScreen: 'На весь экран', reduceScreen: 'Свернуть экран', screenError: 'Не удалось изменить режим экрана',
+});
+Object.assign(kk, {
+  answerMap: 'Жауаптар картасы', firstMissing: 'Алғашқы жауапсыз сұраққа өту', calc: 'Калькулятор',
+  calcError: 'Өрнекті тексеріңіз', eraseDigit: 'Таңбаны өшіру', clearCalc: 'Тазалау',
+  fullScreen: 'Толық экран', reduceScreen: 'Экранды кішірейту', screenError: 'Экран режимін өзгерту мүмкін болмады',
+});
+Object.assign(en, {
+  answerMap: 'Answer map', firstMissing: 'First unanswered question', calc: 'Calculator',
+  calcError: 'Check expression', eraseDigit: 'Delete character', clearCalc: 'Clear',
+  fullScreen: 'Full screen', reduceScreen: 'Exit full screen', screenError: 'Could not change screen mode',
+});
 export const examMessages = { ru, kk, en };
 export const getExamCopy = language => examMessages[language?.split('-')[0]] || ru;

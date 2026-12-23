@@ -126,6 +126,8 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
         { to: '/admin/stats', icon: <BarChart2 size={14}/>,    label: t('nav.stats'),      show: isAdmin },
     ].filter(i => i.show);
 
+    if (/^\/exams\/attempts\/[^/]+\/?$/.test(location.pathname)) return null;
+
     const mobileItems = [{ to: '/exams', icon: <ClipboardList size={15} />, label: t('nav.exams') }, ...dropItems];
 
     return (
