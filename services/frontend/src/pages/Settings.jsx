@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { examReturnState } from '../utils/examReturn';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { goalCopy } from '../learning/preparation';
 import { User, Target, Shield, Mail, Key, Save, AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
 import api from '../api';
@@ -10,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 function Settings() {
     const { t, i18n } = useTranslation();
 
+    const navigate = useNavigate();
+    const intent = examReturnState(useLocation().state)?.grantGoal;
     const [params, setParams] = useSearchParams();
     const activeTab = ['profile', 'security'].includes(params.get('tab')) ? params.get('tab') : 'preparation';
     const setActiveTab = tab => setParams({tab});
@@ -156,7 +159,9 @@ function Settings() {
                     ) : (
                         <div className="bg-base-100 rounded-3xl border border-base-300 shadow-sm overflow-hidden transition-colors duration-200">
                             
-                            {activeTab === 'preparation' && <PreparationSettings/>}
+                            {activeTab === 'preparation' && <PreparationSettings intent={intent}
+                                onCancel={()=>navigate('/settings?tab=preparation',{replace:true})}
+                                onSaved={()=>navigate('/profile',{replace:true})}/>}
                             {/* ПРОФИЛЬ */}
                             {activeTab === 'profile' && (
                                 <div className="p-8 animate-in fade-in duration-300">

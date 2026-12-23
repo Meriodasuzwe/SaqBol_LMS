@@ -70,3 +70,37 @@ def test_histogram_and_pdf_tables(monkeypatch):
     for bad in ['9 00000001', '1 missing']:
         with pytest.raises(ValueError):
             extract(2026, [pages[0].replace('1 00000001', bad), *pages[1:]])
+
+
+@pytest.mark.django_db
+def test_grant_goal_does_not_select_an_unrelated_course(django_user_model):
+    from rest_framework.test import APIClient
+    from courses.models import Program
+
+    call_command('load_m094_catalog', stdout=StringIO())
+    call_command('import_grants', apply=True, stdout=StringIO())
+    learner = django_user_model.objects.create_user(username='grant_learner')
+    client = APIClient()
+    url = '/courses/preparation/'
+    goals = url + '?goals=1'
+    goal = {'total': 120, 'format': 'scientific'}
+    data = {'language': 'kk', 'program_code': 'M001', 'goal': goal}
+    assert client.put(goals, data, format='json').status_code in (401, 403)
+    client.force_authenticate(learner)
+    assert client.put(goals, data, format='json').json()['preference'] == data
+    assert not Program.objects.filter(code='M001').exists()
+    assert client.get(url).json()['preference'] is None
+    study = dict(program_code='M094', language='kk')
+    assert client.put(url, study, format='json').json() == study
+    assert client.get(goals).json()['preference'] == data
+    for invalid in [dict(data, program_code='M999'), dict(data, goal=dict(format='profile', total=60)),
+                    dict(data, goal=dict(goal, grant_program='M001'))]:
+        assert client.put(goals, invalid, format='json').status_code == 400
+    assert client.put(goals, dict(data, goal=None), format='json').json()['preference'] == study
+    for mode, target, minimum in [('scientific', 120, 113), ('profile', 60, 36)]:
+        payload = dict(study, goal=dict(format=mode, total=target))
+        response = client.put(goals, payload, format='json').json()
+        assert response['reference'] == {'year': 2026, 'minimum': minimum}
+        assert client.get(goals).json()['preference'] == payload
+    client.force_authenticate(django_user_model.objects.create_user(username='other_grant_learner'))
+    assert client.get(goals).json()['preference'] is None

@@ -37,13 +37,15 @@ function Status({section, copy, c}) {
 }
 
 function PersonalGoal({progress}) {
-  const {preference, lang, pending, failed} = usePreparation();
+  const {preference, lang, pending, failed, reference, programs} = usePreparation(true);
   const g = subjectLabels(preference?.program_code, goalCopy[lang] || goalCopy.ru);
   if (pending || failed) return null;
   if (!preference?.goal) return <Link className="study-link goal-add" to="/settings?tab=preparation">
     {g.set} <ChevronRight size={16}/>
   </Link>;
   const {goal, language, program_code} = preference;
+  const statsOnly = programs.find(item=>item.code===program_code)?.tracks;
+  const difference = reference && goal.total - reference.minimum;
   const scientific = goal.format === 'scientific';
   const {score,target,sections,remaining} = goalProgress(preference, progress.data?.groups || []);
   const gap = scientific ? g.subjectGap : g.remaining;
@@ -53,8 +55,13 @@ function PersonalGoal({progress}) {
       <Link to="/settings?tab=preparation" aria-label={g.title}><Settings size={17}/></Link>
     </div>
     <p>{program_code} · {g[goal.format]} · {language.toUpperCase()}</p>
-    {scientific && <p>{g.tracked}{target != null && ' '+g.target+' · '+target+' / 70'}</p>}
-    {progress.data && (score == null ? <p>{g.waiting}</p> : <>
+    {reference && <Link className="study-reference" to={'/grants?program='+program_code+'&track='+goal.format}>
+      <span>{g.grantMin} · {reference.year} · {reference.minimum}</span>
+      <strong>{g.gap} {difference>0?'+':''}{difference}</strong>
+    </Link>}
+    {statsOnly && <p>{g.statsOnly}</p>}
+    {!statsOnly && scientific && <p>{g.tracked}{target != null && ' '+g.target+' · '+target+' / 70'}</p>}
+    {!statsOnly && progress.data && (score == null ? <p>{g.waiting}</p> : <>
       <div className="goal-track">
         <span>{scientific ? g.subjects : g.current} · <b>{score} / 70</b></span>
         {remaining !== null && <span>{remaining ? gap+' · '+remaining : done}</span>}

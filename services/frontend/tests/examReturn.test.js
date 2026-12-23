@@ -46,9 +46,21 @@ function load(name, win) {
   return module.exports;
 }
 
-for (const [entry, destination] of [['/login','/courses'], ['/exams','/exams'], [review,review]]) {
+const grantGoal = {program:'M094', format:'scientific', total:120};
+test('grant drafts only carry a valid programme, track and target through authentication', () => {
+  assert.deepEqual(examReturnState({grantGoal:{...grantGoal, extra:true},email:'private'}), {grantGoal});
+  for (const change of [{program:'bad'},{format:'profile'},{format:'other'},{total:151},{total:0},{total:1.2}]) {
+    assert.equal(examReturnState({grantGoal:{...grantGoal,...change}}), undefined);
+  }
+  assert.deepEqual(examReturnState({grantGoal,examReturn:review}), {examReturn:review});
+});
+
+for (const [entry, destination, intent] of [
+  ['/login','/settings?tab=preparation',{grantGoal}],
+  ['/login','/courses'], ['/exams','/exams'], [review,review]]) {
   test('successful login returns to ' + destination, async () => {
     const dom = new JSDOM('<div id="app"></div>', {url:'https://synthetic.test'+entry});
+    if (intent) dom.window.history.replaceState({usr:intent},'',entry);
     globalThis.window = dom.window;
     globalThis.document = dom.window.document;
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -61,6 +73,7 @@ for (const [entry, destination] of [['/login','/courses'], ['/exams','/exams'], 
         new window.Event('submit',{bubbles:true,cancelable:true})
       ));
       assert.equal(window.location.pathname + window.location.search, destination);
+      if (intent) assert.deepEqual(window.history.state.usr, intent);
     } finally {
       await act(async () => root.unmount());
       dom.window.close();

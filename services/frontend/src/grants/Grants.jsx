@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {useSearchParams} from 'react-router-dom';
+import {Link, useSearchParams} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {ArrowUpRight} from 'lucide-react';
 import api from '../api';
@@ -7,7 +7,7 @@ import {grantsCopy} from './copy';
 import {compareScore, grantSeries} from './stats';
 import ProgramSearch from './ProgramSearch';
 
-function Results({program, track, sources, c, lang}) {
+function Results({program, track, sources, c, lang, isLoggedIn}) {
   const [value, setValue] = useState('');
   const max = track==='profile'?70:150;
   const series = grantSeries(program,track,sources);
@@ -51,6 +51,11 @@ function Results({program, track, sources, c, lang}) {
         {comparing && <strong>{latest.year} · {Number(value)===latest.minimum ? c.equal :
           c.diff+' '+(Number(value)>latest.minimum?'+':'')+(Number(value)-latest.minimum)}</strong>}
         {c.hint}</>}</p>
+      {comparing && Number(value)>0 && <Link className="gr-set"
+        to={isLoggedIn ? '/settings?tab=preparation' : '/login'}
+        state={{grantGoal:{program:program.code, format:track, total:Number(value)}}}>
+        {c.setGoal}
+      </Link>}
     </div>
     <section className="gr-history">
       <h2>{c.detail}</h2>
@@ -71,7 +76,7 @@ function Results({program, track, sources, c, lang}) {
   </>;
 }
 
-export default function Grants() {
+export default function Grants({isLoggedIn}) {
   const {i18n} = useTranslation();
   const lang = i18n.resolvedLanguage || i18n.language;
   const c = grantsCopy(lang);
@@ -107,7 +112,7 @@ export default function Grants() {
               onClick={()=>setParams({program:code,track:t})}>{c[t]}</button>)}
           </div>
         </div>
-        {program ? <Results key={track} {...{program,track,c,lang}} sources={data.sources}/> : <p>{c.missing}</p>}
+        {program ? <Results key={program.code+track} {...{program,track,c,lang,isLoggedIn}} sources={data.sources}/> : <p>{c.missing}</p>}
       </>}
   </div>;
 }

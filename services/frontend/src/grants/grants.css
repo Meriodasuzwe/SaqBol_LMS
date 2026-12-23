@@ -85,3 +85,9 @@
 @media(max-width:800px) {
   .sq-study .sl-grants { grid-template-columns:minmax(0,1fr); gap:22px; padding-block:42px; }
 }
+
+.gr-set { flex:none; text-align:center; padding:12px 18px; color:white; background:var(--km-blue); font-weight:600; border-radius:10px; }
+.gr-set:hover { background:var(--km-hover); }
+@media(max-width:890px) {
+  .gr-compare:has(.gr-set) { display:grid; grid-template-columns:minmax(0,1fr); }
+}

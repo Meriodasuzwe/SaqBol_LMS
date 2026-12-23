@@ -47,7 +47,9 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
   const isLesson = location.pathname.startsWith('/lesson/');
   const isExam = location.pathname === '/exams' || location.pathname.startsWith('/exams/');
   const authState = examReturnState(location.state);
-  const afterLogin = <Navigate replace to={authState?.examReturn ?? '/courses'} />;
+  const afterLogin = authState?.grantGoal
+    ? <Navigate replace to="/settings?tab=preparation" state={authState}/>
+    : <Navigate replace to={authState?.examReturn ?? '/courses'} />;
   const examPage = isLoggedIn ? <ExamPage /> : (
     <Navigate replace to="/login" state={{ examReturn: location.pathname + location.search }} />
   );
@@ -91,7 +93,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
             <Route path="/quiz/lesson/:lessonId" element={
               isLoggedIn ? <QuizPage /> : <Navigate to="/login" />
             } />
-            <Route path="/grants" element={<Grants />} />
+            <Route path="/grants" element={<Grants isLoggedIn={isLoggedIn} />} />
             <Route path="/exams" element={examPage} />
             <Route path="/exams/attempts/:attemptId" element={examPage} />
             <Route path="/exams/attempts/:attemptId/result" element={examPage} />

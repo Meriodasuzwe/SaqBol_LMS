@@ -1,6 +1,7 @@
 from collections.abc import Mapping
 from django.db import transaction
 from .serializers import text_step_version
+from analytics.models import GrantStatistics
 import stripe
 import json
 import requests
@@ -95,14 +96,44 @@ class PreparationView(APIView):
     def programs():
         return Program.objects.filter(subject_links__isnull=False).distinct()
 
+    @staticmethod
+    def grants():
+        return GrantStatistics.objects.filter(
+            season='summer', scope='general', university='', track__in=['scientific', 'profile'],
+        )
+
     def get(self, request):
         programs = list(self.programs().values('code', 'title', 'title_kk'))
-        preference = PreparationPreference.objects.filter(
-            student=request.user, program__code__in=[p['code'] for p in programs]
-        ).values('language', 'goal', program_code=F('program__code')).first()
-        if preference and preference['goal'] is None:
-            del preference['goal']
-        return Response({'programs': programs, 'preference': preference})
+        study_codes = {item['code'] for item in programs}
+        viewing_goal = request.query_params.get('goals') == '1'
+        if viewing_goal:
+            extra = {}
+            for code, title, track in self.grants().order_by('program', 'year').values_list(
+                    'program', 'title', 'track').distinct():
+                if code not in study_codes:
+                    option = extra.setdefault(code, {'code': code, 'tracks': []})
+                    option['title'] = title
+                    if track not in option['tracks']:
+                        option['tracks'].append(track)
+            programs.extend(extra.values())
+
+        pref = PreparationPreference.objects.filter(student=request.user).select_related('program').first()
+        result = {'programs': programs, 'preference': None}
+        if not pref:
+            return Response(result)
+        goal = dict(pref.goal or {})
+        external = goal.pop('grant_program', None)
+        code = external if viewing_goal and external else (pref.program.code if pref.program else None)
+        if not code or (not (viewing_goal and external) and code not in study_codes):
+            return Response(result)
+        result['preference'] = {'program_code': code, 'language': pref.language}
+        if goal and (viewing_goal or not external):
+            result['preference']['goal'] = goal
+            if viewing_goal:
+                latest = self.grants().filter(program=code, track=goal['format']).order_by('-year').first()
+                if latest and latest.statistics:
+                    result['reference'] = {'year': latest.year, 'minimum': latest.statistics['minimum']}
+        return Response(result)
 
     def put(self, request):
         data = request.data
@@ -110,19 +141,36 @@ class PreparationView(APIView):
             raise ValidationError('Укажите направление и язык подготовки.')
         if data['language'] not in ('ru', 'kk'):
             raise ValidationError({'language': 'Выберите русский или казахский язык.'})
-        if not isinstance(data['program_code'], str):
+        code = data['program_code']
+        if not isinstance(code, str):
             raise ValidationError({'program_code': 'Неверное направление.'})
-        program = self.programs().filter(code=data['program_code']).first()
-        if not program:
+        program = self.programs().filter(code=code).first()
+        goal = data.get('goal')
+        validate_preparation_goal(goal)
+        defaults = {'language': data['language']}
+        if program:
+            defaults['program'] = program
+            if 'goal' in data:
+                defaults['goal'] = goal
+        elif request.query_params.get('goals') == '1' and 'goal' in data:
+            # Never create a course or overwrite a study programme for a statistics-only goal.
+            if goal:
+                if not self.grants().filter(program=code, track=goal['format']).exists():
+                    raise ValidationError({'program_code': 'Нет данных для выбранного конкурса.'})
+                defaults['goal'] = {**goal, 'grant_program': code}
+            else:
+                changed = PreparationPreference.objects.filter(
+                    student=request.user, goal__grant_program=code).update(goal=None)
+                if not changed:
+                    raise ValidationError({'goal': 'Цель не найдена.'})
+                return self.get(request)
+        else:
             raise ValidationError({'program_code': 'Направление недоступно.'})
-        defaults = {'program': program, 'language': data['language']}
-        if 'goal' in data:
-            validate_preparation_goal(data['goal'])
-            defaults['goal'] = data['goal']
-        preference, _ = PreparationPreference.objects.update_or_create(
-            student=request.user, defaults=defaults)
+        preference, _ = PreparationPreference.objects.update_or_create(student=request.user, defaults=defaults)
+        if request.query_params.get('goals') == '1':
+            return self.get(request)
         response = {'program_code': program.code, 'language': data['language']}
-        if preference.goal is not None:
+        if preference.goal and 'grant_program' not in preference.goal:
             response['goal'] = preference.goal
         return Response(response)
 
