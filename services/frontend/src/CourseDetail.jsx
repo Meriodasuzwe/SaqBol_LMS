@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation, useSearchParams } from 'react-rout
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import api from './api';
+import CourseEditLink from './learning/CourseEditLink';
 import { 
     FileText, PlayCircle, ShieldCheck, HelpCircle, 
     Code2, ChevronRight, CheckCircle2, Clock, 
@@ -148,11 +149,11 @@ function CourseDetail({ isLoggedIn, isAdmin }) {
     const openStudy = course?.open_study && isLoggedIn;
     const nextLesson = lessons.find(item => item.steps?.some(step => !step.is_completed))
         || lessons.find(item => item.steps?.length);
-    const [editLabel, programme, revisit] = ({
-        kk: ['Курсты өңдеу', 'Бағдарлама бойынша үлгерім', 'Қайталау'],
-        en: ['Edit course', 'Programme progress', 'Review lessons'],
+    const [programme, revisit] = ({
+        kk: ['Бағдарлама бойынша үлгерім', 'Қайталау'],
+        en: ['Programme progress', 'Review lessons'],
     })[(i18n.resolvedLanguage || i18n.language).split('-')[0]] ||
-        ['Редактировать курс', 'Прогресс по программе', 'Повторить материал'];
+        ['Прогресс по программе', 'Повторить материал'];
 
     const handleStepClick = (lessonId, stepId) => {
         if (!openStudy && !isEnrolled) {
@@ -189,6 +190,7 @@ function CourseDetail({ isLoggedIn, isAdmin }) {
                             <ChevronRight size={12} />
                             <span className="text-base-content truncate">{course.title}</span>
                         </nav>
+                        {isAdmin && <div className="mb-3"><CourseEditLink courseId={id}/></div>}
 
                         <h1 className="text-4xl md:text-5xl font-black tracking-tight text-base-content mb-8 leading-tight">
                             {course.title}
@@ -316,10 +318,6 @@ function CourseDetail({ isLoggedIn, isAdmin }) {
                     {/* ── Правая колонка (Плашка записи/прогресса) ── */}
                     <div className="w-full lg:w-[400px] sticky top-24 z-10">
                         <div className="bg-base-100 border border-base-300 rounded-3xl p-8 shadow-2xl shadow-base-300/30 animate-in fade-in duration-300">
-                            {isAdmin && (
-                                <button className="btn btn-outline w-full mb-5"
-                                    onClick={() => navigate(`/teacher/course/${id}/builder`)}>{editLabel}</button>
-                            )}
                             {openStudy ? (
                                 <>
                                     <div className="flex justify-between gap-3 font-semibold">

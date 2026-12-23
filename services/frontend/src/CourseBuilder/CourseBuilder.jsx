@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link as RouterLink } from 'react-router-dom'; 
+import { useParams, useLocation, Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import api from '../api';
@@ -70,6 +70,7 @@ function CourseBuilder() {
     const [savedLink,setSavedLink] = useState(null);
     const [newTopic,setNewTopic] = useState(null);
     const { courseId } = useParams();
+    const requestedStep = new URLSearchParams(useLocation().search).get('step');
     const { t } = useTranslation(); 
 
     const [lessons, setLessons] = useState([]);
@@ -104,11 +105,11 @@ function CourseBuilder() {
                 const sorted = lessonsRes.data.sort((a, b) => a.order - b.order || a.id - b.id);
                 setLessons(sorted);
                 if (sorted.length > 0) {
-                    setActiveLesson(sorted[0]);
-                    if (sorted[0].steps && sorted[0].steps.length > 0) {
-                        const sortedSteps = [...sorted[0].steps].sort((a, b) => a.order - b.order || a.id - b.id);
-                        setActiveStep(sortedSteps[0]);
-                    }
+                    const matches = step => String(step.id) === requestedStep;
+                    const initial = sorted.find(lesson => lesson.steps?.some(matches)) || sorted[0];
+                    const steps = [...(initial.steps || [])].sort((a, b) => a.order - b.order || a.id - b.id);
+                    setActiveLesson(initial);
+                    setActiveStep(steps.find(matches) || steps[0] || null);
                 } else {
                     setIsSettingsMode(true);
                 }
@@ -126,7 +127,7 @@ function CourseBuilder() {
             }
         };
         fetchData();
-    }, [courseId]);
+    }, [courseId, requestedStep]);
 
     useEffect(() => {
         let cancelled = false;

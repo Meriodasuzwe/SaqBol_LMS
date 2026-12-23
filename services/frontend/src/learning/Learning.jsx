@@ -4,7 +4,8 @@ import {useTranslation} from 'react-i18next';
 import {ArrowRight, ArrowDown, Check, ChevronDown, Library, Play, RotateCw} from 'lucide-react';
 import api from '../api';
 import {Preparation, usePreparation} from './PreparationForm';
-import {courseLanguage, languageName} from './preparation';
+import {courseLanguage, languageName, returningCourse} from './preparation';
+import CourseEditLink from './CourseEditLink';
 import {studyPath, reviewLinks} from './studyPath';
 import './learning.css';
 
@@ -108,7 +109,7 @@ function Review({links,c,retry,error}) {
   </details>;
 }
 
-export default function Learning() {
+export default function Learning({isAdmin}) {
   const {i18n} = useTranslation();
   const lang = (i18n.resolvedLanguage || i18n.language || 'ru').split('-')[0];
   const c = labels[lang] || labels.ru;
@@ -135,13 +136,14 @@ export default function Learning() {
     return ()=>controller.abort();
   },[retry]);
   const programs = [...new Map((rows || []).map(r=>[r.program.code,r.program])).values()];
-  const program = programs.find(p=>p.code===params.get('program')) || programs.find(p=>p.code===pref?.program_code) || programs.find(p=>p.code==='M094') || programs[0];
+  const returning = returningCourse(rows || [],params.get('course'));
+  const program = returning?.program || programs.find(p=>p.code===params.get('program')) || programs.find(p=>p.code===pref?.program_code) || programs.find(p=>p.code==='M094') || programs[0];
   const subjects = (rows || []).filter(r=>r.program.id===program?.id)
-    .map(row=>courseLanguage(row,pref,params.get('materials')));
+    .map(row=>courseLanguage(row,pref,returning?.language || params.get('materials')));
   const paths = new Map(subjects.map(r=>[r.id,studyPath(r,r.language || lang)]));
   const recent = subjects.filter(r=>paths.get(r.id).last && paths.get(r.id).resume)
     .sort((a,b)=>paths.get(b.id).last.localeCompare(paths.get(a.id).last))[0];
-  const current = subjects.find(r=>r.subject.code===params.get('subject')) || recent ||
+  const current = subjects.find(r=>r.subject.code===(returning?.subject || params.get('subject'))) || recent ||
     subjects.find(r=>paths.get(r.id).resume) || subjects.find(r=>paths.get(r.id).next) || subjects[0];
   const path = paths.get(current?.id);
   const words = routeCopy[lang] || routeCopy.ru;
@@ -159,6 +161,7 @@ export default function Learning() {
           </select>}
         <div>
           {pref && <Preparation state={prep}/>}
+          {isAdmin && courses.length===1 && <CourseEditLink courseId={courses[0].id}/>}
           {courses.length===1 && <Link to={'/courses/'+courses[0].id}>{about}<ArrowRight size={16}/></Link>}
         </div>
       </div>
@@ -186,9 +189,12 @@ export default function Learning() {
         <Trail current={current} path={path} c={c} name={name} words={words}/>
       </div>
       {courses.length>1 && <section className="km-editions"><h2>{editions}</h2>
-        {courses.map(course=><Link key={course.id} to={'/courses/'+course.id}>
-          {course.title} · {course.language==='kk'?'Қазақша':'Русский'} {course.progress!=null && ' · '+course.progress+'%'}<ArrowRight size={16}/>
-        </Link>)}
+        {courses.map(course=><div key={course.id} className="flex flex-wrap items-center gap-x-4">
+          <Link to={'/courses/'+course.id}>
+            {course.title} · {course.language==='kk'?'Қазақша':'Русский'} {course.progress!=null && ' · '+course.progress+'%'}<ArrowRight size={16}/>
+          </Link>
+          {isAdmin && <CourseEditLink courseId={course.id} title={course.title+' · '+languageName[course.language]}/>}
+        </div>)}
       </section>}
     </>}
   </div>;
