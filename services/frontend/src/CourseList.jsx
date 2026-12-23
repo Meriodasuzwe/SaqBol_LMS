@@ -18,7 +18,7 @@ function CourseCover({ imageUrl, title }) {
             ) : (
                 <div className="catalog-cover-fallback" aria-hidden="true">
                     <BookOpen size={40} strokeWidth={1.25} />
-                    <span>SAQBol</span>
+                    <span>KazMagistr</span>
                 </div>
             )}
         </div>

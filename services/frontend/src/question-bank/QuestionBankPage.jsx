@@ -56,6 +56,12 @@ export default function QuestionBankPage({apiClient=api}) {
    setExamTopics(r.data.exam_blueprint?.topics||[]);
    setCanReview(r.data.can_review_exam_bank===true);
    if(restored){setDraft(restored);setPendingCreate(restored._pendingCreate||null);setDirty(true);setMessage(restored._pendingCreate?.savedId?'':c.restored)}
+   // Direct links must never cover a restored question or bypass moderation access.
+   const target=window.location?.search && new URLSearchParams(window.location.search).get('open');
+   if(!restored){
+    if(target==='moderation' && r.data.can_review_exam_bank===true)setView('moderation');
+    if(['import','word','shots'].includes(target))setPanel(target);
+   }
    setStorageKey(key);
   }).catch(()=>{if(active)setMetadataError(true)});
   return()=>{active=false};
@@ -213,7 +219,7 @@ export default function QuestionBankPage({apiClient=api}) {
  };
  function header(leave=()=>true){
   return <>
-   <Link className="qb-back" to="/profile" onClick={e=>{if(!leave()||saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
+   <Link className="qb-back" to="/profile?tab=manage" onClick={e=>{if(!leave()||saving||(dirty&&!window.confirm(c.discard)))e.preventDefault()}}><ArrowLeft size={16}/>{c.back}</Link>
    <header className="qbw-heading">
     <div>
      <h1 id="bank-title" tabIndex={-1} ref={title}>{c.title}</h1>

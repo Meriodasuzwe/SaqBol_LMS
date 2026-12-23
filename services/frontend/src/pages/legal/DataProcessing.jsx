@@ -6,7 +6,7 @@ function DataProcessing() {
     const { t } = useTranslation(); 
 
     return (
-        <div className="min-h-screen bg-base-200 py-12 px-6 transition-colors duration-200" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <div className="min-h-screen bg-base-200 py-12 px-6 transition-colors duration-200" style={{ fontFamily: "var(--km-font)" }}>
             <div className="max-w-3xl mx-auto">
                 {/* Кнопка назад */}
                 <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors mb-8">
@@ -29,7 +29,7 @@ function DataProcessing() {
                             <h2 className="text-xl font-bold text-base-content mb-3">{t('dataProcessing.sec1Title')}</h2>
                             <p>
                                 {t('dataProcessing.sec1p1')}
-                                <strong className="text-base-content">SaqBol LMS</strong>
+                                <strong className="text-base-content">KazMagistr</strong>
                                 {t('dataProcessing.sec1p2')}
                             </p>
                         </section>

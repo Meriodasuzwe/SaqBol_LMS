@@ -1,12 +1,12 @@
 import ExamDraftPage from './question-bank/ExamDraftPage';
 import QuestionBankPage from './question-bank/QuestionBankPage';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import api from './api';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useTranslation } from 'react-i18next'; 
+import Footer from './Footer';
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
@@ -51,7 +51,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
     <Navigate replace to="/login" state={{ examReturn: location.pathname + location.search }} />
   );
   
-  const { t } = useTranslation(); 
+  const isBuilder = /^\/teacher\/course\/[^/]+\/builder\/?$/.test(location.pathname);
 
   return (
     <div className="min-h-screen bg-base-100 font-sans text-base-content flex flex-col transition-colors duration-300">
@@ -133,64 +133,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
       )}
 
       {/* 🔥 ФУТЕР 🔥 */}
-      {!isExam && !isLanding && <footer className="bg-slate-900 text-slate-400 mt-auto" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-        <div className="max-w-7xl mx-auto px-6 md:px-10 py-14">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-            <div className="md:col-span-1">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-black text-xs">SQ</span>
-                </div>
-                <span className="font-extrabold text-white text-base tracking-tight">SaqBol <span className="font-normal text-slate-400">LMS</span></span>
-              </div>
-              <p className="text-sm leading-relaxed text-slate-500">
-                {t('footer.desc')}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">{t('footer.col1Title')}</p>
-              <ul className="space-y-3 text-sm">
-                <li><Link to="/courses/library" className="hover:text-white transition-colors">{t('footer.navCatalog')}</Link></li>
-                <li><Link to="/#tracks" className="hover:text-white transition-colors">{t('footer.navTracks')}</Link></li>
-                <li><Link to="/#features" className="hover:text-white transition-colors">{t('footer.navFeatures')}</Link></li>
-                <li><Link to="/register" state={authState} className="hover:text-white transition-colors">{t('footer.navStart')}</Link></li>
-              </ul>
-              
-            </div>
-            
-            
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">{t('footer.col2Title')}</p>
-              <ul className="space-y-3 text-sm">
-                {/* Внутренняя ссылка на страницу Обо мне */}
-                <li><Link to="/about" className="hover:text-white transition-colors">{t('footer.navAbout')}</Link></li>
-                {/* Внешние ссылки на соцсети */}
-                <li><a href="https://github.com/Meriodasuzwe/SaqBol_LMS" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">{t('footer.navBlog')}</a></li>
-                <li><a href="https://www.linkedin.com/in/rakhat-aliyev-3a9a2026b/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">{t('footer.navCareers')}</a></li>
-                <li><a href="https://t.me/zulficar1" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">{t('footer.navContact')}</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">{t('footer.col3Title')}</p>
-              <ul className="space-y-3 text-sm">
-                <li><Link to="/privacy" className="hover:text-white transition-colors">{t('footer.navPrivacy')}</Link></li>
-                <li><Link to="/terms" className="hover:text-white transition-colors">{t('footer.navTerms')}</Link></li>
-                <li><Link to="/data-processing" className="hover:text-white transition-colors">{t('footer.navData')}</Link></li>
-                <li><Link to="/cookies" className="hover:text-white transition-colors">{t('footer.navCookies')}</Link></li>
-              </ul>
-            </div>
-          </div>
-          <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-xs text-slate-600">{t('footer.copyright')}</p>
-            <div className="flex items-center gap-4 text-xs text-slate-600">
-              <span>{t('footer.country')}</span>
-              <span>·</span>
-              <a href="mailto:dev.saqbol@gmail.com" className="hover:text-slate-400 transition-colors">dev.saqbol@gmail.com</a>
-            </div>
-          </div>
-        </div>
-      </footer>}
+      {!isExam && !isBuilder && <Footer landing={isLanding} />}
       {!isExam && !isLanding && !isLesson && <BugReportWidget />}
     </div>
   );

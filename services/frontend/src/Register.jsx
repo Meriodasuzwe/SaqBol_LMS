@@ -62,7 +62,6 @@ const Register = () => {
     return (
         <>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
                 .auth-input {
                     width: 100%; padding: 12px 16px;
                     background: #f8fafc; border: 1.5px solid #e2e8f0;
@@ -91,7 +90,7 @@ const Register = () => {
             <div className="auth-page" style={{
                 minHeight: '100vh', display: 'flex', alignItems: 'center',
                 justifyContent: 'center', background: '#f1f5f9',
-                padding: '24px 16px', fontFamily: "'Plus Jakarta Sans', sans-serif",
+                padding: '24px 16px', fontFamily: "var(--km-font)",
             }}>
                 <div className="auth-card" style={{
                     width: '100%', maxWidth: 420,
@@ -205,16 +204,16 @@ const Register = () => {
                         <button type="submit" disabled={loading}
                             style={{
                                 width: '100%', padding: '13px',
-                                background: loading ? '#93c5fd' : '#2563eb',
+                                background: loading ? '#93c5fd' : 'var(--km-blue)',
                                 color: '#fff', border: 'none', borderRadius: 12,
                                 fontSize: 14, fontWeight: 700,
                                 cursor: loading ? 'not-allowed' : 'pointer',
                                 transition: 'background 0.15s',
-                                boxShadow: '0 4px 14px rgba(37,99,235,0.25)',
+                                boxShadow: 'none',
                                 fontFamily: 'inherit',
                             }}
-                            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = '#1d4ed8'; }}
-                            onMouseLeave={e => { if (!loading) e.currentTarget.style.background = loading ? '#93c5fd' : '#2563eb'; }}>
+                            onMouseEnter={e => { if (!loading) e.currentTarget.style.background = 'var(--km-hover)'; }}
+                            onMouseLeave={e => { if (!loading) e.currentTarget.style.background = loading ? '#93c5fd' : 'var(--km-blue)'; }}>
                             {loading ? t('auth.creating') : t('auth.createBtn')}
                         </button>
                     </form>
@@ -222,7 +221,7 @@ const Register = () => {
                     {/* Footer */}
                     <p className="auth-hint" style={{ textAlign: 'center', fontSize: 13, color: '#64748b', margin: '20px 0 0', fontWeight: 500 }}>
                         {t('auth.alreadyHave')} {' '}
-                        <Link to="/login" state={authState} style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}
+                        <Link to="/login" state={authState} style={{ color: 'var(--km-blue)', fontWeight: 700, textDecoration: 'none' }}
                             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
                             onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>
                             {t('auth.loginBtn')}

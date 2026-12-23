@@ -23,14 +23,14 @@ const StepEditorBody = ({
         <div className="max-w-4xl mx-auto animate-in fade-in duration-300 pb-20 space-y-6">
             
             {/* ШАПКА ШАГА */}
-            <div className="bg-base-100 rounded-3xl shadow-sm border border-base-200 p-6 flex flex-col md:flex-row gap-4 items-start md:items-end justify-between">
+            <div className="bg-base-100 rounded-2xl border border-base-300 p-6 flex flex-col md:flex-row gap-4 items-start md:items-end justify-between">
                 <div className="flex-1 w-full">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-base-content/40 mb-2 block">
+                    <label className="text-sm font-medium text-base-content/70 mb-2 block">
                         {t('builder.stepName')}
                     </label>
                     <input 
                         type="text" 
-                        className="w-full bg-transparent font-black text-2xl text-base-content border-b-2 border-transparent focus:border-blue-400 focus:outline-none transition-colors px-0 py-1" 
+                        className="w-full bg-transparent font-bold text-2xl text-base-content border-b-2 border-transparent focus:border-blue-400 focus:outline-none transition-colors px-0 py-1"
                         value={activeStep.title || ""} 
                         onChange={(e) => setActiveStep({...activeStep, title: e.target.value})} 
                         placeholder={t('builder.stepNamePh')} 
@@ -45,7 +45,7 @@ const StepEditorBody = ({
                         <Trash2 size={18} />
                     </button>
                     <button 
-                        className={`bg-blue-600 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 ${loading ? 'opacity-70 pointer-events-none' : ''}`} 
+                        className={`bg-blue-600 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition-colors ${loading ? 'opacity-70 pointer-events-none' : ''}`}
                         onClick={handleSaveStep} 
                         disabled={loading}
                     >
@@ -57,10 +57,10 @@ const StepEditorBody = ({
 
             {/* ТЕКСТ ИЛИ ВИДЕО */}
             {(activeStep.step_type === 'text' || activeStep.step_type === 'video_url') && (
-                <div className="bg-base-100 rounded-3xl shadow-sm border border-base-200 overflow-hidden">
+                <div className="bg-base-100 rounded-2xl border border-base-300 overflow-hidden">
                     {activeStep.step_type === 'video_url' && (
                         <div className="p-6 border-b border-base-200 bg-base-200/30">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-base-content/40 mb-2 block">
+                            <label className="text-sm font-medium text-base-content/70 mb-2 block">
                                 {t('builder.youtubeLink')}
                             </label>
                             <input 

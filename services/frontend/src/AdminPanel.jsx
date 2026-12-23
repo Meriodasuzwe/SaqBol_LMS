@@ -169,7 +169,7 @@ const AdminPanel = () => {
     };
 
     const handleSendEmailViaGmail = (email, inviteCode) => {
-        const subject = encodeURIComponent(t('admin.email.subject', 'Доступ к корпоративному обучению SaqBol LMS'));
+        const subject = encodeURIComponent(t('admin.email.subject', 'Доступ к корпоративному обучению KazMagistr'));
         const bodyText = inviteCode 
             ? t('admin.email.bodyWithCode', `Здравствуйте!\n\nВаша заявка одобрена. Ваш код доступа: ${inviteCode}`)
             : t('admin.email.bodyWithoutCode', 'Здравствуйте!\n\nМы получили вашу заявку на корпоративное обучение.');
@@ -229,7 +229,7 @@ const AdminPanel = () => {
     const filteredBugs = bugFilter === 'all' ? bugReports : bugReports.filter(b => b.status === bugFilter);
 
     return (
-        <div style={{ minHeight: '100vh', background: themeColors.bg, padding: '40px 20px', fontFamily: "'Plus Jakarta Sans', sans-serif", transition: 'background 0.3s' }}>
+        <div style={{ minHeight: '100vh', background: themeColors.bg, padding: '40px 20px', fontFamily: "var(--km-font)", transition: 'background 0.3s' }}>
             <div style={{ maxWidth: 1000, margin: '0 auto' }}>
 
                 <div style={{ marginBottom: 32 }}>

@@ -1,3 +1,4 @@
+import Wordmark from '../Wordmark';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Clock3, Flag, List, RefreshCw } from 'lucide-react';
@@ -145,7 +146,7 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
   const modalTitle = modal === 'navigation' ? c.subjects : modal === 'finish' ? c.finishTitle : modal === 'reload' ? c.reloadTitle : c.exitTitle;
   return <div className={'exam-page exam-workspace' + (isReview ? '' : ' exam-desk')}>
     <header className="exam-toolbar">
-      {!isReview && <div className="desk-brand">Kaz<span>Magistr</span></div>}
+      {!isReview && <div className="desk-brand"><Wordmark /></div>}
       <div className="exam-toolbar-title"><strong>{isReview ? c.review : attempt.configuration.program.code + ' · ' + (attempt.configuration.format === 'profile' ? c.profile : c.scientific)}</strong><span>{isReview ? attempt.configuration.title : section.title}</span></div>
       {!isReview && <><div className={'exam-clock ' + (session.remainingSeconds !== null && session.remainingSeconds <= 300 ? 'is-low' : '')} aria-label={c.remaining}><Clock3 size={18} aria-hidden="true" /><span role="timer" aria-live="off">{session.remainingSeconds === null ? c.noTimer : formatRemainingTime(session.remainingSeconds)}</span></div><p className={'exam-save-status status-' + session.saveStatus} role="status" aria-live="polite">{session.saveStatus === 'saved' ? <Check size={16} aria-hidden="true" /> : <RefreshCw size={15} aria-hidden="true" />}{saveNames[session.saveStatus]}</p></>}
       {isReview ? <Link className="exam-button" to={'/exams/attempts/' + attemptId + '/result'}><ArrowLeft size={17} aria-hidden="true" />{c.backResult}</Link> : <button className="exam-button exam-button-primary" disabled={session.deadlineReached || session.finishing} onClick={() => setModal('finish')}>{c.finish}</button>}

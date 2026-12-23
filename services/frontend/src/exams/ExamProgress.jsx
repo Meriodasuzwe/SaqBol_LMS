@@ -4,7 +4,7 @@ import api from '../api';
 import { formatDate } from './ExamPrimitives';
 import TopicPractice from './TopicPractice';
 
-function ScoreChart({ group, c, language }) {
+export function ScoreChart({ group, c, language }) {
   const { attempts, max_points: max } = group;
   const latest = attempts.at(-1);
   const previous = attempts.at(-2);

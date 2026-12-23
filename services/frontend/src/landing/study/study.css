@@ -1,18 +1,12 @@
-@font-face {
-  font-family: SAQOnest;
-  src: url('../assets/Onest.ttf') format('truetype');
-  font-weight:100 900;
-  font-display:swap;
-}
 .sq-study * { box-sizing:border-box }
-.sq-study, .sq-study * { font-family:SAQOnest, sans-serif !important }
+.sq-study { font-family:var(--km-font) }
 html:has(.sq-study) { scroll-padding-top:30px }
 .sq-study {
   line-height:normal;
   min-height:100vh;
   color-scheme:light;
-  --blue:#1955ef;
-  --ink:#14171a;
+  --blue:var(--km-blue);
+  --ink:var(--km-ink);
   --muted:#505764;
   --line:#dfe2e7;
   color:var(--ink);
@@ -27,22 +21,18 @@ html:has(.sq-study) { scroll-padding-top:30px }
 .sq-study button { background:none; border:0; padding:0 }
 .sq-study button:disabled { cursor:default; color:#989ca6 }
 .sq-study :is(a,button):focus-visible { outline:3px solid #1747b6; outline-offset:5px; border-radius:6px }
-.sq-study a, .sq-study .sl-brand, .sq-study .sl-menu, .sq-study .sl-account, .sq-study .sl-lead-actions, .sq-study figcaption, .sq-study output, .sq-study .sl-sample-line, .sq-study .sl-controls div, .sq-study .sl-sheet-bar, .sq-study .sl-sheet-bar span, .sq-study .sl-sample-line small, .sq-study .sl-sample-line span, .sq-study .sl-overview li, .sq-study .sl-overview ul, .sq-study footer {
+.sq-study a, .sq-study .sl-menu, .sq-study .sl-account, .sq-study .sl-lead-actions, .sq-study figcaption, .sq-study output, .sq-study .sl-sample-line, .sq-study .sl-controls div, .sq-study .sl-sheet-bar, .sq-study .sl-sheet-bar span, .sq-study .sl-sample-line small, .sq-study .sl-sample-line span, .sq-study .sl-overview li, .sq-study .sl-overview ul {
   display:flex; align-items:center; gap:10px;
 }
 .sq-study svg { display:block; flex:none }
 .sq-study .sl-wrap { width:min(1168px,88%); margin-inline:auto }
 .sq-study header { border-bottom:1px solid var(--line) }
-.sq-study nav { display:flex; align-items:center; height:84px; gap:70px }
-.sq-study .sl-brand { font-size:1.61rem; line-height:1; letter-spacing:-.04em; font-weight:790; gap:8px }
 .sq-study .sl-menu, .sq-study .sl-account { font-size:.955rem; font-weight:540 }
 .sq-study .sl-menu { gap:36px }
 .sq-study .sl-account { margin-left:auto; gap:26px }
-.sq-study .sl-menu a, .sq-study .sl-account button, .sq-study .sl-lead-actions a:not(.sl-action), .sq-study footer a { min-height:44px }
+.sq-study .sl-menu a, .sq-study .sl-account button, .sq-study .sl-lead-actions a:not(.sl-action) { min-height:44px }
 .sq-study .sl-account button { min-width:44px }
-.sq-study .sl-menu a:hover, .sq-study .sl-account button:hover, .sq-study .sl-lead-actions a:not(.sl-action):hover, .sq-study footer a:not(.sl-brand):hover { color:var(--blue) }
-.sq-study .sl-login { padding:0 25px; min-height:44px; border:1.5px solid #1c2028; border-radius:100px; font-weight:630 }
-.sq-study .sl-login:hover { color:white; background:#1c2028 }
+.sq-study .sl-menu a:hover, .sq-study .sl-account button:hover, .sq-study .sl-lead-actions a:not(.sl-action):hover { color:var(--blue) }
 .sq-study .sl-intro { display:grid; grid-template-columns:1fr 1.01fr; align-items:center; gap:3%; padding-block:clamp(64px,6.6vw,114px) clamp(64px,6.4vw,108px) }
 .sq-study .sl-lead { padding-bottom:6px }
 .sq-study h1 { font-weight:730; letter-spacing:-.04em; font-size:clamp(42px,4.55vw,62px); line-height:1.10 }
@@ -50,7 +40,7 @@ html:has(.sq-study) { scroll-padding-top:30px }
 .sq-study h1 svg { position:absolute; bottom:-6%; height:16%; width:112%; left:-5%; transform:rotate(-2deg) }
 .sq-study .sl-lead p { margin:24px 0 32px; max-width:440px; color:#434957; font-size:clamp(17px,1.36vw,19px); line-height:1.55; text-wrap:pretty }
 .sq-study .sl-lead-actions { gap:16px 27px; flex-wrap:wrap; font-weight:550; font-size:15px }
-.sq-study .sl-action { background:var(--blue); color:white; font-size:16px; font-weight:630; border-radius:100px; padding:0 26px; min-height:56px; width:fit-content; gap:20px }
+.sq-study .sl-action { background:var(--blue); color:white; font-size:16px; font-weight:630; border-radius:var(--km-radius); padding:0 26px; min-height:56px; width:fit-content; gap:20px }
 .sq-study .sl-action:hover { background:#123fc8 }
 .sq-study .sl-routes { position:relative; isolation:isolate; padding:20px 0 10px; min-width:0 }
 .sq-study .sl-routes:before { content:""; z-index:-1; position:absolute; inset:-6% -4% -2%; background-image:radial-gradient(circle,#cbd2db 1.2px,transparent 1.4px); background-size:19px 19px; mask-image:radial-gradient(ellipse at center,#000 45%,transparent 76%); }
@@ -136,10 +126,6 @@ html:has(.sq-study) { scroll-padding-top:30px }
 .sq-study .sl-subjects h3 { font-size:21px; line-height:1.3; letter-spacing:-.02em; margin-bottom:9px; font-weight:660 }
 .sq-study .sl-subjects p { color:#424952; font-size:15px; line-height:1.65 }
 .sq-study #format .sl-action { margin:auto }
-.sq-study footer { justify-content:space-between; padding:38px 0; gap:24px; font-size:14px }
-.sq-study footer .sl-brand { font-size:21px }
-.sq-study footer p { color:var(--muted); line-height:1.5 }
-.sq-study footer a { flex:none }
 @media (prefers-reduced-motion:no-preference) {
   html:has(.sq-study) { scroll-behavior:smooth }
   .sq-study .sl-travel { stroke-dasharray:1; animation:sl-draw .3s ease-out backwards }
@@ -173,7 +159,6 @@ html:has(.sq-study) { scroll-padding-top:30px }
   .sq-study .sl-sample-scene { padding:26px }
 }
 @media (max-width:930px) {
-  .sq-study nav { gap:34px }
   .sq-study .sl-menu { gap:20px }
   .sq-study .sl-lead-actions a:not(.sl-action) { display:none }
   .sq-study .sl-overview .sl-wrap { flex-direction:column; gap:20px }
@@ -189,12 +174,8 @@ html:has(.sq-study) { scroll-padding-top:30px }
 }
 @media (max-width:740px) {
   .sq-study .sl-wrap { width:calc(100% - 40px) }
-  .sq-study nav { height:67px; gap:12px }
   .sq-study .sl-menu { display:none }
-  .sq-study .sl-brand { font-size:22px; gap:5px }
-  .sq-study .sl-brand svg { width:30px }
   .sq-study .sl-account { gap:13px; font-size:14px }
-  .sq-study .sl-login { min-height:40px; padding-inline:19px }
   .sq-study .sl-intro { display:flex; flex-direction:column; gap:30px; padding:50px 0 37px; text-align:center }
   .sq-study .sl-lead { width:100%; padding:0 }
   .sq-study h1 { font-size:clamp(31px,9.25vw,50px); }
@@ -235,8 +216,6 @@ html:has(.sq-study) { scroll-padding-top:30px }
   .sq-study .sl-subjects article+article { border:none; padding-left:0; border-top:1px solid var(--line); padding-top:22px }
   .sq-study .sl-subjects h3 { font-size:18px; margin-bottom:4px }
   .sq-study .sl-subjects p { font-size:14px }
-  .sq-study footer { display:grid; grid-template-columns:1fr auto; gap:12px; padding:26px 0 }
-  .sq-study footer p { grid-row:2; grid-column:1/-1; font-size:13px }
 }
 @media (max-width:370px) {
   .sq-study .sl-wrap { width:calc(100% - 30px) }

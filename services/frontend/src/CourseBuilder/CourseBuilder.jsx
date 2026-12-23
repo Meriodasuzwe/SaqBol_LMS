@@ -23,7 +23,7 @@ function SortableLesson({ lesson, index, isActive, onClick, t }) {
         <div ref={setNodeRef} style={style} {...attributes}>
             <div
                 className={`p-3 rounded-xl cursor-pointer transition-all border 
-                    ${isActive ? "bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20" 
+                    ${isActive ? "bg-blue-600 border-blue-600 text-white"
                                : "bg-base-100 border-base-200 text-base-content hover:border-blue-400 hover:shadow-sm"}`}
                 onClick={onClick}
             >
@@ -55,7 +55,7 @@ function SortableStep({ step, index, isActive, onClick, getStepIcon, t }) {
                 onClick={onClick}
                 className={`w-10 h-10 shrink-0 flex items-center justify-center rounded-xl transition-all border-2 
                     ${isActive 
-                        ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20 scale-105' 
+                        ? 'bg-blue-600 border-blue-600 text-white scale-105'
                         : 'bg-base-100 border-base-200 text-base-content/50 hover:border-blue-400 hover:text-base-content'}`}
                 title={step.title || `${t('builder.stepLabel')} ${index + 1}`}
             >
@@ -498,7 +498,7 @@ function CourseBuilder() {
     }
 
     return (
-        <div className="fixed inset-0 top-[var(--navbar-height,64px)] flex flex-col md:flex-row w-full overflow-hidden bg-base-100 font-sans text-base-content animate-in fade-in">
+        <div className="km-editor fixed inset-0 top-[var(--navbar-height,64px)] flex flex-col md:flex-row w-full overflow-hidden bg-base-100 font-sans text-base-content animate-in fade-in">
             
             {/* === ЛЕВАЯ КОЛОНКА === */}
             <div className="w-full md:w-80 max-h-56 md:max-h-none bg-base-200/50 border-b md:border-b-0 md:border-r border-base-200 flex flex-col md:h-full shrink-0 z-20">
@@ -508,7 +508,7 @@ function CourseBuilder() {
                     </h2>
                     <div className="flex gap-1 shrink-0">
                         <button 
-                            className={`p-2 rounded-xl transition-colors ${isSettingsMode ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-base-content/50 hover:bg-base-200 hover:text-base-content'}`} 
+                            className={`p-2 rounded-xl transition-colors ${isSettingsMode ? 'bg-blue-600 text-white shadow-none' : 'text-base-content/50 hover:bg-base-200 hover:text-base-content'}`}
                             onClick={() => { setIsSettingsMode(true); setActiveLesson(null); }} 
                             title={t('builder.courseSettings')}
                         >
@@ -525,7 +525,7 @@ function CourseBuilder() {
                 </div>
                 
                 <div className="overflow-y-auto flex-1 p-4 space-y-2 custom-scrollbar">
-                    <div className="text-[10px] font-black text-base-content/40 uppercase tracking-widest mb-3 pl-2 mt-2">{t('builder.courseSyllabus')}</div>
+                    <div className="text-sm font-semibold text-base-content/70 mb-3 pl-2 mt-2">{t('builder.courseSyllabus')}</div>
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleLessonDragEnd}>
                         <SortableContext items={lessons.map(l => l.id)} strategy={verticalListSortingStrategy}>
                             {lessons.map((lesson, index) => (
@@ -569,7 +569,7 @@ function CourseBuilder() {
                         {/* Шапка со шагами — не скроллится */}
                         <div className="bg-base-200/30 border-b border-base-200 px-3 md:px-8 py-4 flex items-center justify-between z-10 shrink-0">
                             <div className="flex items-center gap-3 flex-1 overflow-x-auto no-scrollbar">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-base-content/40 mr-2 shrink-0">{t('builder.stepsLabel')}</span>
+                                <span className="text-sm font-semibold text-base-content/70 mr-2 shrink-0">{t('builder.stepsLabel')}</span>
                                 <div className="flex gap-2 items-center">
                                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleStepDragEnd}>
                                         <SortableContext items={(activeLesson.steps || []).map(s => s.id)} strategy={horizontalListSortingStrategy}>
@@ -650,7 +650,7 @@ function CourseBuilder() {
                             <button onClick={() => setIsLessonModalOpen(false)} className="text-base-content/40 hover:text-base-content transition-colors"><X size={20} /></button>
                         </div>
                         <div className="mb-8">
-                            <label className="text-[10px] font-black text-base-content/40 uppercase tracking-widest mb-2 block">{t('builder.sectionNameLabel')}</label>
+                            <label className="text-sm font-semibold text-base-content/70 mb-2 block">{t('builder.sectionNameLabel')}</label>
                             <input 
                                 type="text" 
                                 className="w-full px-4 py-3 bg-base-200 border border-base-300 rounded-xl text-sm font-bold focus:bg-base-100 focus:border-blue-600 outline-none transition-all" 
@@ -660,7 +660,7 @@ function CourseBuilder() {
                             <TopicField catalog={catalog} link={savedLink} value={newTopic} change={setNewTopic}/>
                         </div>
                         <button 
-                            className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 disabled:bg-base-300 disabled:text-base-content/40 disabled:shadow-none" 
+                            className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-none disabled:bg-base-300 disabled:text-base-content/40 disabled:shadow-none"
                             onClick={handleCreateLesson} disabled={!newLessonTitle.trim()}
                         >
                             {t('builder.createBtn')}

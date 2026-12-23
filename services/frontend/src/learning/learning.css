@@ -1,5 +1,5 @@
 .km-study {
-  --blue: #1e52df;
+  --blue: var(--km-blue);
   --muted: color-mix(in srgb,currentColor 69%,var(--color-base-100));
   --track: color-mix(in srgb, #7d93bd 22%, var(--color-base-100));
   --paper-soft: color-mix(in srgb, #7094da 10%, var(--color-base-100));
@@ -45,7 +45,7 @@
 }
 .km-subjects button:nth-child(even) { --paper: #e4f7ef; --ink: #08765e; }
 .km-subjects button:hover { border-color: var(--ink); }
-.km-subjects button[aria-pressed=true] { --paper: #204fe1; --ink: white; color: white; }
+.km-subjects button[aria-pressed=true] { --paper: var(--km-blue); --ink: white; color: white; }
 .km-subjects button > span { display: grid; gap: 12px; font-size: 14px; }
 .km-subjects small { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .08em; }
 .km-subjects strong { font-size: clamp(21px, 2vw, 27px); letter-spacing: -.025em; line-height: 1.15; }
@@ -79,7 +79,7 @@
 }
 .is-done .km-orb { background:#078260; color:white; border-color:#08684e; }
 .is-current .km-orb {
-  background:#2258ec; color:white; border-color:#153eaf; padding-left:3px;
+  background:var(--km-blue); color:white; border-color:#153eaf; padding-left:3px;
   outline:5px solid color-mix(in srgb, var(--blue) 17%, var(--color-base-100)); outline-offset:3px;
 }
 .km-topic-info { display:grid; gap:4px; padding-top:4px; min-width:0; }

@@ -8,13 +8,12 @@
 }
 .exam-desk .exam-toolbar {
   top: 0;
-  padding: 10px clamp(20px, 3vw, 64px);
+  padding: 10px max(3vw, (100% - 1216px) / 2);
   min-height: 70px;
   gap: clamp(14px, 2vw, 32px);
   border-color: var(--desk-rule);
 }
-.desk-brand { font-size: 1.32rem; letter-spacing: -.05em; font-weight: 800; }
-.desk-brand span { color: var(--exam-accent-text); }
+.desk-brand { display: flex; align-items: center; }
 .exam-desk .exam-toolbar-title { border-left: 1px solid var(--exam-line); padding-left: 24px; }
 .exam-desk .exam-toolbar-title strong { font-weight: 550; font-size: .9rem; }
 .exam-desk .exam-toolbar-title span { display: none; }
@@ -116,7 +115,7 @@
 .exam-desk .exam-option.is-selected { box-shadow: inset 0 0 0 .5px var(--exam-accent); }
 .exam-desk .is-selected .exam-option-letter { color: var(--exam-accent-text); }
 .exam-desk .exam-question-actions { margin-top: 14px; border-top: 1px solid var(--desk-rule); padding: 20px 0; }
-.exam-desk .exam-question-actions button { min-height: 46px; border-radius: 10px; }
+.exam-desk .exam-question-actions button { min-height: 46px; border-radius: var(--km-radius, 12px); }
 .exam-desk .exam-flag.is-flagged, .desk-map .exam-map-flag, .desk-summary span:last-child svg { color: #a45408; }
 [data-theme=dark] .exam-desk .exam-flag.is-flagged, [data-theme=dark] .desk-map .exam-map-flag { color: #ffd580; }
 .desk-map-window { width: min(680px, 96%); }
@@ -158,7 +157,6 @@
 @media (max-width: 760px) {
   .exam-desk { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .exam-desk .exam-toolbar { display: grid; grid-template-columns: 1fr auto; padding: 8px 16px; min-height: 86px; gap: 4px 10px; }
-  .desk-brand { font-size: 1.15rem; }
   .exam-desk .exam-clock { grid-area: 1/2; justify-self: end; font-size: 1rem; }
   .exam-desk .exam-save-status { grid-area: 2/1; font-size: .76rem; }
   .exam-desk .exam-toolbar > button { grid-area: 2/2; padding: 7px 12px; font-size: .82rem; min-height: 38px; }

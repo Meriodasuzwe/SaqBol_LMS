@@ -125,7 +125,7 @@ function Settings() {
     const eyeBtnClasses = "absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50 hover:text-base-content p-1 flex items-center justify-center bg-transparent border-none cursor-pointer";
 
     return (
-        <div className="max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8 font-sans text-base-content transition-colors duration-200" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+        <div className="max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8 font-sans text-base-content transition-colors duration-200" style={{ fontFamily: "var(--km-font)" }}>
             
             <div className="mb-8">
                 <h1 className="text-3xl font-extrabold tracking-tight">{t('settings.pageTitle')}</h1>

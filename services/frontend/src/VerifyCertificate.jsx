@@ -86,7 +86,7 @@ function VerifyCertificate() {
                 <div className="p-8 md:w-[45%] flex flex-col justify-center border-b md:border-b-0 md:border-r border-base-200">
                     <div className="flex items-center gap-2 mb-6">
                         <Award className="text-blue-600 dark:text-blue-400" size={28} />
-                        <span className="text-lg font-black tracking-tight text-base-content">SaqBol LMS</span>
+                        <span className="text-lg font-black tracking-tight text-base-content">KazMagistr</span>
                     </div>
 
                     {/* Фикс бейджика: сделал контрастным */}

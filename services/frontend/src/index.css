@@ -1,9 +1,11 @@
 @import "tailwindcss";
+@import "./identity.css";
 @plugin "daisyui";
 
 /* Если хочешь добавить темы, это делается так: */
 @theme {
-  --color-primary: #570df8;
+  --font-sans: Onest, system-ui, sans-serif;
+  --color-primary: #2056e6;
 }
 
 /* Toast animations */
