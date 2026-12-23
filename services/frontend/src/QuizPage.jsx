@@ -134,7 +134,7 @@ function QuizPage() {
             } catch (err) {
                 if (!active) return;
                 console.error("Ошибка загрузки данных:", err);
-                toast.error("Не удалось загрузить тест.");
+                toast.error(ktCopy.loadError);
             } finally {
                 if (active) setLoading(false);
             }
@@ -152,13 +152,13 @@ function QuizPage() {
                 setCheatWarnings(currentWarnings);
 
                 if (currentWarnings >= 3) {
-                    toast.error("ТЕСТ ЗАВЕРШЕН: Зафиксировано переключение вкладок.", {
+                    toast.error(ktCopy.switched, {
                         autoClose: false, theme: "colored"
                     });
                     submitQuiz(true);
                 } else {
                     if (submissionRecoveryRef.current) saveQuizDraft(selectedAnswersRef.current, currentIndex, currentWarnings);
-                    toast.warning(`ПРЕДУПРЕЖДЕНИЕ (${currentWarnings}/3): Не покидайте вкладку с тестом!`, {
+                    toast.warning(`${ktCopy.tabWarning} (${currentWarnings}/3): ${ktCopy.stayHere}`, {
                         autoClose: 7000, theme: "colored"
                     });
                 }
@@ -274,13 +274,13 @@ function QuizPage() {
                         particleCount: 150, spread: 80, origin: { y: 0.6 }, zIndex: 9999,
                         colors: ['#10B981', '#047857', '#059669'] 
                     });
-                    toast.success(`Тест успешно сдан! Результат: ${res.data.score}%`);
+                    toast.success(`${ktCopy.passed}: ${res.data.score}%`);
                     localStorage.removeItem(`quiz_attempts_${quiz.id}`);
                 } else {
                     const newAttempts = attempts + 1;
                     setAttempts(newAttempts);
                     localStorage.setItem(`quiz_attempts_${quiz.id}`, newAttempts);
-                    toast.error(`Тест не пройден. Результат: ${res.data.score}%`);
+                    toast.error(`${ktCopy.failed}: ${res.data.score}%`);
                 }
             })
             .catch(err => {
@@ -299,10 +299,10 @@ function QuizPage() {
                         : Array.isArray(serverError) && serverError.every(message => typeof message === 'string')
                             ? serverError.join(' ')
                             : '';
-                    toast.error(quiz.mode === 'kt_profile' ? validationMessage || ktCopy.invalid : 'Ответы не приняты. Проверьте выбранные варианты и отправьте снова.');
+                    toast.error((quiz.mode === 'kt_profile' && validationMessage) || ktCopy.invalid);
                 } else {
                     setSubmissionStatus('retry');
-                    toast.error(quiz.mode === 'kt_profile' ? ktCopy.unavailable : 'Не удалось получить результат. Повторите отправку: выбранные ответы сохранены для повтора.');
+                    toast.error(quiz.mode === 'kt_profile' ? ktCopy.unavailable : ktCopy.resendError);
                 }
                 console.error(err);
             })
@@ -328,7 +328,7 @@ function QuizPage() {
     if (loading) return (
         <div className="flex min-h-[50vh] items-center justify-center gap-3 text-base-content/70" role="status">
             <span className="loading loading-spinner loading-sm text-blue-600" aria-hidden="true" />
-            Загрузка теста…
+            {ktCopy.loading}
         </div>
     );
 
@@ -336,12 +336,12 @@ function QuizPage() {
         <div className="flex min-h-[50vh] items-center justify-center py-8">
             <div className="w-full max-w-md rounded-2xl border border-base-300 bg-base-100 p-6 text-center sm:p-10">
                 <HelpCircle size={48} className="text-base-content/20 mx-auto mb-6" />
-                <h2 className="mb-2 text-2xl font-semibold text-base-content">Вопросы отсутствуют</h2>
+                <h2 className="mb-2 text-2xl font-semibold text-base-content">{ktCopy.empty}</h2>
                 <button 
                     className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
                     onClick={() => navigate(`/lesson/${lessonId}`)}
                 >
-                    <ChevronLeft size={18} /> Вернуться к уроку
+                    <ChevronLeft size={18} /> {ktCopy.lesson}
                 </button>
             </div>
         </div>
@@ -368,43 +368,43 @@ function QuizPage() {
                 <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b border-base-300 pb-4 sm:mb-8 sm:pb-6">
                     <div className="min-w-0">
                         <p className="sr-only">
-                            {currentResult ? 'Результат теста' : 'Прохождение теста'}
+                            {currentResult ? ktCopy.quizResult : ktCopy.taking}
                         </p>
-                        <h1 className="break-words text-xl font-semibold leading-snug sm:text-2xl">{quiz.title || 'Тест'}</h1>
+                        <h1 className="break-words text-xl font-semibold leading-snug sm:text-2xl">{quiz.title || ktCopy.quizName}</h1>
                         {isKtProfile && <p className="mt-2 max-w-[70ch] text-sm leading-6 text-base-content/75">{ktCopy.scope}</p>}
                     </div>
                     <button 
                         onClick={() => navigate(`/lesson/${lessonId}`)} 
                         className="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm text-base-content/65 hover:bg-base-200 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                     >
-                        <ChevronLeft size={18} aria-hidden="true" /> {isKtProfile ? ktCopy.exit : 'Покинуть тест'}
+                        <ChevronLeft size={18} aria-hidden="true" /> {ktCopy.exit}
                     </button>
                 </header>
 
             {!isKtProfile && recoveryStatus !== 'none' && <div role={['error', 'blocked', 'draft-blocked'].includes(recoveryStatus) ? 'alert' : 'status'} className="mb-6 rounded-xl border border-base-300 bg-base-200 p-4 text-sm leading-relaxed">
                 {recoveryStatus === 'draft-blocked'
-                    ? 'Сохранённый выбор не удалось восстановить: тест изменился или локальная копия повреждена. Чтобы начать заново, явно сбросьте этот выбор.'
+                    ? ktCopy.badDraft
                     : recoveryStatus === 'blocked'
-                    ? 'Не удалось прочитать локальную копию сдачи. Отправка заблокирована, чтобы не создать повторную попытку. Проверьте доступность хранилища браузера и обновите страницу.'
+                    ? ktCopy.blocked
                     : recoveryStatus === 'error'
-                        ? 'Не удалось сохранить или очистить локальную копию. До получения результата сервера не закрывайте страницу: восстановление после закрытия не гарантировано.'
+                        ? ktCopy.storageError
                         : ['draft', 'draft-restored'].includes(recoveryStatus)
-                            ? 'Выбор сохранён только в этом браузере. ' + (recoveryStatus === 'draft-restored' ? 'Ответы восстановлены. ' : '') + 'Результат появится после сдачи теста.'
+                            ? [ktCopy.draft, recoveryStatus === 'draft-restored' && ktCopy.restored, ktCopy.afterSubmit].filter(Boolean).join(' ')
                         : recoveryStatus === 'recovered'
-                            ? 'Восстановлена неподтверждённая сдача. Ответы зафиксированы: нажмите «Повторить отправку», чтобы получить результат той же попытки.'
-                            : 'Запрос сдачи сохранён в этом браузере. Результат ещё не подтверждён сервером.'}
-                {recoveryStatus === 'draft-blocked' && <button type="button" className="mt-3 block min-h-11 rounded-lg border border-base-300 px-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" onClick={restartQuiz}>Сбросить локальный выбор и начать заново</button>}
+                            ? ktCopy.recovered
+                            : ktCopy.pending}
+                {recoveryStatus === 'draft-blocked' && <button type="button" className="mt-3 block min-h-11 rounded-lg border border-base-300 px-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" onClick={restartQuiz}>{ktCopy.clearDraft}</button>}
             </div>}
 
             <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
                 {/* НАВИГАЦИЯ ВОПРОСОВ */}
-                <aside className="min-w-0 border-b border-base-300 pb-5 lg:sticky lg:top-6 lg:border-0 lg:pb-0" aria-label={isKtProfile ? ktCopy.navigation : 'Навигация по тесту'}>
+                <aside className="min-w-0 border-b border-base-300 pb-5 lg:sticky lg:top-6 lg:border-0 lg:pb-0" aria-label={ktCopy.navigation}>
                     <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-                        <h2 className="font-semibold">{isKtProfile ? ktCopy.navigation : 'Вопросы'}</h2>
+                        <h2 className="font-semibold">{isKtProfile ? ktCopy.navigation : ktCopy.questions}</h2>
                         <span className="tabular-nums text-base-content/65">
                             {isKtProfile
                                 ? currentResult ? `${currentResult.grading.earned_points} / ${currentResult.grading.max_points}` : `${answeredCount} / ${questions.length}`
-                                : currentResult ? `Результат: ${currentResult.score}%` : `Отвечено ${answeredCount} из ${questions.length}`}
+                                : currentResult ? `${ktCopy.result}: ${currentResult.score}%` : `${ktCopy.answered} ${answeredCount} ${ktCopy.of} ${questions.length}`}
                             {isKtProfile && <span className="sr-only"> {currentResult ? ktCopy.points : ktCopy.answered}</span>}
                         </span>
                     </div>
@@ -413,10 +413,10 @@ function QuizPage() {
                             className="mb-4 hidden h-1.5 w-full overflow-hidden rounded-full bg-base-300 text-blue-600 lg:block [&::-webkit-progress-bar]:bg-base-300 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-blue-600 [&::-moz-progress-bar]:bg-blue-600"
                             value={answeredCount}
                             max={questions.length}
-                            aria-label="Количество отвеченных вопросов"
+                            aria-label={ktCopy.answeredCount}
                         />
                     )}
-                    <nav className={`grid grid-cols-5 gap-2 sm:grid-cols-10 lg:grid-cols-5 lg:gap-1.5 ${isKtProfile ? 'max-h-52 overflow-y-auto p-1 lg:max-h-none' : ''}`} aria-label={isKtProfile ? ktCopy.navigation : 'Вопросы теста'}>
+                    <nav className={`grid grid-cols-5 gap-2 sm:grid-cols-10 lg:grid-cols-5 lg:gap-1.5 ${isKtProfile ? 'max-h-52 overflow-y-auto p-1 lg:max-h-none' : ''}`} aria-label={ktCopy.navigation}>
                         {questions.map((q, idx) => {
                             const isAnswered = (selectedAnswers[q.id] || []).length > 0;
                             const isActive = idx === currentIndex;
@@ -459,7 +459,7 @@ function QuizPage() {
                                     onClick={() => navigateQuestion(idx)}
                                     aria-label={isKtProfile
                                         ? `${ktCopy.question} ${idx + 1}${currentResult ? `: ${currentResult.grading.questions[q.id].earned_points} / ${currentResult.grading.questions[q.id].max_points} ${ktCopy.points}` : isAnswered ? `, ${ktCopy.chosen}` : ''}`
-                                        : `Вопрос ${idx + 1}${isAnswered ? ', ответ выбран' : ''}`}
+                                        : `${ktCopy.question} ${idx + 1}${isAnswered ? ', ' + ktCopy.chosen : ''}`}
                                     title={isKtProfile && currentResult ? `${currentResult.grading.questions[q.id].earned_points} / ${currentResult.grading.questions[q.id].max_points} ${ktCopy.points}` : undefined}
                                     aria-current={isActive ? 'step' : undefined}
                                     className={`relative flex min-h-11 min-w-11 items-center justify-center rounded-lg border text-sm font-semibold tabular-nums motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 ${btnClass}`}
@@ -472,8 +472,8 @@ function QuizPage() {
                     </nav>
                     {!currentResult && (
                         <div className="mt-4 hidden flex-wrap gap-x-4 gap-y-2 text-xs text-base-content/70 lg:flex">
-                            <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-blue-600" aria-hidden="true" /> {isKtProfile ? ktCopy.current : 'Текущий'}</span>
-                            <span className="flex items-center gap-2"><Check size={13} className="text-blue-700" aria-hidden="true" /> {isKtProfile ? ktCopy.chosen : 'Ответ выбран'}</span>
+                            <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-blue-600" aria-hidden="true" /> {ktCopy.current}</span>
+                            <span className="flex items-center gap-2"><Check size={13} className="text-blue-700" aria-hidden="true" /> {ktCopy.chosen}</span>
                         </div>
                     )}
                 </aside>
@@ -501,13 +501,13 @@ function QuizPage() {
                 {currentResult && !isPassed && !showAnswers && (
                     <div className="mb-5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 sm:p-6">
                         <EyeOff size={24} className="mb-3 text-amber-600" aria-hidden="true" />
-                        <h3 className="mb-2 text-lg font-semibold">Вы набрали {currentResult.score}%. Нужно минимум 70%.</h3>
+                        <h3 className="mb-2 text-lg font-semibold">{ktCopy.result}: {currentResult.score}%. {ktCopy.minimum}</h3>
                         <p className="mb-4 text-sm leading-relaxed text-base-content/75">
-                            Правильные ответы скрыты, чтобы вы могли подумать сами. <br/>
-                            Они откроются после 5 попыток. (Использовано попыток: {attempts}/5)
+                            {ktCopy.hidden} <br/>
+                            {ktCopy.unlock} {attempts}/5)
                         </p>
                         <button onClick={restartQuiz} className={primaryButtonClass}>
-                            <RefreshCcw size={16} aria-hidden="true" /> Попробовать снова
+                            <RefreshCcw size={16} aria-hidden="true" /> {ktCopy.tryAgain}
                         </button>
                     </div>
                 )}
@@ -516,7 +516,7 @@ function QuizPage() {
                 <section aria-labelledby="quiz-question">
                     <div>
                         <div className="mb-7 sm:mb-8">
-                            <h2 id="quiz-question" ref={questionHeadingRef} tabIndex={isKtProfile ? -1 : undefined} className="mb-4 text-sm font-semibold tabular-nums text-blue-600">{isKtProfile ? ktCopy.question : 'Вопрос'} {currentIndex + 1} {isKtProfile ? ktCopy.of : 'из'} {questions.length}</h2>
+                            <h2 id="quiz-question" ref={questionHeadingRef} tabIndex={isKtProfile ? -1 : undefined} className="mb-4 text-sm font-semibold tabular-nums text-blue-600">{ktCopy.question} {currentIndex + 1} {ktCopy.of} {questions.length}</h2>
                             {isKtProfile && <p className="mb-3 text-sm font-semibold">{isSingleChoice ? ktCopy.first : ktCopy.second}</p>}
                             <div id="quiz-question-text" className="max-w-[70ch] text-lg leading-8 text-base-content sm:text-xl sm:leading-8">
                                 <QuizText>{currentQuestion?.question || currentQuestion?.text}</QuizText>
@@ -525,7 +525,7 @@ function QuizPage() {
 
                         {/* ВАРИАНТЫ ОТВЕТОВ */}
                         <fieldset className="grid min-w-0 gap-3" aria-describedby="quiz-question-text">
-                            <legend className="mb-3 text-sm font-semibold text-base-content/70">{isKtProfile ? ktCopy.options : 'Варианты ответа'}</legend>
+                            <legend className="mb-3 text-sm font-semibold text-base-content/70">{ktCopy.options}</legend>
                             {isKtProfile && <p className="mb-1 text-sm leading-6 text-base-content/75">{isSingleChoice ? ktCopy.single : ktCopy.multiple}</p>}
                             {isKtProfile && currentPoints && <p className="mb-1 text-sm font-semibold tabular-nums">{ktCopy.questionPoints}: {currentPoints.earned_points} / {currentPoints.max_points} · {currentPoints.earned_points === currentPoints.max_points ? ktCopy.full : currentPoints.earned_points > 0 ? ktCopy.partial : ktCopy.zero}</p>}
                             {choices.map(choice => {
@@ -593,14 +593,14 @@ function QuizPage() {
                         {/* ОБЪЯСНЕНИЕ (ПОКАЗЫВАЕТСЯ ТОЛЬКО ЕСЛИ СДАЛ ИЛИ 5 ПОПЫТОК) */}
                         {currentResult && showAnswers && (
                             <div className={`mt-6 rounded-xl border p-4 sm:p-5 ${isPassed ? 'bg-emerald-500/5 border-emerald-500/25' : 'bg-base-200 border-base-300'}`}>
-                                <h2 className="mb-2 text-sm font-semibold">{isKtProfile ? ktCopy.explanation : 'Объяснение:'}</h2>
-                                <div className="text-base leading-7 text-base-content/80"><QuizText>{explanation || (isKtProfile ? ktCopy.noExplanation : 'Объяснение для этого вопроса отсутствует.')}</QuizText></div>
+                                <h2 className="mb-2 text-sm font-semibold">{ktCopy.explanation}</h2>
+                                <div className="text-base leading-7 text-base-content/80"><QuizText>{explanation || (ktCopy.noExplanation)}</QuizText></div>
                             </div>
                         )}
 
                         {submissionStatus === 'retry' && (
                             <p id="quiz-retry-hint" className="mt-5 text-sm leading-relaxed text-base-content/75" role="status">
-                                {isKtProfile ? ktCopy.retryHint : 'Результат пока не получен. Выбранные ответы зафиксированы; повторная отправка не создаст вторую попытку.'}
+                                {ktCopy.retryHint}
                             </p>
                         )}
                         {/* КНОПКИ УПРАВЛЕНИЯ */}
@@ -610,14 +610,14 @@ function QuizPage() {
                                     className={`${secondaryButtonClass} ${currentIndex === 0 ? 'invisible' : ''}`}
                                     onClick={() => navigateQuestion(currentIndex - 1)}
                                 >
-                                    <ChevronLeft size={16} aria-hidden="true" /> {isKtProfile ? ktCopy.back : 'Назад'}
+                                    <ChevronLeft size={16} aria-hidden="true" /> {ktCopy.back}
                                 </button>
                                 {currentIndex < questions.length - 1 ? (
                                     <button
                                         className={primaryButtonClass}
                                         onClick={() => navigateQuestion(currentIndex + 1)}
                                     >
-                                        {isKtProfile ? ktCopy.next : 'Далее'} <ArrowRight size={16} aria-hidden="true" />
+                                        {ktCopy.next} <ArrowRight size={16} aria-hidden="true" />
                                     </button>
                                 ) : (
                                     <button 
@@ -626,14 +626,12 @@ function QuizPage() {
                                         aria-describedby={submissionStatus === 'retry' ? 'quiz-retry-hint' : !isAllAnswered ? 'quiz-submit-hint' : undefined}
                                         onClick={() => submitQuiz(false)}
                                     >
-                                        {isKtProfile
-                                            ? submissionStatus === 'sending' ? ktCopy.saving : submissionStatus === 'retry' ? ktCopy.retry : ktCopy.finish
-                                            : submissionStatus === 'sending' ? 'Сохранение…' : submissionStatus === 'retry' ? 'Повторить отправку' : 'Завершить тест'}
+                                        {submissionStatus === 'sending' ? ktCopy.saving : submissionStatus === 'retry' ? ktCopy.retry : ktCopy.finish}
                                     </button>
                                 )}
                                 {currentIndex === questions.length - 1 && !isAllAnswered && submissionStatus === 'idle' && (
                                     <p id="quiz-submit-hint" className="mt-2 basis-full text-sm leading-relaxed text-base-content/65">
-                                        {isKtProfile ? ktCopy.skipped : 'Для завершения выберите ответы во всех вопросах.'}
+                                        {isKtProfile ? ktCopy.skipped : ktCopy.required}
                                     </p>
                                 )}
                             </div>
@@ -643,27 +641,27 @@ function QuizPage() {
                                     className={`${secondaryButtonClass} ${currentIndex === 0 ? 'invisible' : ''}`}
                                     onClick={() => navigateQuestion(currentIndex - 1)}
                                 >
-                                    <ChevronLeft size={16} aria-hidden="true" /> {isKtProfile ? ktCopy.back : 'Назад'}
+                                    <ChevronLeft size={16} aria-hidden="true" /> {ktCopy.back}
                                 </button>
                                 {currentIndex < questions.length - 1 ? (
                                     <button
                                         className={primaryButtonClass}
                                         onClick={() => navigateQuestion(currentIndex + 1)}
                                     >
-                                        {isKtProfile ? ktCopy.nextQuestion : 'Следующий вопрос'}
+                                        {ktCopy.nextQuestion}
                                     </button>
                                 ) : (
                                     <div className="ml-auto flex flex-wrap justify-end gap-2">
                                         {!isPassed && showAnswers && (
                                             <button onClick={restartQuiz} className={secondaryButtonClass}>
-                                                {isKtProfile ? ktCopy.restart : 'Пройти еще раз'}
+                                                {ktCopy.restart}
                                             </button>
                                         )}
                                         <button
                                             className={primaryButtonClass}
                                             onClick={() => navigate(`/lesson/${lessonId}`)}
                                         >
-                                            {isKtProfile ? ktCopy.lesson : 'Вернуться к уроку'}
+                                            {ktCopy.lesson}
                                         </button>
                                     </div>
                                 )}

@@ -60,8 +60,31 @@ export function DemoNotice({ config, c }) {
   return config?.is_demo ? <p className="exam-demo"><strong>{c.demo}.</strong> {c.demoNotice}</p> : null;
 }
 
+export function topicTitle(topic, language) {
+  return language?.split('-')[0] === 'kk' && topic.title_kk ? topic.title_kk : topic.title;
+}
+
+// Some Chromium builds return placeholder month names such as M12 for kk.
+const monthsKK = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым',
+  'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+const shortMonthsKK = ['қаң', 'ақп', 'нау', 'сәу', 'мам', 'мау',
+  'шіл', 'там', 'қыр', 'қаз', 'қар', 'жел'];
+
+export function studyDateFormatter(language, options) {
+  if (language?.split('-')[0] !== 'kk') return new Intl.DateTimeFormat(language || 'ru', options);
+  const months = options.month === 'short' ? shortMonthsKK : monthsKK;
+  const pad = number => String(number).padStart(2, '0');
+  return {format(date) {
+    const month = months[date.getMonth()];
+    const day = options.day ? date.getDate() + ' ' + month : month;
+    const year = options.year ? date.getFullYear() + ' ж. ' : '';
+    const time = options.hour ? ', ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) : '';
+    return year + day + time;
+  }};
+}
+
 export function formatDate(value, language) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return '';
-  return new Intl.DateTimeFormat(language || 'ru', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }).format(date);
+  return studyDateFormatter(language, { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' }).format(date);
 }

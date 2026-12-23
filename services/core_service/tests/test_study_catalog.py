@@ -277,3 +277,14 @@ def test_personal_goals_are_optional_private_and_bounded(django_user_model):
     assert client.get(url).json()['preference']['goal'] == goal
     assert put(None).json() == base
     assert client.get(url).json()['preference'] == base
+
+
+def test_catalog_has_kazakh_fallback_for_all_m094_topics():
+    from courses.views import StudyCatalogView
+    from quizzes.bank_topics import TOPICS_KK
+
+    load()
+    assert set(TOPICS_KK) == {rule['code'] for rule in TOPIC_RULES}
+    Topic.objects.filter(code='ADS-01').update(title_kk='Арнайы атау')
+    titles = {topic['code']: topic['title_kk'] for row in StudyCatalogView.catalog() for topic in row['topics']}
+    assert titles == {**TOPICS_KK, 'ADS-01': 'Арнайы атау'}

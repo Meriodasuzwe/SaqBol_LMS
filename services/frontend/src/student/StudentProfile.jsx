@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, Camera, ChevronDown, ChevronRight, Settings } fro
 import api from '../api';
 import { getMediaUrl } from '../utils/mediaUrl';
 import { getExamCopy } from '../exams/examCopy';
+import { topicTitle, studyDateFormatter } from '../exams/ExamPrimitives';
 import { ScoreChart } from '../exams/ExamProgress';
 import TopicPractice from '../exams/TopicPractice';
 import '../exams/exams.css';
@@ -91,7 +92,7 @@ function ExamOverview({active, progress, copy, c, language}) {
         <div>
           <h2>{attempt ? attempt.configuration.title : c.title}</h2>
           {attempt?.deadline && <p>{copy.deadline} · <time dateTime={attempt.deadline}>
-            {new Date(attempt.deadline).toLocaleString(language,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+            {studyDateFormatter(language,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(attempt.deadline))}
           </time></p>}
           {!attempt && !latest && <p>{copy.intro}</p>}
         </div>
@@ -119,7 +120,7 @@ function ExamOverview({active, progress, copy, c, language}) {
   </section>;
 }
 
-function PracticeList({progress, copy, c}) {
+function PracticeList({progress, copy, c, language}) {
   const [round, setRound] = useState(null);
   const [updates, setUpdates] = useState({});
   const topics = (progress.data?.groups || []).flatMap(group => group.topics.map(topic => ({
@@ -127,11 +128,12 @@ function PracticeList({progress, copy, c}) {
   }))).filter(topic => topic.practice_count > 0);
   const pending = topics.filter(topic => (topic.remaining_count ?? topic.practice_count) > 0);
   function row(topic) {
+    const title = topicTitle(topic, language);
     const left = topic.remaining_count ?? topic.practice_count;
     return <button className="study-row study-topic" key={topic.practice_key}
-      onClick={() => setRound({topic, key: topic.remaining_key || topic.practice_key})}>
+      onClick={() => setRound({topic: {...topic, title}, key: topic.remaining_key || topic.practice_key})}>
       <span className="study-label">
-        <strong>{topic.title}</strong>
+        <strong>{title}</strong>
         <small>{topic.language.toUpperCase()} · {copy.pending} {left} {c.of} {topic.practice_count}</small>
       </span>
       <ChevronRight size={18} aria-hidden="true"/>
@@ -186,10 +188,10 @@ function Activity({results, copy, language}) {
   const days = [];
   const months = [];
   const [detail, setDetail] = useState('');
-  const month = new Intl.DateTimeFormat(language, {month:'short'});
+  const month = studyDateFormatter(language, {month:'short'});
   const date = new Date(year, 0, 1);
   const offset = (date.getDay()+6)%7;
-  const formatter = new Intl.DateTimeFormat(language, {day:'numeric', month:'long'});
+  const formatter = studyDateFormatter(language, {day:'numeric', month:'long'});
   for (;date.getFullYear() === year;date.setDate(date.getDate()+1)) {
     const count = counts.get(date.toDateString()) || 0;
     const column = Math.floor((offset + days.length) / 7) + 1;
@@ -259,7 +261,7 @@ function Personal({copy,c,t,language}) {
     <div className="study-layout">
       <ExamOverview {...{active,progress,copy,c,language}}/>
       <div className="study-learning">
-        <PracticeList {...{progress,copy,c}}/>
+        <PracticeList {...{progress,copy,c,language}}/>
         <section>
           <div className="study-heading"><h2>{copy.courses}</h2>
             <Link to="/courses" className="study-link">{copy.learn} <ArrowRight size={16}/></Link>
@@ -277,8 +279,8 @@ function Personal({copy,c,t,language}) {
           !list.length ? <p>{copy.empty}</p> : <>
             {list.slice(0,5).map(r => <div key={r.id} className="study-row">
               <div className="study-label"><strong>{r.quiz_title || t('profile.untitledQuiz')}</strong>
-                {r.completed_at && <small><time dateTime={r.completed_at}>{new Date(r.completed_at).toLocaleDateString(language,
-                  {day:'numeric',month:'short',year:'numeric'})}</time></small>}
+                {r.completed_at && <small><time dateTime={r.completed_at}>{studyDateFormatter(language,
+                  {day:'numeric',month:'short',year:'numeric'}).format(new Date(r.completed_at))}</time></small>}
               </div>
               <b>{r.mode === 'kt_profile' && r.grading ? r.grading.earned_points + ' / ' + r.grading.max_points : r.score + '%'}</b>
             </div>)}

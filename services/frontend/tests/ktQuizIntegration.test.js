@@ -126,6 +126,7 @@ test('KT does not force-submit on tab visibility changes; legacy training behavi
         evaluate(initializer('handleVisibilityChange'), {
             submissionRecoveryRef: { current: null }, document: { hidden: true }, currentResult: null, quiz: { mode },
             cheatWarningsRef: { current: 2 }, setCheatWarnings() {},
+            ktCopy: getKtQuizCopy('kk'),
             toast: { error() {}, warning() {} }, submitQuiz() { submits++; },
         })();
         assert.equal(submits, expectedSubmits);
@@ -254,4 +255,18 @@ test('KT result focus runs only after a KT result; legacy training navigation ne
         submissionRecoveryRef: { current: null }, isKtProfile: false, currentIndex: 0, setCurrentIndex() {},
         questionHeadingRef: { current: { focus: () => assert.fail('Legacy focus must stay unchanged') } },
     })(1);
+});
+
+test('ordinary lesson quiz renders Kazakh controls and feedback', () => {
+    const settings = {language: 'kk-KZ', mode: 'training'};
+    const quiz = renderQuiz(settings);
+    assert.match(quiz, /Тестті аяқтау/);
+    assert.match(quiz, /Жауап нұсқалары/);
+    assert.doesNotMatch(quiz, /Покинуть тест|Вопросы|Завершить тест/);
+    const result = renderQuiz({...settings, result: {...fixtureResult, score: 100}});
+    assert.match(result, /Сабаққа оралу/);
+    assert.match(result, /Түсіндірме/);
+    const retry = renderQuiz({...settings, result: {...fixtureResult, score: 50}});
+    assert.match(retry, /Кемінде 70%/);
+    assert.doesNotMatch(retry, /Server explanation/);
 });

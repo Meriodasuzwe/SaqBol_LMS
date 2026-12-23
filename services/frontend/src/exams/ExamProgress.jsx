@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
-import { formatDate } from './ExamPrimitives';
+import { formatDate, topicTitle } from './ExamPrimitives';
 import TopicPractice from './TopicPractice';
 
 export function ScoreChart({ group, c, language }) {
@@ -37,7 +37,7 @@ export function ScoreChart({ group, c, language }) {
   </div>;
 }
 
-function TopicHistory({ group, c, onChecked }) {
+function TopicHistory({ group, c, language, onChecked }) {
   const [practice, setPractice] = useState(null);
   const { topics, topic_attempts: count, attempts } = group;
   if (!count) return <p className="exam-muted">{c.noTopicHistory}</p>;
@@ -45,12 +45,13 @@ function TopicHistory({ group, c, onChecked }) {
     const total = topic.practice_count;
     const left = topic.remaining_count ?? total;
     const practiceLabel = left === total ? c.practice : left ? c.practiceRemaining : c.practiceAll;
-    const open = key => setPractice({topic, key});
+    const title = topicTitle(topic, language);
+    const open = key => setPractice({topic: {...topic, title}, key});
     const review = '/exams/attempts/' + topic.review_attempt_id + '/review?section=' + topic.section_id + '&question=' + topic.question_id;
     return <li key={review}>
       <div>
         <p className="exam-muted">{topic.section_title}</p>
-        <h4>{topic.title}</h4>
+        <h4>{title}</h4>
         <div className="exam-error-counts">
           {['incorrect','partial','unanswered'].map(state => topic[state] > 0 &&
             <span key={state}>{c[state]} · {topic[state]}</span>)}
@@ -64,10 +65,10 @@ function TopicHistory({ group, c, onChecked }) {
         <div className="exam-topic-actions">
           <Link to={review}>{topic.affected_attempts ? c.reviewMistake : c.reviewSkipped}</Link>
           {left > 0 && left < total && <button type="button" className="exam-button exam-button-quiet"
-            aria-label={c.practiceAll + ' · ' + topic.title}
+            aria-label={c.practiceAll + ' · ' + title}
             onClick={() => open(topic.practice_key)}>{c.practiceAll}</button>}
           {total > 0 && <button className="exam-button exam-practice-start" type="button"
-            aria-label={practiceLabel + ' · ' + topic.title + ' · ' + (left || total)}
+            aria-label={practiceLabel + ' · ' + title + ' · ' + (left || total)}
             onClick={() => open(topic.remaining_key || topic.practice_key)}>{practiceLabel} · {left || total}</button>}
         </div>
       </div>
@@ -126,6 +127,6 @@ export default function ExamProgress({ c, language }) {
       {group.attempts.length > 1 && <> · {c.recentExams} — {group.attempts.length}</>}
     </p>
     <ScoreChart group={group} c={c} language={language}/>
-    <TopicHistory key={group.configuration_id} group={group} c={c} onChecked={updatePractice}/>
+    <TopicHistory key={group.configuration_id} group={group} c={c} language={language} onChecked={updatePractice}/>
   </section>;
 }

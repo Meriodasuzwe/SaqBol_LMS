@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.db.models import F
 from courses.models import Lesson
 from .exam_blueprint import VERSION
+from .bank_topics import TOPICS_KK
 from rest_framework import serializers
 from .serializers import SubmissionIdField, SubmissionUUIDField
 from .exam_practice import corrected_refs, practice_key, remaining_practice
@@ -66,6 +67,8 @@ def _topic_breakdown(attempt):
         return {}
     marks = attempt.result.scoring_details['questions']
     topics = {}
+    config = attempt.configuration_snapshot
+    localized = config.get('program', {}).get('code') == 'M094' and config.get('blueprint_version') == VERSION
     for question in attempt.content_snapshot['questions']:
         code = question.get('exam_topic_code')
         title = question.get('topic')
@@ -76,6 +79,8 @@ def _topic_breakdown(attempt):
         topic = topics.setdefault((section, code), {
             'section_id': section, 'title': title, 'earned_points': 0, 'max_points': 0, 'questions': [],
         })
+        if localized and code in TOPICS_KK:
+            topic['title_kk'] = TOPICS_KK[code]
         qid = question['id']
         points = marks.get(str(qid), marks.get(qid))
         topic['earned_points'] += points['earned_points']
@@ -159,6 +164,8 @@ def progress_data(config, attempts):
                 'incorrect': 0, 'partial': 0, 'unanswered': 0,
             })
             row.update(title=topic['title'], section_title=titles[section])
+            if 'title_kk' in topic:
+                row['title_kk'] = topic['title_kk']
             row['attempts'] += 1
             issues = topic['questions']
             if not issues:
