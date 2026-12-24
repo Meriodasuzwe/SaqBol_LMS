@@ -211,7 +211,8 @@ def test_control_multiple_answers_require_exact_set(training, selection, expecte
     assert response.data['correct_count'] == expected_count
     assert response.data['total_questions'] == 10
     assert Result.objects.get(student=training.student, quiz=training.quiz).score == expected_score
-    assert set(response.data['correct_answers_ids'][item.question.id]) == set(item.correct_ids)
+    assert not response.data['answers_visible']
+    assert 'correct_answers_ids' not in response.data and 'explanations' not in response.data
 
 
 def test_control_submission_rejects_more_than_fifty_answers(training):
@@ -497,3 +498,62 @@ def test_reproduces_backend_preserving_html_marker_without_sanitizing(training):
     assert read_back.status_code == 200
     assert read_back.data['description'] == HTML_MARKER
     print('REPRODUCES HTML boundary: marker and handler attribute survive API save/read; no browser execution tested.')
+
+
+def test_training_feedback_is_server_owned_and_retry_safe(training):
+    from uuid import uuid4
+    from rest_framework.test import APIClient
+
+    url = f'/quizzes/{training.quiz.pk}/submit/'
+    answers = fixture_answers(training)
+    second = APIClient()
+    second.force_authenticate(training.student)
+    first = None
+    for number in range(1, 6):
+        payload = {'submission_id': str(uuid4()), 'answers': answers[:6]}
+        client = second if number % 2 else training.client
+        data = client.post(url, payload, format='json').json()
+        assert data['score'] == 60 and data['failed_attempts'] == number
+        assert data['answers_visible'] == (number == 5)
+        for key in ('correct_answers_ids', 'explanations'):
+            assert (key in data) == (number == 5)
+        assert client.post(url, payload, format='json').json() == data
+        if number == 1:
+            first = payload, data
+    assert Result.objects.count() == 5
+    assert second.post(url, first[0], format='json').json() == first[1]
+    passed = submit(training, answers[:7]).data
+    assert passed['score'] == 70 and passed['answers_visible'] and passed['failed_attempts'] == 0
+    assert passed['correct_answers_ids'] and passed['explanations']
+    assert submit(training, answers[:6]).data['failed_attempts'] == 1
+
+
+def test_old_training_receipt_is_redacted_without_rewriting_history(training):
+    from uuid import uuid4
+    url = f'/quizzes/{training.quiz.pk}/submit/'
+    payload = {'submission_id': str(uuid4()), 'answers': fixture_answers(training)[:1]}
+    data = training.client.post(url, payload, format='json').json()
+    item = training.items[0]
+    legacy = dict(data, correct_answers_ids={str(item.question.pk): list(item.correct_ids)},
+                  explanations={str(item.question.pk): 'Original'})
+    del legacy['answers_visible'], legacy['failed_attempts']
+    Result.objects.filter(pk=data['id']).update(submission_response=legacy)
+    assert training.client.post(url, payload, format='json').json() == data
+    assert Result.objects.get(pk=data['id']).submission_response == legacy
+
+
+def test_training_failures_do_not_cross_students_quizzes_or_modes(training, foreign_item, django_user_model):
+    other = django_user_model.objects.create_user(username='other_learner', role='student')
+    for _ in range(4):
+        Result.objects.create(student=other, quiz=training.quiz, score=0)
+        Result.objects.create(student=training.student, quiz=foreign_item.quiz, score=0)
+        Result.objects.create(student=training.student, quiz=training.quiz, score=0,
+                              scoring_mode=Quiz.Mode.KT_PROFILE)
+    data = submit(training, fixture_answers(training)[:1]).data
+    assert data['failed_attempts'] == 1 and not data['answers_visible']
+    assert 'correct_answers_ids' not in data and 'explanations' not in data
+    for _ in range(3):
+        Result.objects.create(student=training.student, quiz=training.quiz, score=0)
+    fifth = submit(training, fixture_answers(training)[:1]).data
+    assert fifth['failed_attempts'] == 5 and fifth['answers_visible']
+    assert fifth['correct_answers_ids'] and fifth['explanations']

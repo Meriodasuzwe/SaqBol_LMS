@@ -263,10 +263,19 @@ test('ordinary lesson quiz renders Kazakh controls and feedback', () => {
     assert.match(quiz, /Тестті аяқтау/);
     assert.match(quiz, /Жауап нұсқалары/);
     assert.doesNotMatch(quiz, /Покинуть тест|Вопросы|Завершить тест/);
-    const result = renderQuiz({...settings, result: {...fixtureResult, score: 100}});
+    const result = renderQuiz({...settings, result: {...fixtureResult, score: 100, answers_visible: true}});
     assert.match(result, /Сабаққа оралу/);
     assert.match(result, /Түсіндірме/);
-    const retry = renderQuiz({...settings, result: {...fixtureResult, score: 50}});
+    const retry = renderQuiz({...settings, result: {...fixtureResult, score: 50, answers_visible: false, failed_attempts: 1}});
     assert.match(retry, /Кемінде 70%/);
     assert.doesNotMatch(retry, /Server explanation/);
+});
+
+test('lesson review follows server permission and displays the server count', () => {
+    const view = (count, allowed) => renderQuiz({ mode: 'training', result: {
+        ...fixtureResult, score: 40, failed_attempts: count, answers_visible: allowed,
+    }});
+    assert.match(view(4, false), /4\/5/);
+    assert.doesNotMatch(view(5, false), /Server explanation/);
+    assert.match(view(5, true), /Server explanation/);
 });
