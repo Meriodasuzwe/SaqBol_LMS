@@ -23,7 +23,8 @@ from django.db.models import F, Q, Sum, Prefetch
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from notifications.service import send_notification
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny
+from users.permissions import IsPlatformAdmin
 from django.core.mail import send_mail
 
 from .models import PreparationPreference, Program, StudyPosition, Category, Course, Enrollment, Lesson, LessonStep, StepProgress, Review, Certificate, B2BLead, CorporateInvite
@@ -34,13 +35,6 @@ from rest_framework.throttling import AnonRateThrottle
 
 User = get_user_model()
 stripe.api_key = getattr(settings, 'STRIPE_SECRET_KEY', None)
-
-
-# 🔥 КАСТОМНЫЙ ПЕРМИШЕН ДЛЯ РЕАЛЬНЫХ АДМИНОВ 🔥
-# Он гарантирует, что обычный учитель со статусом "is_staff" не получит права модератора
-class IsActualAdminRole(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return bool(request.user and request.user.is_authenticated and (getattr(request.user, 'role', '') == 'admin' or request.user.is_superuser))
 
 
 class CategoryListView(generics.ListCreateAPIView):
@@ -691,7 +685,7 @@ def upload_image(request):
 # Админ-панель: Модерация курсов (Защищено кастомным пермишеном!)
 # ---------------------------
 class PendingCoursesView(generics.ListAPIView):
-    permission_classes = [IsActualAdminRole]
+    permission_classes = [IsPlatformAdmin]
     serializer_class = CourseSerializer
 
     def get_queryset(self):
@@ -734,7 +728,7 @@ class SubmitForReviewView(APIView):
         return Response({'message': 'Курс отправлен на модерацию.'})
     
 class ApproveCourseView(generics.UpdateAPIView):
-    permission_classes = [IsActualAdminRole]
+    permission_classes = [IsPlatformAdmin]
     queryset = Course.objects.all()
  
     def patch(self, request, *args, **kwargs):
@@ -774,7 +768,7 @@ class ArchiveCourseView(APIView):
         return Response({'message': 'Курс перемещён в архив.'}) 
     
 class RejectCourseView(generics.UpdateAPIView):
-    permission_classes = [IsActualAdminRole]
+    permission_classes = [IsPlatformAdmin]
     queryset = Course.objects.all()
  
     def patch(self, request, *args, **kwargs):
@@ -991,16 +985,16 @@ class B2BLeadCreateView(generics.CreateAPIView):
 class B2BLeadListView(generics.ListAPIView):
     queryset = B2BLead.objects.all().order_by('-created_at')
     serializer_class = B2BLeadSerializer
-    permission_classes = [IsActualAdminRole]
+    permission_classes = [IsPlatformAdmin]
 
 class B2BLeadUpdateView(generics.UpdateAPIView): 
     queryset = B2BLead.objects.all()
     serializer_class = B2BLeadSerializer
-    permission_classes = [IsActualAdminRole]
+    permission_classes = [IsPlatformAdmin]
 
 class B2BLeadDeleteView(generics.DestroyAPIView):
     queryset = B2BLead.objects.all()
-    permission_classes = [IsActualAdminRole]
+    permission_classes = [IsPlatformAdmin]
     
 def generate_smart_code(company_name, course_title):
     clean_company = ''.join(e for e in company_name if e.isalnum()).upper()[:8]
@@ -1042,7 +1036,7 @@ class ActivateInviteView(APIView):
 
 
 class GenerateCorporateInviteView(APIView):
-    permission_classes = [IsActualAdminRole] 
+    permission_classes = [IsPlatformAdmin]
     
     def post(self, request, lead_id):
         lead = get_object_or_404(B2BLead, id=lead_id)

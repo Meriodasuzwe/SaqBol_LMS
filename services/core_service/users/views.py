@@ -19,6 +19,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.db.models import Q
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework.views import APIView
+from users.permissions import IsPlatformAdmin
 from rest_framework.permissions import IsAuthenticated
 from django.db import models
 from django.db.models import Count
@@ -533,7 +534,7 @@ class VerifyEmailChangeView(APIView):
 # Админ-панель: Модерация заявок
 # ---------------------------
 class PendingTeacherApplicationsView(generics.ListAPIView):
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsPlatformAdmin]
     serializer_class = TeacherApplicationSerializer
 
     def get_queryset(self):
@@ -541,7 +542,7 @@ class PendingTeacherApplicationsView(generics.ListAPIView):
         return TeacherApplication.objects.filter(status='pending')
 
 class UpdateTeacherApplicationStatusView(generics.UpdateAPIView):
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsPlatformAdmin]
     queryset = TeacherApplication.objects.all()
  
     def patch(self, request, *args, **kwargs):
@@ -594,7 +595,7 @@ class PlatformStatsView(APIView):
     Статистика платформы для админ-дашборда.
     Доступна только администраторам.
     """
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsPlatformAdmin]
  
     def get(self, request):
         from django.utils import timezone

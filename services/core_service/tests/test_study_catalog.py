@@ -288,3 +288,64 @@ def test_catalog_has_kazakh_fallback_for_all_m094_topics():
     Topic.objects.filter(code='ADS-01').update(title_kk='Арнайы атау')
     titles = {topic['code']: topic['title_kk'] for row in StudyCatalogView.catalog() for topic in row['topics']}
     assert titles == {**TOPICS_KK, 'ADS-01': 'Арнайы атау'}
+
+
+def cover_file(fmt):
+    from io import BytesIO
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    data = BytesIO()
+    metadata = Image.Exif()
+    metadata[315] = 'synthetic author'
+    metadata[274] = 6
+    Image.new('RGB', (80, 40), 'red').save(data, fmt, exif=metadata)
+    if fmt != 'GIF':
+        assert Image.open(data).getexif()[315] == 'synthetic author'
+    return SimpleUploadedFile('personal.' + fmt.lower(), data.getvalue(), 'image/' + fmt.lower())
+
+
+@pytest.mark.parametrize('fmt', ['PNG', 'JPEG', 'WEBP'])
+def test_course_cover_private_metadata(fmt, settings, tmp_path, django_user_model):
+    from PIL import Image
+    from rest_framework.test import APIClient
+    from courses.models import Category
+
+    settings.MEDIA_ROOT = tmp_path
+    teacher = django_user_model.objects.create_user(username='cover_teacher', role='teacher')
+    course = Course.objects.create(teacher=teacher, category=Category.objects.create(title='IT'),
+                                   title='Algorithms', status='published')
+    client = APIClient()
+    client.force_authenticate(teacher)
+    url = f'/courses/{course.pk}/'
+    response = client.patch(url, {'cover_image': cover_file(fmt)}, format='multipart')
+    assert response.status_code == 200, response.data
+    course.refresh_from_db()
+    with course.cover_image.open() as stored, Image.open(stored) as image:
+        assert not image.getexif()
+        assert image.size == (40, 80)
+        assert image.format == 'WEBP'
+    assert 'personal' not in course.cover_image.name
+    previous = course.cover_image.name
+    assert client.patch(url, {'cover_image': cover_file('GIF')}, format='multipart').status_code == 400
+    course.refresh_from_db()
+    assert course.cover_image.name == previous
+    assert client.patch(url, {'cover_image': None}, format='json').status_code == 200
+    course.refresh_from_db()
+    assert not course.cover_image
+
+
+def test_course_cover_admin_form():
+    from django.forms import modelform_factory
+    from PIL import Image
+
+    form_class = modelform_factory(Course, form=admin.site._registry[Course].form, fields=['cover_image'])
+    form = form_class(data={}, files={'cover_image': cover_file('JPEG')})
+    assert form.is_valid(), form.errors
+    with Image.open(form.cleaned_data['cover_image']) as image:
+        assert not image.getexif()
+        assert image.size == (40, 80)
+    existing = Course(cover_image='course_covers/existing.png')
+    unchanged = form_class(data={}, instance=existing)
+    assert unchanged.is_valid()
+    assert unchanged.cleaned_data['cover_image'].name == existing.cover_image.name
