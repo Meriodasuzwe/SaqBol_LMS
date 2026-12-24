@@ -51,9 +51,6 @@ function QuizPage() {
     const resultHeadingRef = useRef(null);
     const pendingQuestionFocusRef = useRef(false);
     
-    // Счетчик попыток
-    const [attempts, setAttempts] = useState(0);
-
     const startTimeRef = useRef(Date.now());
 
     const [cheatWarnings, setCheatWarnings] = useState(0);
@@ -126,10 +123,6 @@ function QuizPage() {
                         }
                     }
                     setQuiz(activeQuiz);
-                    
-                    // Загружаем количество попыток из памяти браузера
-                    const savedAttempts = parseInt(localStorage.getItem(`quiz_attempts_${activeQuiz.id}`) || '0', 10);
-                    setAttempts(savedAttempts);
                 }
             } catch (err) {
                 if (!active) return;
@@ -275,11 +268,7 @@ function QuizPage() {
                         colors: ['#10B981', '#047857', '#059669'] 
                     });
                     toast.success(`${ktCopy.passed}: ${res.data.score}%`);
-                    localStorage.removeItem(`quiz_attempts_${quiz.id}`);
                 } else {
-                    const newAttempts = attempts + 1;
-                    setAttempts(newAttempts);
-                    localStorage.setItem(`quiz_attempts_${quiz.id}`, newAttempts);
                     toast.error(`${ktCopy.failed}: ${res.data.score}%`);
                 }
             })
@@ -355,7 +344,8 @@ function QuizPage() {
     const isAllAnswered = questions.every(q => (selectedAnswers[q.id] || []).length > 0);
     
     const isPassed = !isKtProfile && currentResult?.score >= 70;
-    const showAnswers = isKtProfile ? !!currentResult : isPassed || attempts >= 5; // Показывать ответы если сдал ИЛИ 5 попыток
+    const showAnswers = isKtProfile ? !!currentResult : currentResult?.answers_visible === true;
+    const attempts = currentResult?.failed_attempts ?? 0;
     const isSingleChoice = isKtProfile && currentQuestion.kt_subject === 'first_subject';
     const currentPoints = currentResult?.grading?.questions?.[currentQuestion.id];
     const explanation = currentResult?.explanations?.[currentQuestion.id];
@@ -538,7 +528,7 @@ function QuizPage() {
                                     : 'border-base-300 bg-base-100 hover:border-blue-500/60 hover:bg-base-200/50';
 
                                 if (currentResult) {
-                                    if (isPassed || showAnswers) {
+                                    if (showAnswers) {
                                         // correct_answers_ids: { [questionId]: [choiceId1, choiceId2, ...] }
                                         const correctIds = currentResult.correct_answers_ids?.[currentQuestion.id] || [];
                                         const isCorrect = correctIds.includes(choice.id);

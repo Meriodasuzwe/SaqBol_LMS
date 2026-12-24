@@ -85,9 +85,42 @@ class QuizSubmitView(APIView):
         return hashlib.sha256(json.dumps(canonical, separators=(',', ':')).encode()).hexdigest()
 
     @staticmethod
+    def training_feedback(result, data, *, replay=False):
+        # Freeze the decision for retries, including after the quiz is removed.
+        if replay and 'failed_attempts' in data:
+            return data
+        failures = 0
+        if result.score < 70:
+            failures = 1
+            if result.quiz_id:
+                previous = Result.objects.filter(
+                    student_id=result.student_id, quiz_id=result.quiz_id,
+                    scoring_mode=Quiz.Mode.TRAINING,
+                ).exclude(pk=result.pk)
+                if replay:  # Historical receipts predate the server-side limit.
+                    previous = previous.filter(pk__lt=result.pk)
+                for score in previous.order_by('-pk').values_list('score', flat=True)[:4]:
+                    if score >= 70:
+                        break
+                    failures += 1
+        visible = failures == 0 or failures >= 5
+        feedback = dict(data, failed_attempts=failures, answers_visible=visible)
+        if not visible:
+            feedback.pop('correct_answers_ids', None)
+            feedback.pop('explanations', None)
+        return feedback
+
+    @staticmethod
     def replay_submission(result, answers, fingerprint):
         response_data = result.submission_response or {}
         original_questions = {int(key) for key in response_data.get('correct_answers_ids', {})}
+        if not original_questions and response_data.get('answers_visible') is False:
+            # Redacted receipts have no answer key. Use immutable question IDs.
+            original_questions = {
+                snapshot['id'] for snapshot in QuestionAnswer.objects.filter(
+                    attempt__result=result).values_list('question_snapshot', flat=True)
+                if snapshot and 'id' in snapshot
+            }
         if any(answer['question_id'] not in original_questions for answer in answers):
             return Response({'answers': ['Вопрос не принадлежит сохранённой сдаче.']}, status=400)
         if result.submission_fingerprint != fingerprint:
@@ -95,6 +128,8 @@ class QuizSubmitView(APIView):
                 {'submission_id': ['Эта сдача уже сохранена с другими ответами.']},
                 status=status.HTTP_409_CONFLICT,
             )
+        if result.scoring_mode == Quiz.Mode.TRAINING:
+            response_data = QuizSubmitView.training_feedback(result, response_data, replay=True)
         return Response(response_data, status=status.HTTP_200_OK)
     
     @extend_schema(request=QuizSubmissionSerializer, responses={200: QuizResultSerializer})
@@ -225,6 +260,12 @@ class QuizSubmitView(APIView):
             ))
         QuestionAnswer.objects.bulk_create(answers_to_create)
         response_data['id'] = result.pk
+        if not is_kt_profile:
+            # Serialize distinct submissions per student after UUID deduplication.
+            # A weak row lock remains compatible with concurrent FK inserts.
+            from django.contrib.auth import get_user_model
+            get_user_model().objects.select_for_update(no_key=True).get(pk=request.user.pk)
+            response_data = self.training_feedback(result, response_data)
         if submission_id is not None:
             result.submission_response = response_data
             result.save(update_fields=['submission_response'])
