@@ -1,4 +1,7 @@
+from django import forms
 from django.contrib import admin
+
+from .covers import clean_course_cover
 
 from .models import Category, Course, Lesson, Enrollment, LessonStep, StepProgress, B2BLead, CorporateInvite
 from .models import Program, Subject, ProgramSubject, Topic
@@ -56,8 +59,18 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ('id', 'title') 
     search_fields = ('title',)     
 
+class CourseAdminForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = '__all__'
+
+    def clean_cover_image(self):
+        return clean_course_cover(self.cleaned_data['cover_image'])
+
+
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
+    form = CourseAdminForm
     readonly_fields = ('program_subject', 'language')
     # Добавили 'status', чтобы сразу видеть состояние курса
     list_display = ('title', 'teacher', 'category', 'status', 'price', 'created_at') 

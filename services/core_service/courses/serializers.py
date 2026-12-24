@@ -3,6 +3,7 @@ import json
 from rest_framework import serializers
 from django.db.models import Avg 
 
+from .covers import clean_course_cover
 from .models import Course, Lesson, Category, LessonStep, StepProgress, Review, Certificate, Enrollment, B2BLead
 
 def text_step_version(step):
@@ -93,6 +94,9 @@ class CourseSerializer(serializers.ModelSerializer):
     
     # Создаем алиас, чтобы React сразу увидел картинку по ключу image_url
     image_url = serializers.ImageField(source='cover_image', read_only=True)
+
+    def validate_cover_image(self, value):
+        return clean_course_cover(value)
 
     class Meta:
         model = Course

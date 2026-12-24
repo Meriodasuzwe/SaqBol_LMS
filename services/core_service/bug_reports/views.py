@@ -1,6 +1,7 @@
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from users.permissions import IsPlatformAdmin
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.throttling import AnonRateThrottle
 from django.shortcuts import get_object_or_404
@@ -46,7 +47,7 @@ class BugReportCreateView(APIView):
 class BugReportListView(generics.ListAPIView):
     """GET /api/bugs/ — только для администраторов"""
     serializer_class = BugReportSerializer
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsPlatformAdmin]
 
     def get_queryset(self):
         qs = BugReport.objects.prefetch_related('screenshots')
@@ -59,7 +60,7 @@ class BugReportListView(generics.ListAPIView):
 class BugReportDetailView(generics.RetrieveUpdateDestroyAPIView):
     """GET/PATCH/DELETE /api/bugs/<id>/ — только для администраторов"""
     serializer_class = BugReportSerializer
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [IsPlatformAdmin]
     queryset = BugReport.objects.prefetch_related('screenshots')
 
     def patch(self, request, *args, **kwargs):
