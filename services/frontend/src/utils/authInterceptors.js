@@ -69,3 +69,15 @@ export function setupAuthInterceptors(api, { refreshClient, storage, onSessionEx
         return api(request);
     });
 }
+
+// A successful password change replaces both credentials for this browser only.
+export async function changePassword(api, storage, payload) {
+    const session = storage.getItem('refresh');
+    const { data } = await api.post('users/change-password/', payload);
+    if (!session || storage.getItem('refresh') !== session) {
+        throw new CanceledError('Session changed');
+    }
+    if (!data.refresh || !data.access) throw new Error('Missing replacement session');
+    storage.setItem('refresh', data.refresh);
+    storage.setItem('access', data.access);
+}

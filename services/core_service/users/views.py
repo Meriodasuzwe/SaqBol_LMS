@@ -8,6 +8,7 @@ import random
 from django.conf import settings
 from django.core.mail import send_mail
 from django.core.cache import cache
+from django.db import transaction
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework import generics, status, permissions
@@ -437,6 +438,7 @@ class TelegramAuthView(APIView):
 class ChangePasswordView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def post(self, request):
         user = request.user
         old_password = request.data.get('old_password')
@@ -455,9 +457,13 @@ class ChangePasswordView(APIView):
 
         # 3. Сохраняем новый пароль
         user.set_password(new_password)
-        user.save()
-
-        return Response({"message": "Пароль успешно обновлен!"}, status=status.HTTP_200_OK)
+        user.save(update_fields=['password'])
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'message': 'Пароль успешно обновлен!',
+            'access': str(refresh.access_token),
+            'refresh': str(refresh),
+        }, status=status.HTTP_200_OK)
 
 
 # Изменение email для авторизованных пользователей (двухэтапная верификация через код на новый email)
