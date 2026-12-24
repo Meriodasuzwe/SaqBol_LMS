@@ -1,6 +1,8 @@
 import logging
 from django.contrib.auth import get_user_model, authenticate
 from rest_framework import serializers
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
@@ -15,6 +17,13 @@ from .models import User, QuizAttempt, EmailVerification,TeacherApplication
 logger = logging.getLogger(__name__)
 
 User = get_user_model()
+
+
+class SessionRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        # Simple JWT 5.3.1 does not check the current user on refresh.
+        JWTAuthentication().get_user(self.token_class(attrs['refresh']))
+        return super().validate(attrs)
 
 
 # ---------------------------

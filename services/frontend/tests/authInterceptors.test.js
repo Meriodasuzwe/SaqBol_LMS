@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import axios from 'axios';
-import { setupAuthInterceptors } from '../src/utils/authInterceptors.js';
+import { changePassword, setupAuthInterceptors } from '../src/utils/authInterceptors.js';
 
 function response(config, data, status = 200) {
     return { config, data, status, statusText: String(status), headers: {} };
@@ -122,4 +122,40 @@ test('refresh finishing after logout does not restore the old session', async ()
     finishRefresh();
     await assert.rejects(pending, error => axios.isCancel(error));
     assert.equal(storage.getItem('access'), null);
+});
+
+test('a password change keeps the new session and uses the replacement refresh token', async () => {
+    const next = { access: crypto.randomUUID(), refresh: crypto.randomUUID() };
+    const { api, storage } = createClient(async config => {
+        if (config.url === 'users/change-password/') return response(config, next);
+        if (!config.authRetried) {
+            assert.equal(config.headers.Authorization, 'Bearer ' + next.access);
+            return fail(config, 401);
+        }
+        return response(config, {});
+    }, async config => {
+        assert.equal(JSON.parse(config.data).refresh, next.refresh);
+        return response(config, {access: 'renewed'});
+    });
+    await changePassword(api, storage, {});
+    await api.get('users/me/');
+    assert.equal(storage.getItem('access'), 'renewed');
+});
+
+test('a failed password change preserves the current session', async () => {
+    const { api, storage } = createClient(async config => fail(config, 400));
+    await assert.rejects(changePassword(api, storage, {}));
+    assert.equal(storage.getItem('refresh'), 'refresh-token');
+    assert.equal(storage.getItem('access'), 'expired');
+});
+
+test('late password change cannot replace another login', async () => {
+    const { api, storage } = createClient(async config => {
+        storage.setItem('refresh', 'other');
+        storage.setItem('access', 'other-access');
+        return response(config, {access: crypto.randomUUID(), refresh: crypto.randomUUID()});
+    });
+    await assert.rejects(changePassword(api, storage, {}), error => axios.isCancel(error));
+    assert.equal(storage.getItem('access'), 'other-access');
+    assert.equal(storage.getItem('refresh'), 'other');
 });

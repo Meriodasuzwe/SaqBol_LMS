@@ -35,6 +35,11 @@ const ResetPassword = () => {
         setLoading(true);
         try {
             await api.post('users/password-reset-confirm/', { uidb64, token, password });
+            // A reset link may belong to someone other than the signed-in user.
+            // Let normal session handling clear only a revoked login.
+            if (localStorage.getItem('access')) {
+                await api.get('users/me/', { inlineError: true }).catch(() => {});
+            }
             toast.success(t('auth.successReset'));
             navigate('/login');
         } catch (err) {

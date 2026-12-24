@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { goalCopy } from '../learning/preparation';
 import { User, Target, Shield, Mail, Key, Save, AlertTriangle, Eye, EyeOff, X } from 'lucide-react';
 import api from '../api';
+import { changePassword } from '../utils/authInterceptors';
 import {PreparationSettings} from '../learning/PreparationForm';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +118,7 @@ function Settings() {
         }
         setSaving(true);
         try {
-            await api.post('users/change-password/', { old_password: passwordData.old_password, new_password: passwordData.new_password });
+            await changePassword(api, localStorage, { old_password: passwordData.old_password, new_password: passwordData.new_password });
             toast.success(t('settings.successPasswordUpdate'));
             setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
             setShowOld(false); setShowNew(false); setShowConfirm(false);
