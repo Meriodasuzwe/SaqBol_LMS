@@ -1,0 +1,11 @@
+**
+!nginx/production.conf
+!services/frontend/package.json
+!services/frontend/package-lock.json
+!services/frontend/index.html
+!services/frontend/vite.config.js
+!services/frontend/tailwind.config.js
+!services/frontend/ocrAssets.mjs
+!services/frontend/src/
+!services/frontend/public/
+**/.env*

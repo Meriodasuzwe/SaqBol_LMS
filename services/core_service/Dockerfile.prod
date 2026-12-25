@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt gunicorn==27.0.1
+COPY . .
+RUN useradd --system --no-create-home app \
+    && install -d -o app -g app /app/logs /app/media /app/staticfiles
+USER app
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--timeout", "60", "core.wsgi:application"]
