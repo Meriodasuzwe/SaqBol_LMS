@@ -11,6 +11,8 @@ import Footer from './Footer';
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 
+import StudentHome from './student/StudentHome';
+import Welcome from './learning/Welcome';
 import Login from './Login';
 import Register from './Register';
 import Landing from './Landing';
@@ -41,15 +43,20 @@ import CorporatePage from './CorporatePage';
 import CorporateDashboard from './CorporateDashboard';
 import { examReturnState } from './utils/examReturn';
 
-function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }) {
+function AppLayout({ user, isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }) {
   const location = useLocation();
-  const isLanding = location.pathname === '/';
+  const isLanding = location.pathname === '/' && userRole !== 'student';
   const isLesson = location.pathname.startsWith('/lesson/');
   const isExam = location.pathname === '/exams' || location.pathname.startsWith('/exams/');
   const authState = examReturnState(location.state);
+  const welcome = location.pathname === '/welcome';
+  if (welcome) {
+    if (!isLoggedIn) return <Navigate replace to="/login"/>;
+    return userRole === 'student' ? <Welcome userId={user?.id}/> : <Navigate replace to="/courses"/>;
+  }
   const afterLogin = authState?.grantGoal
     ? <Navigate replace to="/settings?tab=preparation" state={authState}/>
-    : <Navigate replace to={authState?.examReturn ?? '/courses'} />;
+    : <Navigate replace to={authState?.examReturn ?? (userRole === 'student' ? '/welcome' : '/courses')} />;
   const examPage = isLoggedIn ? <ExamPage /> : (
     <Navigate replace to="/login" state={{ examReturn: location.pathname + location.search }} />
   );
@@ -73,6 +80,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
       ) : (
         <main className={isExam ? "exam-app-main flex-grow min-w-0" : "container mx-auto p-4 lg:p-8 flex-grow"}>
           <Routes>
+            <Route path="/" element={<StudentHome name={user?.first_name || user?.username}/>}/>
             <Route path="/login" element={
               !isLoggedIn ? <Login onLoginSuccess={onLoginSuccess} /> : afterLogin
             } />
@@ -145,6 +153,7 @@ function AppLayout({ isLoggedIn, userRole, onLogout, isTeacher, onLoginSuccess }
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('access'));
+  const [user, setUser] = useState(null);
   const [userRole, setUserRole] = useState(null);
   const [loadingRole, setLoadingRole] = useState(isLoggedIn);
 
@@ -153,6 +162,7 @@ function App() {
     localStorage.removeItem('access');
     localStorage.removeItem('refresh');
     
+    setUser(null);
     setIsLoggedIn(false);
     setUserRole(null);
     setLoadingRole(false);
@@ -168,7 +178,7 @@ function App() {
     if (isLoggedIn) {
       setLoadingRole(true);
       api.get('users/me/')
-        .then(response => { if (active) setUserRole(response.data.role); })
+        .then(response => { if (active) { setUser(response.data); setUserRole(response.data.role); } })
         .catch(err => {
           if (!active) return;
           console.error("Не удалось получить роль", err);
@@ -203,6 +213,7 @@ function App() {
             <span className="loading loading-spinner loading-lg" />
           </div>
         ) : <AppLayout
+          user={user}
           isLoggedIn={isLoggedIn}
           userRole={userRole}
           onLogout={handleLogout}

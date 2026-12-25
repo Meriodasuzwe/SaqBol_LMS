@@ -271,6 +271,15 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
+# Local Compose only. Never pass Gmail credentials to the development mailbox.
+if DEBUG and os.environ.get('LOCAL_MAILPIT') == '1':
+    EMAIL_HOST = 'mailpit'
+    EMAIL_PORT = 1025
+    EMAIL_USE_TLS = False
+    EMAIL_HOST_USER = EMAIL_HOST_PASSWORD = ''
+    DEFAULT_FROM_EMAIL = 'KazMagistr <noreply@kazmagistr.test>'
+
+
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY')
 STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY')
 STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET')
