@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!manage.py
+!core/
+!analytics/
+!courses/
+!users/
+!quizzes/
+!notifications/
+!bug_reports/
+!assets/
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.log
+**/*.sqlite3
