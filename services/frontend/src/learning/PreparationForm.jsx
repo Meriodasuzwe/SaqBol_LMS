@@ -33,7 +33,7 @@ const copy = {
   },
 };
 
-const goalPath = 'courses/preparation/?goals=1';
+export const goalPath = 'courses/preparation/?goals=1';
 
 export function usePreparation(goals=false) {
   const {i18n} = useTranslation();

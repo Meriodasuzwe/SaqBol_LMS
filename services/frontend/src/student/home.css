@@ -1,0 +1,51 @@
+.student-home {
+  width:min(100%,1000px); margin:clamp(8px,3vh,36px) auto 56px;
+  color:var(--km-ink); font-family:var(--km-font); overflow-wrap:anywhere;
+}
+.sh-intro {display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:30px}
+.sh-intro h1 {font-size:clamp(2rem,4vw,2.8rem);line-height:1.14;letter-spacing:-.035em;font-weight:750}
+.sh-intro p,.sh-loading {color:var(--km-secondary);margin-top:9px}
+.sh-goal {display:inline-flex;align-items:center;gap:12px;min-height:44px;white-space:nowrap;color:var(--km-secondary)}
+.sh-goal b {color:var(--km-ink);font-size:1.35rem;letter-spacing:-.025em}
+.sh-goal:hover b,.sh-goal:hover {color:var(--km-link)}
+.sh-feature {display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(28px,4vw,52px);
+  background:color-mix(in srgb,var(--km-link) 8%,var(--km-sheet));border-radius:26px}
+.sh-feature>div {min-width:0;max-width:65%}
+.sh-feature span {font-weight:650;color:var(--km-link)}
+.sh-feature h2 {font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:720;letter-spacing:-.035em;line-height:1.14;margin:12px 0;text-wrap:balance}
+.sh-feature p {color:var(--km-secondary);line-height:1.5;text-wrap:pretty}
+.sh-feature :is(a,button) {display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:14px;
+  margin-top:28px;min-height:54px;padding:13px 23px;border-radius:14px;color:white;background:var(--km-blue);font-weight:650;cursor:pointer}
+.sh-feature :is(a,button):hover {background:var(--km-hover)}
+.sh-art {width:32%;flex:none}
+.sh-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%;margin-top:18px}
+.sh-links>* {display:flex;gap:17px;align-items:center;min-height:98px;padding:18px 4px;text-align:left;
+  border-bottom:1px solid var(--km-rule);font-size:1.2rem;line-height:1.3;font-weight:650;cursor:pointer}
+.sh-links small {display:block;margin-top:6px;font-size:.94rem;font-weight:400;color:var(--km-secondary)}
+.sh-links svg,.sh-feature a svg {flex:none;color:var(--km-link)}
+.sh-feature a svg {color:inherit}
+.sh-links svg:last-child {margin-left:auto;width:19px;color:var(--km-secondary)}
+.sh-links>*:hover {color:var(--km-link)}
+.sh-progress {margin-top:24px}
+.sh-progress summary,.student-home [role=alert] button {cursor:pointer;color:var(--km-link);font-weight:600;padding:10px 0}
+.student-home [role=alert] {margin-bottom:16px}
+.student-home :is(a,button,summary):focus-visible {outline:3px solid var(--km-link);outline-offset:4px}
+@media(prefers-reduced-motion:no-preference) {
+  .sh-feature svg:last-child,.sh-links svg:last-child {transition:transform .2s ease-out}
+  .sh-feature :is(button,a):hover svg,.sh-links>*:hover svg:last-child {transform:translateX(4px)}
+}
+@media(max-width:700px){
+  .student-home {margin:16px auto 32px}
+  .sh-intro {display:block;margin-bottom:16px}
+  .sh-intro p {font-size:.94rem}
+  .sh-goal {gap:8px;margin-top:5px}
+  .sh-goal b {font-size:1.1rem}
+  .sh-feature {position:relative;padding:24px 20px;border-radius:20px}
+  .sh-feature>div {width:100%;max-width:none}
+  .sh-art {position:absolute;top:8px;right:12px;width:76px}
+  .sh-feature span {display:block;margin-right:68px;min-height:27px;font-size:.92rem}
+  .sh-feature h2 {margin-top:18px}
+  .sh-feature :is(a,button) {width:100%;margin-top:22px;padding-inline:12px}
+  .sh-links {grid-template-columns:1fr;margin-top:8px}
+  .sh-links>* {min-height:76px;font-size:1.08rem;gap:13px}
+}

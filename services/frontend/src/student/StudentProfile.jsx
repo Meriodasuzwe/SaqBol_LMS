@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, BookOpen, Camera, ChevronDown, ChevronRight, Settings } from 'lucide-react';
-import api from '../api';
+import {activeParams, useSection} from './useSection';
 import { getMediaUrl } from '../utils/mediaUrl';
 import { getExamCopy } from '../exams/examCopy';
 import { topicTitle, studyDateFormatter } from '../exams/ExamPrimitives';
@@ -13,24 +13,6 @@ import {usePreparation} from '../learning/PreparationForm';
 import {goalCopy, goalProgress, subjectLabels} from '../learning/preparation';
 import { studentCopy } from './studentCopy';
 import './student.css';
-
-const activeParams = { params: {status: 'active'} };
-
-function useSection(path, options) {
-  const [state, setState] = useState({});
-  const [revision, refresh] = useState(0);
-  useEffect(() => {
-    let live = true;
-    setState({});
-    api.get(path, options).then(({data}) => {
-      if (live) setState({data});
-    }).catch(() => {
-      if (live) setState({error: true});
-    });
-    return () => { live = false; };
-  }, [path, options, revision]);
-  return {...state, retry: () => refresh(n => n + 1)};
-}
 
 function Status({section, copy, c}) {
   return section.error ? <p role="alert">{copy.failed} <button className="study-link" onClick={section.retry}>{c.retry}</button></p>

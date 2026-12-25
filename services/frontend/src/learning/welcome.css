@@ -1,0 +1,77 @@
+.km-welcome {
+  min-height:100dvh; padding:0 22px 40px; color:var(--km-ink); background:var(--km-sheet);
+  font: 400 16px/1.5 var(--km-font); --tint:color-mix(in srgb,var(--km-link) 7%,var(--km-sheet));
+  --border:color-mix(in srgb,var(--km-secondary) 32%,var(--km-sheet));
+}
+.km-welcome header,.km-welcome footer,.kw-progress,.km-welcome dl div {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.km-welcome header {max-width:1160px;margin:auto;height:86px}
+.km-welcome section {max-width:748px;margin:clamp(24px,6vh,76px) auto 0}
+.km-welcome button {cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;font-weight:600;color:var(--km-secondary);transition:background .18s,border-color .18s,color .18s}
+.km-welcome button:hover:not(:disabled) {color:var(--km-link)}
+.km-welcome button:disabled {cursor:default;opacity:.55}
+.km-welcome :is(button,input):focus-visible {outline:3px solid var(--km-link);outline-offset:4px}
+.kw-progress {font-size:14px;font-weight:600;color:var(--km-secondary);margin-bottom:25px;font-variant-numeric:tabular-nums}
+.kw-progress progress {flex:1;width:0;height:6px;appearance:none;border:none;background:var(--km-rule);border-radius:6px;overflow:hidden;color:var(--km-blue)}
+.kw-progress progress::-webkit-progress-bar {background:var(--km-rule)}
+.kw-progress progress::-webkit-progress-value {background:var(--km-blue);border-radius:6px;transition:width .3s}
+.kw-progress progress::-moz-progress-bar {background:var(--km-blue)}
+.km-welcome h1 {font:750 clamp(30px,3.3vw,44px)/1.12 var(--km-font);letter-spacing:-.037em;text-wrap:balance;outline:none}
+.km-welcome p {color:var(--km-secondary);margin:14px 0;text-wrap:pretty}
+.kw-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:34px}
+.km-welcome .kw-grid button {position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:28px;border:1.5px solid var(--border);border-radius:20px;color:inherit;font-weight:400}
+.kw-grid svg {color:#162e5e;margin-bottom:12px}
+.kw-grid strong {font-size:clamp(20px,2.65vw,25px);line-height:1.16;letter-spacing:-.025em;overflow-wrap:anywhere}
+.kw-grid span {color:var(--km-secondary);margin-bottom:12px}
+.kw-grid b {margin-top:auto;font-size:18px;color:var(--km-link)}
+.kw-grid button::after {content:'';position:absolute;top:22px;right:22px;width:22px;height:22px;border:2px solid var(--border);border-radius:50%}
+.kw-grid button[aria-pressed=true]::after {border:7px solid var(--km-blue)}
+.km-welcome button[aria-pressed]:hover {border-color:var(--km-link);background:var(--km-soft)}
+.km-welcome button[aria-pressed=true] {background:var(--tint);border-color:var(--km-link);box-shadow:0 0 0 1px inset var(--km-link)}
+.km-welcome footer {margin-top:30px}
+.km-welcome .kw-primary {margin-left:auto;background:var(--km-blue);color:white;min-width:186px;min-height:54px;border-radius:14px;padding:12px 24px}
+.km-welcome .kw-primary:hover:not(:disabled) {background:var(--km-hover);color:white}
+.km-welcome .kw-primary:disabled {background:var(--km-rule);color:var(--km-secondary);opacity:1}
+.kw-search {margin:28px 0 12px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;border-radius:12px;padding:0 16px;color:var(--km-secondary)}
+.kw-search input {min-width:0;flex:1;height:54px;color:var(--km-ink);background:none}
+.kw-search:focus-within {border-color:var(--km-link)}
+.km-welcome .kw-search input:focus {outline:none}
+.kw-list {max-height:min(40vh,340px);overflow:auto;padding:5px;scrollbar-color:var(--border) transparent}
+.km-welcome .kw-list button {width:100%;display:grid;grid-template-columns:auto 1fr auto;text-align:left;padding:13px 12px;gap:4px 14px;border:1px solid transparent;border-radius:12px;color:inherit}
+.kw-list b,.kw-success {color:var(--km-link)}
+.kw-list small {color:var(--km-secondary);font-weight:500}
+.kw-languages button::after {top:calc(50% - 11px)}
+.kw-score {font-size:24px;font-variant-numeric:tabular-nums;color:var(--km-secondary);margin:28px 0 8px}
+.kw-score strong {font-size:68px;color:var(--km-link);letter-spacing:-.035em;line-height:1.15}
+.km-welcome input[type=range] {width:100%;height:32px;accent-color:var(--km-blue);cursor:pointer}
+.kw-presets {display:flex;gap:12px;margin:8px 0 25px}
+.kw-presets button {border:1px solid var(--border);border-radius:12px;min-width:72px}
+.km-welcome .kw-later {color:var(--km-link);text-align:left}
+.kw-success {margin-bottom:18px}
+.km-welcome dl {margin-top:28px}
+.km-welcome dl div {border-bottom:1px solid var(--km-rule);padding:18px 0}
+.km-welcome dt {color:var(--km-secondary)}
+.km-welcome dd {text-align:right;font-weight:650}
+.km-welcome [role=alert] {font-weight:650;color:var(--color-error)}
+@media(prefers-reduced-motion:no-preference){
+  .kw-stage {animation:kw-in .32s cubic-bezier(.16,1,.3,1)}
+  @keyframes kw-in {from{opacity:.6;transform:translateY(8px)}}
+}
+@media(max-width:720px){
+  .km-welcome {padding-inline:18px}
+  .km-welcome header {height:68px}
+  .kw-progress {margin-bottom:18px}
+  .kw-grid {grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .km-welcome .kw-grid button {padding:20px;gap:6px;border-radius:16px}
+  .kw-grid svg {width:68px;height:46px;margin-bottom:4px}
+  .kw-grid span {margin-bottom:2px;font-size:15px}
+  .kw-grid b {font-size:16px}
+  .kw-grid strong {font-size:19px}
+  .kw-languages strong {padding-right:32px}
+  .km-welcome .kw-list button {overflow-wrap:anywhere}
+  .kw-list small {grid-column:2}
+  .km-welcome .kw-list button {grid-template-columns:auto 1fr}
+  .km-welcome footer {margin-top:20px}
+  .km-welcome .kw-primary {min-width:0;flex:1;padding-inline:14px}
+  .km-welcome dl div {display:block;padding:12px 0}
+  .km-welcome dd {text-align:left}
+}

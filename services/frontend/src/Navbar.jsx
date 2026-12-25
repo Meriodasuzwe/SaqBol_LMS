@@ -5,7 +5,7 @@ import api from './api';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import {
-    BookOpen, User, LogOut, ChevronDown,
+    House, BookOpen, User, LogOut, ChevronDown,
     Sun, Moon, X, Settings,
     BarChart2, ShieldCheck, ClipboardList
 } from 'lucide-react';
@@ -19,6 +19,7 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
     const location  = useLocation();
 
     const { t, i18n } = useTranslation();
+    const home = ({kk:'Басты бет', ru:'Главная', en:'Home'})[i18n.language?.split('-')[0]] || 'Главная';
     const learning = t('nav.study');
     const [theme, setTheme]           = useState(localStorage.getItem('theme') || 'light');
     const [user, setUser]             = useState(null);
@@ -113,7 +114,9 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
 
     if (/^\/exams\/attempts\/[^/]+\/?$/.test(location.pathname)) return null;
 
-    const mobileItems = [{ to: '/exams', icon: <ClipboardList size={15} />, label: t('nav.exams') }, ...dropItems];
+    const mobileItems = [
+        ...(userRole === 'student' ? [{ to:'/', icon:<House size={15}/>, label:home }] : []),
+        { to: '/exams', icon: <ClipboardList size={15} />, label: t('nav.exams') }, ...dropItems];
 
     return (
         <>
@@ -130,6 +133,7 @@ function Navbar({ isLoggedIn, userRole, onLogout }) {
 
                     {isLoggedIn && (
                         <nav className="km-nav hidden lg:flex" aria-label={t('nav.menu')}>
+                            {userRole === 'student' && <NavLink to="/">{home}</NavLink>}
                             <NavLink to="/courses">{learning}</NavLink>
                             <NavLink to="/exams">{t('nav.exams')}</NavLink>
                         </nav>
