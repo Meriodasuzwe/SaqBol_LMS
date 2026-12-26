@@ -66,6 +66,8 @@ DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql', 'NAME': 'saq
     assert connection.settings_dict['HOST'] == 'idempotency-db'
     assert connection.settings_dict['NAME'] == 'saqbol_idempotency_test'
     call_command('migrate', interactive=False, verbosity=0)
+    # Initialize middleware metrics once, as WSGI does before serving concurrent requests.
+    assert APIClient().get('/health/').status_code == 200
     call_command('makemigrations', 'quizzes', check=True, dry_run=True, verbosity=0)
     User = get_user_model()
     teacher = User.objects.create_user(username='synthetic_concurrent_teacher', role='teacher')
