@@ -210,3 +210,79 @@ def test_receipt_failure_rolls_back_created_question_and_retry_succeeds(client,b
         with pytest.raises(RuntimeError):client.post(URL,body,format='json',HTTP_IDEMPOTENCY_KEY=key)
     assert BankQuestion.objects.count()==BankCreateReceipt.objects.count()==0
     assert client.post(URL,body,format='json',HTTP_IDEMPOTENCY_KEY=key).status_code==201
+
+
+def test_shared_passage_privacy_review_and_profile_isolation(client, author, body):
+    from quizzes.exam_bank_selection import readiness
+    from quizzes.common_subjects import TOPICS
+    from collections import Counter
+
+    quotas = Counter()
+    for rule in TOPICS:
+        quotas.update(rule.get('quotas', {}))
+    assert quotas == {'A': 9, 'B': 12, 'C': 9}
+    materials = URL + 'materials/'
+    source = dict(title='Passage', topic_code='EN-READ', language='en', passage='Line 1\n  Line 2')
+    created = client.post(materials, source, format='json')
+    assert created.status_code == 201, created.data
+    material = created.json()['id']
+    path = materials + material + '/'
+    assert client.get(path).json()['passage'] == source['passage']
+    body.update(subject='english', language='en', exam_topic_code='EN-READ', difficulty='')
+    assert client.post(URL, body, format='json').status_code == 400
+    body.update(material_id=material)
+    key = str(uuid4())
+    for expected in (201, 200):
+        saved = client.post(URL, body, format='json', HTTP_IDEMPOTENCY_KEY=key)
+        assert saved.status_code == expected, saved.data
+    assert saved.json()['topic'] == 'Reading'
+    assert client.post(URL, dict(body, text='Second'), format='json').status_code == 201
+    assert client.get(URL, {'material_id': material}).json()['count'] == 2
+    assert client.get(materials, {'topic_code':'EN-READ','language':'en'}).json()[0]['count'] == 2
+    for change in [dict(language='ru'), dict(usage='both'), dict(exam_topic_code='EN-LISTEN'),
+                   dict(exam_topic_code='EN-GRAM'), dict(subject='first_subject', language='kk')]:
+        assert client.post(URL, {**body, **change}, format='json').status_code == 400
+    for role in ['student', 'teacher']:
+        client.force_authenticate(get_user_model().objects.create_user(username='other_'+role, role=role))
+        assert client.get(path).status_code in (403, 404)
+        assert client.post(URL, body, format='json').status_code in (400, 403)
+    client.force_authenticate(get_user_model().objects.create_user(username='reviewer', role='admin'))
+    action = dict(revision=1, action='approve')
+    review = URL + str(saved.json()['id']) + '/exam-review/'
+    assert client.post(review, action, format='json').status_code == 200
+    body.update(subject='readiness', language='kk', exam_topic_code='TGO-01', material_id=None, difficulty='A')
+    assert client.post(URL, body, format='json').status_code == 400
+    body['choices'].extend(dict(id=str(uuid4()), text=str(i), is_correct=False) for i in (3, 4))
+    assert client.post(URL, dict(body, difficulty='C'), format='json').status_code == 400
+    before = readiness('kk')
+    saved = client.post(URL, body, format='json')
+    assert saved.status_code == 201
+    assert client.post(URL + str(saved.json()['id']) + '/exam-review/', action, format='json').status_code == 200
+    assert readiness('kk') == before
+    body['choices'][1]['is_correct'] = True
+    assert client.post(URL, body, format='json').status_code == 400
+
+
+def test_shared_audio_and_grammar(client, body):
+    import io
+    import wave
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as audio:
+        audio.setparams((1, 2, 8000, 0, 'NONE', ''))
+        audio.writeframes(bytes(16000))
+    materials = URL + 'materials/'
+    source = dict(title='Conversation', topic_code='EN-LISTEN', language='en')
+    bad = client.post(materials, dict(source, audio=SimpleUploadedFile('bad.mp3', b'oops')))
+    assert bad.status_code == 400
+    saved = client.post(materials, dict(source, audio=SimpleUploadedFile('ok.wav', buffer.getvalue())))
+    assert saved.status_code == 201, saved.data
+    key = saved.json()['id']
+    assert client.get(materials + key + '/').content == buffer.getvalue()
+    body.update(subject='english', language='en', exam_topic_code='EN-GRAM')
+    assert client.post(URL, body, format='json').status_code == 201
+    for text in ('One', 'Two'):
+        question = dict(body, material_id=key, exam_topic_code='EN-LISTEN', text=text)
+        assert client.post(URL, question, format='json').status_code == 201
+    assert client.get(URL, {'material_id': key}).json()['count'] == 2

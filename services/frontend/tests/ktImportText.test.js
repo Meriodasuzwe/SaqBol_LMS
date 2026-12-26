@@ -35,11 +35,11 @@ const primitives = loadJsx('ExamPrimitives');
 const navigation = loadJsx('ExamNavigation', { './examSession': examSession });
 const renderText = text => renderToStaticMarkup(React.createElement(primitives.ExamText, { text }));
 
-function renderAttempt(question, { mode = 'active', responseType = 'single' } = {}) {
+function renderAttempt(question, { mode = 'active', responseType = 'single', materials = {} } = {}) {
   const sections = [{ id: 'first_subject', title: 'Алгоритмы', response_type: responseType, questions: [question] }];
   const session = {
     attempt: {
-      id: 'synthetic-attempt', status: mode === 'review' ? 'completed' : 'active', sections,
+      id: 'synthetic-attempt', status: mode === 'review' ? 'completed' : 'active', sections, materials,
       configuration: { title: 'Синтетический вариант', program: { code: 'M094' }, format: 'profile' },
     },
     answers: { [question.id]: [question.choices[0].id] }, flaggedQuestionIds: [], lastQuestionBySection: {},
@@ -53,10 +53,11 @@ function renderAttempt(question, { mode = 'active', responseType = 'single' } = 
       // second state slot (viewData) with the completed review API response.
       const isViewData = stateIndex++ === 1 && mode === 'review';
       if (isViewData) assert.equal(initial, null, 'Review state slot changed; update the fixture');
-      return React.useState(isViewData ? { sections } : initial);
+      return React.useState(isViewData ? { sections, materials } : initial);
     },
   };
   const { default: ExamAttempt } = loadJsx('ExamAttempt', {
+    '../Listening': {Player: ({path}) => React.createElement('audio', {src:path})}, '../quizRecording': {listeningCopy: () => ({})},
     react,
     'react-router-dom': {
       Link: ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children),
@@ -164,4 +165,16 @@ test('topic titles respect the interface language and missing translations', () 
     assert.equal(primitives.topicTitle(topic, 'kk'), 'Графтар');
     assert.equal(primitives.topicTitle(topic, 'ru'), 'Графы');
     assert.equal(primitives.topicTitle({title:'Legacy'}, 'kk'), 'Legacy');
+});
+
+test('active and review screens use only the current shared passage or recording', () => {
+  const materials = {one:{audio:true}, two:{passage:'Passage <b>text</b>'}};
+  for (const mode of ['active', 'review']) {
+    const audio = renderAttempt({...question, material_id:'one'}, {mode, materials});
+    assert.ok(audio.includes('exams/attempts/synthetic-attempt/audio/one/'));
+    assert.ok(!audio.includes('Passage'));
+    const text = renderAttempt({...question, material_id:'two'}, {mode, materials});
+    assert.ok(text.includes('Passage &lt;b&gt;text&lt;/b&gt;'));
+    assert.ok(!text.includes('<audio'));
+  }
 });

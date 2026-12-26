@@ -349,3 +349,46 @@ def test_course_cover_admin_form():
     unchanged = form_class(data={}, instance=existing)
     assert unchanged.is_valid()
     assert unchanged.cleaned_data['cover_image'].name == existing.cover_image.name
+
+
+def test_shared_courses_in_library_not_preparation_programmes(django_user_model):
+    from rest_framework.test import APIClient
+    from courses.models import Category
+
+    load()
+    call_command('load_common_subjects', '--dry-run')
+    assert not Program.objects.filter(code='COMMON').exists()
+    for _ in range(2):
+        call_command('load_common_subjects')
+    client = APIClient()
+    teacher = django_user_model.objects.create_user(username='shared_author', role='teacher')
+    learner = django_user_model.objects.create_user(username='shared_learner', role='student')
+    client.force_authenticate(teacher)
+    rows = client.get('/courses/study-catalog/').json()
+    common = [r for r in rows if r['program']['code'] == 'COMMON']
+    assert [r['subject']['code'] for r in common] == ['TGO', 'ENGLISH']
+    assert not Course.objects.exists()
+    data = dict(title='Listening', description='Example', program_subject=common[1]['id'])
+    assert client.post('/courses/', data, format='json').status_code == 400
+    data['language'] = 'kk'
+    created = client.post('/courses/', data, format='json')
+    assert created.status_code == 201
+    assert created.json()['study_subject']['title_kk'] == 'Ағылшын тілі'
+    client.force_authenticate(learner)
+    assert client.post('/courses/', data, format='json').status_code == 400
+    assert client.get('/courses/').json() == []
+    Course.objects.filter(pk=created.json()['id']).update(status='published')
+    assert client.get('/courses/').json()[0]['study_subject']['code'] == 'ENGLISH'
+    assert Category.objects.count() == 1
+    assert {r['program']['code'] for r in client.get('/courses/learning/').json()} == {'M094'}
+    assert [p['code'] for p in client.get('/courses/preparation/').json()['programs']] == ['M094']
+    assert client.put('/courses/preparation/', dict(program_code='COMMON', language='kk'),
+                      format='json').status_code == 400
+
+
+def test_shared_subject_conflict_does_not_overwrite_existing_material():
+    Subject.objects.create(code='ENGLISH', title='Existing')
+    with pytest.raises(CommandError):
+        call_command('load_common_subjects')
+    assert not Program.objects.filter(code='COMMON').exists()
+    assert list(Subject.objects.values_list('title', flat=True)) == ['Existing']

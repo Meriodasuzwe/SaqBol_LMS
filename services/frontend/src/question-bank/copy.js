@@ -15,3 +15,31 @@ Object.assign(ru,{notice:'Сохраните вопрос в банк и под�
 Object.assign(kk,{notice:'Сұрақты банкке сақтап, тексеруді растаңыз. Тексерілген сұрақтар банк қолданылатын жаңа сынақтарға іріктелуі мүмкін.',statusUnknown:'Күй расталмады',examClassification:'Сынақ тақырыбы',classificationHelp:'M094 спецификациясындағы тақырыпты таңдаңыз. Сұрақ банктің осы бөліміне сақталады.',specTopic:'Спецификация тақырыбы',chooseSpecTopic:'Тақырыпты таңдаңыз',chooseTopicHelp:'Тақырып сұрақтың іріктеудегі орнын анықтайды.',legacyTopic:'Бұрынғы тақырып әлі сәйкестендірілмеген:',level:'Деңгей',chooseLevel:'Деңгейді таңдаңыз',levelA:'A — жеңіл',levelB:'B — орташа',levelC:'C — күрделі',autoLevel:'Тақырып бойынша анықталды: спецификацияда оған бір деңгей берілген.',levelHelp:'Спецификация бойынша іріктеу үшін қажет. Сынақта деңгей көрсетілмейді.',reviewTitle:'Іріктеу алдындағы тексеру',approved:'Тексерілген',needsReview:'Тексеру қажет',unsavedStatus:'Өзгерістер бар',reviewHelp:'Тақырып, деңгей және дұрыс жауаптар тексерілгенін растаңыз. Кез келген өзгеріс қайта тексеруді қажет етеді.',teacherReviewHelp:'Сұрақты сақтаңыз. Әкімші іріктеуге дейін тақырыпты, деңгейді және жауаптарды тексереді.',approvedHelp:'Банктен жаңа сынақтарға іріктелуі мүмкін. Басталған талпыныстар өзгермейді.',approve:'Тексеруді растау',withdraw:'Іріктеуден алып тастау',reviewing:'Күйі тексерілуде…',reviewed:'Тексеру расталды. Сұрақ банктен іріктеуге қолжетімді.',withdrawn:'Сұрақ іріктеуден алынды. Сақталған талпыныстар өзгермеді.',classifyFirst:'Тақырып пен деңгейді таңдап, сұрақты сақтаңыз.',saveFirst:'Алдымен сұрақты сақтап, содан кейін тексеруді растаңыз.',refreshStatus:'Күйін жаңарту',statusRefreshed:'Сұрақтың өзекті нұсқасы алынды.',reviewConflict:'Әрекет расталмады. Өзекті нұсқа алынды: қайталау алдында сұрақты тексеріңіз.',reviewUncertain:'Серверден күй алынбады. Өзгерістер алдында күйді жаңартыңыз.',save:'Сұрақты сақтау',saved:'Сұрақ банкке сақталды.'});
 Object.assign(en,{notice:'Save a question and confirm its review. Reviewed questions may be selected for new bank-backed mock exams.',statusUnknown:'Status unconfirmed',examClassification:'Mock exam topic',classificationHelp:'Choose an M094 specification topic. The question will be saved in that section of the bank.',specTopic:'Specification topic',chooseSpecTopic:'Choose a topic',chooseTopicHelp:'The topic determines which part of the selection this question can fill.',legacyTopic:'The previous topic is not yet mapped:',level:'Difficulty',chooseLevel:'Choose a difficulty',levelA:'A — easy',levelB:'B — medium',levelC:'C — difficult',autoLevel:'Set from the topic: the specification assigns a single difficulty.',levelHelp:'Used for selection quotas. Learners do not see it in the exam.',reviewTitle:'Review before selection',approved:'Reviewed',needsReview:'Needs review',unsavedStatus:'Unsaved changes',reviewHelp:'Confirm that the topic, difficulty and answer key were checked. Any edit requires another review.',teacherReviewHelp:'Save the question. An administrator checks the topic, difficulty and answers before selection.',approvedHelp:'Eligible for new bank-backed mock exams. Existing attempts stay unchanged.',approve:'Confirm review',withdraw:'Remove from selection',reviewing:'Checking status…',reviewed:'Review confirmed. The question is eligible for bank selection.',withdrawn:'Removed from selection. Saved attempts stay unchanged.',classifyFirst:'Choose the topic and difficulty, then save the question.',saveFirst:'Save the question before confirming its review.',refreshStatus:'Refresh status',statusRefreshed:'Loaded the current question version.',reviewConflict:'The action was not confirmed. Loaded the current version; review it before retrying.',reviewUncertain:'Could not retrieve server status. Refresh it before making changes.',save:'Save question',saved:'Question saved in the bank.'});
 export const bankCopy = language => language?.startsWith('kk') ? kk : language?.startsWith('en') ? en : ru;
+
+Object.assign(ru, {
+ subject:'Предмет', readiness:'ТГО', english:'Английский язык', material:'Общий материал',
+ newMaterial:'Создать материал', attach:'Сохранить и прикрепить', materialTitle:'Название для поиска',
+ passage:'Текст для чтения', optional:'Без общего текста', pick:'Выберите материал',
+ materialHint:'Сохраните материал один раз и выбирайте его для следующих вопросов. Он останется в банке, даже если вопрос не сохранён.',
+ tgoHint:'Выберите тему ТГО. В вопросе должно быть 4 или 5 вариантов и один правильный ответ.',
+ englishHint:'Выберите раздел. Для Listening нужна запись, для Reading — общий текст.',
+ nextGroup:'Добавить вопрос к этому материалу', materialError:'Не удалось загрузить материал.',
+});
+Object.assign(kk, {
+ subject:'Пән', readiness:'Оқуға дайындығын анықтау тесті', english:'Ағылшын тілі', material:'Ортақ материал',
+ newMaterial:'Материал жасау', attach:'Сақтау және тіркеу', materialTitle:'Іздеуге арналған атау',
+ passage:'Оқылым мәтіні', optional:'Ортақ мәтінсіз', pick:'Материалды таңдаңыз',
+ materialHint:'Материалды бір рет сақтап, келесі сұрақтарда таңдаңыз. Сұрақ сақталмаса да материал банкте қалады.',
+ tgoHint:'Тақырыпты таңдаңыз. 4 немесе 5 жауап нұсқасы, бір дұрыс жауап болуы керек.',
+ englishHint:'Бөлімді таңдаңыз. Listening үшін аудио, Reading үшін ортақ мәтін қажет.',
+ nextGroup:'Осы материалға сұрақ қосу', materialError:'Материал жүктелмеді.',
+});
+Object.assign(en, {
+ subject:'Subject', readiness:'Learning readiness (TGO)', english:'English', material:'Shared material',
+ newMaterial:'Create material', attach:'Save and attach', materialTitle:'Searchable title',
+ passage:'Reading passage', optional:'No shared passage', pick:'Choose material',
+ materialHint:'Save once and reuse for additional questions. The material stays in the bank even if the question is discarded.',
+ tgoHint:'Choose a topic. Provide 4 or 5 options with one correct answer.',
+ englishHint:'Listening requires audio and Reading requires a passage.',
+ nextGroup:'Add another question to this material', materialError:'Could not load material.',
+});

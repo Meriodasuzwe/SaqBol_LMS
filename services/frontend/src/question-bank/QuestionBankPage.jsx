@@ -1,13 +1,14 @@
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {ImagePlus,Plus,ArrowLeft,Trash2,FileSpreadsheet,FileText,ListChecks,LibraryBig,ChartNoAxesColumn,FilePenLine} from 'lucide-react';
+import BankMaterial from './BankMaterial';
 import BankModeration from './BankModeration';
 import {moderationCopy} from './moderationCopy';
 import api from '../api';
 import {ExamText} from '../exams/ExamPrimitives';
 import {bankCopy} from './copy';
-import {newDraft,followingDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
+import {switchSubject,nextInGroup,newDraft,followingDraft,newChoice,selectCorrect,payload,validDraft,restoreDraft,storeDraft,creationRequest,browserDraftStorage,browserSessionStorage,examTopic,chooseExamTopic,classifiedForExam} from './draft';
 import {reviewQuestion} from './reviewQuestion';
 import BankReadiness from './BankReadiness';
 import BankExcelImport from './BankExcelImport';
@@ -40,6 +41,7 @@ export default function QuestionBankPage({apiClient=api}) {
  const [filters,setFilters]=useState(emptyFilters),[page,setPage]=useState(1),[reload,setReload]=useState(0);
  const [topics,setTopics]=useState({}),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [examTopics,setExamTopics]=useState([]),[canReview,setCanReview]=useState(false),[reviewState,setReviewState]=useState('idle');
+ const profileTopics=useMemo(()=>examTopics.filter(rule=>['first_subject','second_subject'].includes(rule.subject)),[examTopics]);
  const heading=useRef(null),inflight=useRef(false);
  const [pendingCreate,setPendingCreate]=useState(null);
  const [storageKey,setStorageKey]=useState(null);
@@ -53,7 +55,8 @@ export default function QuestionBankPage({apiClient=api}) {
    const key='saqbol.bank.draft.'+r.data.author_id;
    const restored=restoreDraft(browserDraftStorage,key)||restoreDraft(browserSessionStorage,key);
    setTopics(r.data.topics);
-   setExamTopics(r.data.exam_blueprint?.topics||[]);
+   const profile=r.data.exam_blueprint?.topics||[];
+   setExamTopics([...profile,...(r.data.common_topics||[])]);
    setCanReview(r.data.can_review_exam_bank===true);
    if(restored){setDraft(restored);setPendingCreate(restored._pendingCreate||null);setDirty(true);setMessage(restored._pendingCreate?.savedId?'':c.restored)}
    // Direct links must never cover a restored question or bypass moderation access.
@@ -107,7 +110,7 @@ export default function QuestionBankPage({apiClient=api}) {
  useEffect(()=>{
   if(pendingCreate||saving)return;
   const rule=examTopic(draft,examTopics);
-  if(rule&&Object.keys(rule.quotas).length===1){
+  if(rule?.quotas&&Object.keys(rule.quotas).length===1){
    const level=Object.keys(rule.quotas)[0];
    if(draft.difficulty!==level){setDraft(d=>({...d,difficulty:level}));setDirty(true)}
   }
@@ -205,6 +208,7 @@ export default function QuestionBankPage({apiClient=api}) {
   finally{inflight.current=false;if(!uncertain){setSaving(false);setReviewState('idle')}}
  };
  const selectedTopic=examTopic(draft,examTopics),examUsage=draft.usage!=='training';
+ const common=['english','readiness'].includes(draft.subject);
  const classificationReady=classifiedForExam(draft,examTopics);
  const approved=draft.exam_status==='approved'&&!dirty;
  const blocked=!storageKey||saving||!!pendingCreate;
@@ -272,7 +276,7 @@ export default function QuestionBankPage({apiClient=api}) {
       if(!dirty&&items.some(item=>item.id===draft.id)){setDraft(newDraft());setMessage('');setError('')}
       setPage(1);setReload(n=>n+1);
      }}/>}
-   {canReview&&view==='coverage'&&<BankReadiness apiClient={apiClient} topics={examTopics} uiLanguage={language}
+   {canReview&&view==='coverage'&&<BankReadiness apiClient={apiClient} topics={profileTopics} uiLanguage={language}
      revision={reload} addDisabled={blocked} onAddQuestion={(quota,lang)=>{
       if(startForQuota(quota,lang))showPanel('editor',document.activeElement);
      }}/>}
@@ -285,27 +289,32 @@ export default function QuestionBankPage({apiClient=api}) {
     <h1 ref={heading} tabIndex={-1}>{draft.id?c.edit:c.new}</h1><p className="qb-help">{c.required}</p>
     <form onSubmit={save}>
      <fieldset disabled={!storageKey||saving||!!pendingCreate} className="qb-fields">
-      <div className="qb-pair"><label><span>{c.subject} *</span><select value={draft.subject} onChange={e=>change({subject:e.target.value,topic:'',exam_topic_code:'',difficulty:'',choices:draft.choices.map(o=>({...o,is_correct:false}))})}><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option></select></label>
-      <label><span>{c.language} *</span><select value={draft.language} onChange={e=>change({language:e.target.value})}><option value="kk">Қазақша</option><option value="ru">Русский</option></select></label></div>
-      <label><span>{c.usage} *</span><select disabled={hasImage(draft)||!!draft._shot} value={draft.usage} onChange={e=>change({usage:e.target.value,...(e.target.value==='training'?{exam_topic_code:'',difficulty:''}:{})})}>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
+      <div className="qb-pair"><label><span>{c.subject} *</span><select value={draft.subject} onChange={e=>change(switchSubject(draft,e.target.value))}><option value="first_subject">{c.first}</option><option value="second_subject">{c.second}</option>
+       {!draft._shot && <><option value="readiness">{c.readiness}</option><option value="english">{c.english}</option></>}</select></label>
+      <label><span>{c.language} *</span><select disabled={draft.subject==='english'} value={draft.language} onChange={e=>change({language:e.target.value,material_id:null})}>
+       {draft.subject==='english'?<option value="en">English</option>:<><option value="kk">Қазақша</option><option value="ru">Русский</option></>}
+      </select></label></div>
+      <label><span>{c.usage} *</span><select disabled={common||hasImage(draft)||!!draft._shot} value={draft.usage} onChange={e=>change({usage:e.target.value,...(e.target.value==='training'?{exam_topic_code:'',difficulty:''}:{})})}>{['exam','training','both'].map(v=><option key={v} value={v}>{c[v]}</option>)}</select></label>
       {examUsage?<fieldset className="qb-classification"><legend>{c.examClassification}</legend>
-       <p className="qb-help">{c.classificationHelp}</p>
-       <label><span>{c.specTopic} *</span><select required value={selectedTopic?.code||''} onChange={e=>change(chooseExamTopic(draft,e.target.value,examTopics))} aria-describedby="exam-topic-help"><option value="">{c.chooseSpecTopic}</option>{examTopics.filter(rule=>rule.subject===draft.subject).map(rule=><option key={rule.code} value={rule.code}>{rule.title}</option>)}</select></label>
+       <p className="qb-help">{common?(draft.subject==='english'?c.englishHint:c.tgoHint):c.classificationHelp}</p>
+       <label><span>{common?c.topic:c.specTopic} *</span><select required value={selectedTopic?.code||''} onChange={e=>change(chooseExamTopic(draft,e.target.value,examTopics))} aria-describedby="exam-topic-help"><option value="">{c.chooseSpecTopic}</option>{examTopics.filter(rule=>rule.subject===draft.subject).map(rule=><option key={rule.code} value={rule.code}>{rule.title}</option>)}</select></label>
        <p id="exam-topic-help" className="qb-help">{selectedTopic?selectedTopic.title:draft.topic?c.legacyTopic+' '+draft.topic:c.chooseTopicHelp}</p>
-       {selectedTopic&&<div className="qb-level">
+       {selectedTopic?.quotas&&<div className="qb-level">
         {Object.keys(selectedTopic.quotas).length===1?<p><strong>{c.level}: {c['level'+Object.keys(selectedTopic.quotas)[0]]}</strong><span className="qb-help">{c.autoLevel}</span></p>:<label><span>{c.level} *</span><select required value={draft.difficulty||''} onChange={e=>change({difficulty:e.target.value})}><option value="">{c.chooseLevel}</option>{Object.keys(selectedTopic.quotas).map(level=><option key={level} value={level}>{c['level'+level]}</option>)}</select></label>}
         <p className="qb-help">{c.levelHelp}</p>
        </div>}
       </fieldset>:<><label><span>{c.topic} *</span><input required maxLength={255} value={draft.topic} list="bank-topics" onChange={e=>change({topic:e.target.value})} placeholder={c.selectTopic} aria-describedby="topic-help"/><small id="topic-help">{c.topicHint}</small></label><datalist id="bank-topics">{(topics[draft.subject]||[]).map(t=><option key={t} value={t}/>)}</datalist></>}
+      {selectedTopic?.material && <BankMaterial key={selectedTopic.code+draft.language}
+        client={apiClient} draft={draft} rule={selectedTopic} change={change} c={c} reload={reload}/>}
       <label><span>{c.text} *</span><textarea required rows={7} maxLength={50000} value={draft.text} onChange={e=>change({text:e.target.value})}/></label>
       <ImageEditor item={draft} change={change} setBusy={setSaving}/>
-      <fieldset className="qb-options"><legend>{c.options} *</legend><p className="qb-help">{draft.subject==='first_subject'?c.single:c.multiple}</p>
+      <fieldset className="qb-options"><legend>{c.options} *</legend><p className="qb-help">{draft.subject!=='second_subject'?c.single:c.multiple}</p>
       {draft.choices.map((option,index)=><div key={option.id} className={'qb-option'+(option.is_correct?' is-correct':'')}>
-       <label className="qb-correct"><input type={draft.subject==='first_subject'?'radio':'checkbox'} name="correct" checked={option.is_correct} onChange={e=>{setDraft(selectCorrect(draft,option.id,e.target.checked));setDirty(true);setMessage('');setError('')}} aria-label={c.correct+' '+String.fromCharCode(65+index)}/><span aria-hidden="true">{String.fromCharCode(65+index)}</span></label>
+       <label className="qb-correct"><input type={draft.subject!=='second_subject'?'radio':'checkbox'} name="correct" checked={option.is_correct} onChange={e=>{setDraft(selectCorrect(draft,option.id,e.target.checked));setDirty(true);setMessage('');setError('')}} aria-label={c.correct+' '+String.fromCharCode(65+index)}/><span aria-hidden="true">{String.fromCharCode(65+index)}</span></label>
        <label className="qb-option-input"><span className="sr-only">{c.option} {String.fromCharCode(65+index)}</span><textarea required maxLength={255} rows={2} value={option.text} onChange={e=>change({choices:draft.choices.map(o=>o.id===option.id?{...o,text:e.target.value}:o)})}/></label>
        <button type="button" className="btn btn-ghost btn-square btn-sm" disabled={draft.choices.length<=2} aria-label={c.remove+' '+String.fromCharCode(65+index)} onClick={()=>change({choices:draft.choices.filter(o=>o.id!==option.id)})}><Trash2 size={17}/></button>
       </div>)}
-      <button type="button" className="btn btn-ghost btn-sm" disabled={draft.choices.length>=8} onClick={()=>change({choices:[...draft.choices,newChoice()]})}><Plus size={16}/>{c.add}</button></fieldset>
+      <button type="button" className="btn btn-ghost btn-sm" disabled={draft.choices.length>=(draft.subject==='readiness'?5:8)} onClick={()=>change({choices:[...draft.choices,newChoice()]})}><Plus size={16}/>{c.add}</button></fieldset>
       <label><span>{c.explanation}</span><textarea rows={4} maxLength={50000} value={draft.explanation} onChange={e=>change({explanation:e.target.value})}/><small>{c.explainHint}</small></label>
      </fieldset>
      {queueRetry?!saving&&<p className="qb-error" role="alert">{shots.done} {storageProblem&&shots.storage}</p>
@@ -322,6 +331,9 @@ export default function QuestionBankPage({apiClient=api}) {
       {queueRetry&&!saving&&<button type="button" className="btn btn-outline" onClick={skipQueueUpdate}>{shots.skipQueue}</button>}
       <span role="status">{message||(dirty&&!queueRetry?c.dirty:'')}</span></div>
     </form>
+    {draft.id && draft.material_id && !dirty && !blocked && <button className="btn btn-outline" type="button"
+      onClick={()=>{setDraft(nextInGroup(draft));setDirty(true);setMessage('');setError('');heading.current?.focus();}}>
+      <Plus size={16}/>{c.nextGroup}</button>}
     {examUsage&&!queueRetry&&<section className="qb-review" aria-labelledby="exam-review-title">
      <div className="qb-review-heading"><h3 id="exam-review-title">{c.reviewTitle}</h3><span className={'qb-status'+(approved?' is-approved':'')}>{reviewState==='uncertain'?c.statusUnknown:reviewState==='working'?c.reviewing:dirty?c.unsavedStatus:approved?c.approved:c.needsReview}</span></div>
      <p className="qb-help">{reviewState==='uncertain'?c.reviewUncertain:approved?c.approvedHelp:canReview?c.reviewHelp:c.teacherReviewHelp}</p>

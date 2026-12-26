@@ -93,7 +93,7 @@ class PreparationView(APIView):
 
     @staticmethod
     def programs():
-        return Program.objects.filter(subject_links__isnull=False).distinct()
+        return Program.objects.filter(subject_links__isnull=False).exclude(code=Program.COMMON).distinct()
 
     @staticmethod
     def grants():
@@ -193,7 +193,8 @@ class LearningView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        rows = StudyCatalogView.catalog()
+        # Shared courses are discoverable across programmes in the library.
+        rows = [row for row in StudyCatalogView.catalog() if row['program']['code'] != Program.COMMON]
         by_link = {row['id']: row for row in rows}
         for row in rows:
             row['courses'] = []
@@ -226,7 +227,7 @@ class CourseListView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        queryset = Course.objects.filter(status='published')
+        queryset = Course.objects.filter(status='published').select_related('program_subject__subject')
         
         search_query = self.request.query_params.get('search', None)
         category_id = self.request.query_params.get('category', None)

@@ -69,7 +69,9 @@ class Result(models.Model):
     # Набранные баллы в процентах
     score = models.FloatField()
     # Preserve the policy and raw points even if live quiz content/mode changes.
-    scoring_mode = models.CharField(max_length=20, choices=Quiz.Mode.choices,
+    SCIENTIFIC = 'kt_scientific'
+    scoring_mode = models.CharField(max_length=20, choices=[
+        *Quiz.Mode.choices, (SCIENTIFIC, 'Научно-педагогический пробник КТ')],
                                    default=Quiz.Mode.TRAINING, editable=False)
     scoring_details = models.JSONField(null=True, blank=True, editable=False)
     # Дата и время завершения теста с автоматической установкой при создании записи verbose_name для админки
@@ -150,6 +152,26 @@ class QuestionImage(models.Model):
     content = models.BinaryField()
 
 
+class ExamRecording(models.Model):
+    """One immutable audio snapshot per distinct recording across all attempts."""
+    digest = models.CharField(max_length=64, primary_key=True)
+    audio = models.BinaryField()
+    content_type = models.CharField(max_length=32)
+
+
+class BankMaterial(models.Model):
+    # Immutable source shared by questions. Replacing it requires an explicit question edit.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    title = models.CharField(max_length=150)
+    language = models.CharField(max_length=2)
+    topic_code = models.CharField(max_length=10)
+    passage = models.TextField(blank=True)
+    audio = models.BinaryField(null=True)
+    content_type = models.CharField(max_length=32, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class BankQuestion(models.Model):
     """Author-owned draft, independent of course quizzes and exam snapshots."""
     image = models.ForeignKey(QuestionImage, null=True, blank=True, editable=False, on_delete=models.PROTECT)
@@ -160,9 +182,12 @@ class BankQuestion(models.Model):
         BOTH = 'both', 'Тренировки и пробники'
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    subject = models.CharField(max_length=20, choices=Question.KTSubject.choices)
+    material = models.ForeignKey(BankMaterial, on_delete=models.RESTRICT, null=True, blank=True,
+                                 related_name='questions')
+    subject = models.CharField(max_length=20, choices=[
+        *Question.KTSubject.choices, ('readiness', 'ТГО'), ('english', 'Английский язык')])
     topic = models.CharField(max_length=255)
-    language = models.CharField(max_length=2, choices=[('ru', 'Русский'), ('kk', 'Қазақша')])
+    language = models.CharField(max_length=2, choices=[('ru', 'Русский'), ('kk', 'Қазақша'), ('en', 'English')])
     usage = models.CharField(max_length=10, choices=Usage.choices, default=Usage.EXAM)
     text = models.TextField()
     explanation = models.TextField(blank=True, default='')
@@ -200,3 +225,11 @@ class BankCreateReceipt(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['owner', 'request_id'], name='unique_bank_create_request')]
+
+
+class QuizAudio(models.Model):
+    # One private recording per training quiz. Keep bytes out of ordinary quiz queries.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    quiz = models.OneToOneField(Quiz, related_name='listening', on_delete=models.CASCADE)
+    content_type = models.CharField(max_length=32)
+    content = models.BinaryField()

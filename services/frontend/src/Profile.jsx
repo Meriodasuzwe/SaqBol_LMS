@@ -16,14 +16,12 @@ function Profile() {
     const [user, setUser] = useState(null);
     const [teachingCourses, setTeachingCourses] = useState([]);
     
-    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const catalog = useStudyCatalog(isModalOpen);
     const [study,setStudy] = useState({});
     const [newCourseTitle, setNewCourseTitle] = useState("");
-    const [selectedCategory, setSelectedCategory] = useState("");
     const [isCreating, setIsCreating] = useState(false);
 
     const navigate = useNavigate();
@@ -36,13 +34,8 @@ function Profile() {
                 setUser(userData);
                 if (!['teacher','admin'].includes(userData.role)) return;
                 setFailed(false);
-                const [courses, categories] = await Promise.all([
-                    api.get('courses/my_courses/?type=teaching'),
-                    api.get('courses/categories/'),
-                ]);
+                const courses = await api.get('courses/my_courses/?type=teaching');
                 setTeachingCourses(courses.data);
-                setCategories(categories.data);
-                setSelectedCategory(categories.data[0]?.id ?? '');
             } catch (err) {
                 setFailed(true);
                 toast.error(t('profile.profileLoadError') || "Ошибка загрузки профиля");
@@ -72,7 +65,7 @@ function Profile() {
         setIsCreating(true);
         try {
             const res = await api.post('courses/', {
-                title: newCourseTitle, description: "Описание...", category: selectedCategory, price: 0,
+                title: newCourseTitle, description: "Описание...", price: 0,
                 ...courseFields(study)
             });
             setIsModalOpen(false);
@@ -204,19 +197,11 @@ function Profile() {
                                 <label className="label py-0 pb-1.5"><span className="text-xs font-medium text-base-content/70">{t('profile.courseNameLabel') || 'Название курса'}</span></label>
                                 <input type="text" className="input input-sm input-bordered w-full" value={newCourseTitle} onChange={(e) => setNewCourseTitle(e.target.value)} />
                             </div>
-                            <div>
-                                <label className="label py-0 pb-1.5"><span className="text-xs font-medium text-base-content/70">{t('profile.categoryLabel') || 'Категория'}</span></label>
-                                <select className="select select-sm select-bordered w-full" value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)}>
-                                    {categories.map(cat => (
-                                        <option key={cat.id} value={cat.id}>{t(`categories.${cat.title}`, { defaultValue: cat.title })}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <StudyFields catalog={catalog} value={study} change={setStudy}/>
+                            <StudyFields creating catalog={catalog} value={study} change={setStudy}/>
                         </div>
                         <div className="flex justify-end gap-3 mt-8">
                             <button className="btn btn-sm btn-ghost" onClick={() => setIsModalOpen(false)}>{t('profile.cancelBtn') || 'Отмена'}</button>
-                            <button className={`btn btn-sm bg-blue-600 text-white border-0 ${isCreating ? 'loading' : ''}`} onClick={handleCreateCourse} disabled={isCreating || !newCourseTitle.trim() || !!classificationError(catalog,study)}>
+                            <button className={`btn btn-sm bg-blue-600 text-white border-0 ${isCreating ? 'loading' : ''}`} onClick={handleCreateCourse} disabled={isCreating || !newCourseTitle.trim() || !study.program_subject || !!classificationError(catalog,study)}>
                                 {t('profile.createBtn') || 'Создать'}
                             </button>
                         </div>

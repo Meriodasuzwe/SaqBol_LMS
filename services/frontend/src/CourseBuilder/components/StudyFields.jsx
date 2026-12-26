@@ -22,7 +22,7 @@ export function useStudyCatalog(enabled = true) {
             .catch(() => { if (live) setRows(false); });
         return () => { live = false; };
     }, [enabled,retry]);
-    return {rows, labels:copy[lang] || copy.ru, refresh:()=>setRetry(n=>n+1),
+    return {rows, chooseProgram: {kk:'Бағытты таңдаңыз',en:'Select programme'}[lang] || 'Выберите направление', labels:copy[lang] || copy.ru, refresh:()=>setRetry(n=>n+1),
         title:item=>lang==='kk' && item.title_kk ? item.title_kk : item.title};
 }
 
@@ -53,16 +53,16 @@ export function classificationError(catalog, value, lessons=[]) {
     return '';
 }
 
-export function StudyFields({catalog, value, change, lessons}) {
+export function StudyFields({catalog, value, change, lessons, creating = false}) {
     const {rows, labels, title} = catalog;
     if (!rows?.length) return <Status catalog={catalog}/>;
     const programs = new Map(rows.map(row=>[row.program.id,row.program]));
     const program = value.program ?? rows.find(r=>r.id===value.program_subject)?.program.id;
     const error = classificationError(catalog,value,lessons);
     return <div className="grid gap-3">
-        <Field label={labels[0]} empty={labels[1]} value={program}
+        <Field label={labels[0]} empty={creating ? catalog.chooseProgram : labels[1]} value={program}
             change={id=>change({...value,program:Number(id),program_subject:null})}>
-            {[...programs.values()].map(p=><option key={p.id} value={p.id}>{p.code} · {title(p)}</option>)}
+            {[...programs.values()].map(p=><option key={p.id} value={p.id}>{p.code !== 'COMMON' && p.code + ' · '}{title(p)}</option>)}
         </Field>
         {!!program && <Field label={labels[2]} empty={labels[3]} value={value.program_subject}
             change={id=>change({...value,program_subject:Number(id)||null})}>
@@ -80,6 +80,7 @@ export function TopicField({catalog, link, value, change}) {
     const {rows,labels,title} = catalog;
     if (!rows?.length) return <Status catalog={catalog}/>;
     const topics = rows.find(r=>r.id===link)?.topics || [];
+    if (!topics.length && !value) return null;
     const selected = topics.find(t=>t.id===value);
     return <div className="min-w-0 flex-1">
         <Field label={labels[6]} empty={labels[7]} value={value} change={id=>change(Number(id)||null)}>

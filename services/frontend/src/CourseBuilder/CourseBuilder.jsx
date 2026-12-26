@@ -6,6 +6,7 @@ import api from '../api';
  
 import CourseSettingsTab from './components/CourseSettingsTab';
 import { StudyFields, TopicField, SectionTopic, useStudyCatalog, classificationError, courseFields } from './components/StudyFields';
+import {quizBody, listeningCopy} from '../quizRecording';
 import StepEditor from './components/StepEditor';
 import { 
     Settings, Eye, Plus, Trash2, FileText, PlayCircle, HelpCircle, 
@@ -71,7 +72,7 @@ function CourseBuilder() {
     const [newTopic,setNewTopic] = useState(null);
     const { courseId } = useParams();
     const requestedStep = new URLSearchParams(useLocation().search).get('step');
-    const { t } = useTranslation(); 
+    const { t, i18n } = useTranslation();
 
     const [lessons, setLessons] = useState([]);
     const [courseData, setCourseData] = useState({ title: '', description: '', price: 0 }); 
@@ -90,6 +91,7 @@ function CourseBuilder() {
         setPendingReorder(null);
     };
 
+    const [audio, setAudio] = useState({});
     const [quizQuestions, setQuizQuestions] = useState(null);
     const [currentQuizId, setCurrentQuizId] = useState(null); 
 
@@ -132,6 +134,7 @@ function CourseBuilder() {
     useEffect(() => {
         let cancelled = false;
         setCurrentQuizId(null);
+        setAudio({});
         if (activeStep?.step_type === 'quiz' && activeLesson) {
             const stepQuizId = activeStep.scenario_data?.quiz_id;
             // A new step must never inherit the previous step's editable data.
@@ -217,6 +220,7 @@ function CourseBuilder() {
             if (!Array.isArray(data)) data = data.results ? data.results : [data];
             const targetQuiz = data.find(q => q.id === targetQuizId);
             if (targetQuiz) {
+                setAudio({id:targetQuiz.audio_id});
                 setCurrentQuizId(targetQuiz.id); 
                 if (targetQuiz.questions && targetQuiz.questions.length > 0) {
                     const mapped = targetQuiz.questions.map(q => {
@@ -388,11 +392,14 @@ function CourseBuilder() {
                 if (currentQuizId) payload.quiz_id = currentQuizId;
                 // The backend commits the quiz and its step together. Never fall
                 // back to a second PATCH, which could leave a partially saved test.
-                const quizRes = await api.post(`quizzes/save-generated/`, payload);
+                const quizRes = await api.post(`quizzes/save-generated/`, quizBody(payload, audio), {
+                    inlineError: Boolean(audio.file || audio.remove),
+                });
                 if (quizRes.data.step?.id !== activeStep.id || quizRes.data.step?.scenario_data?.quiz_id !== quizRes.data.quiz_id) {
                     throw new Error('Incomplete atomic quiz save response');
                 }
                 res = { data: quizRes.data.step };
+                if ('audio_id' in quizRes.data) setAudio({id:quizRes.data.audio_id});
                 setCurrentQuizId(quizRes.data.quiz_id);
             } else {
                 if (currentQuizId) updatedScenarioData.quiz_id = currentQuizId;
@@ -407,7 +414,9 @@ function CourseBuilder() {
             toast.success(t('builder.toasts.stepSaved'));
             return res.data;
         } catch (err) {
-            toast.error(err.name === 'QuizValidationError' ? err.message : t('builder.toasts.stepSaveError'));
+            const reason = err.response?.status === 413 ? 'size' : err.response?.data?.audio;
+            const message = reason && listeningCopy(i18n.language)[reason];
+            toast.error(err.name === 'QuizValidationError' ? err.message : message || t('builder.toasts.stepSaveError'));
             if (activeStep.step_type === 'text' && err.response?.status === 409) throw err;
             return null;
         } finally { setLoading(false); }
@@ -612,6 +621,7 @@ function CourseBuilder() {
                                     handleDeleteStep={handleDeleteStep} handleSaveStep={handleSaveStep} 
                                     loading={loading}
                                     quizProps={{
+                                        audio, setAudio, currentQuizId,
                                         quizQuestions, setQuizQuestions, bankDisabled: loading || !Array.isArray(quizQuestions),
                                         onQuestionChange: handleQuestionChange, onOptionChange: handleOptionChange,
                                         onCorrectSelect: handleCorrectSelect, onAddManual: handleAddManualQuestion,

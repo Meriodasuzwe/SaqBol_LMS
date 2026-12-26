@@ -20,4 +20,4 @@ services:
       CORS_ALLOW_ALL_ORIGINS: "False"
       FRONTEND_URL: http://localhost
       # Local M094 profiles draw from separate language pools.
-      EXAM_SOURCE_MODES: '{"m094_profile_kk_v1":"question_bank","m094_profile_ru_v1":"question_bank"}'
+      EXAM_SOURCE_MODES: '{"m094_profile_kk_v1":"question_bank","m094_profile_ru_v1":"question_bank","m094_scientific_kk_v1":"question_bank","m094_scientific_ru_v1":"question_bank"}'

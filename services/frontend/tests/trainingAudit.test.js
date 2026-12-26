@@ -50,6 +50,7 @@ function initializer(file, root, variableName) {
     return findOne(root, node => node.type === 'VariableDeclarator' && node.id.name === variableName, variableName).init;
 }
 
+import {quizBody} from '../src/quizRecording.js';
 const builder = readSource('CourseBuilder/CourseBuilder.jsx');
 const saveStep = initializer(builder, builder.ast, 'handleSaveStep');
 const payloadMap = initializer(builder, saveStep, 'payloadQuestions');
@@ -127,7 +128,7 @@ function runBuilderSave(questions, { failSave = false, incompleteResponse = fals
     const draft = structuredClone(questions);
     const updates = { quizzes: [], steps: [], lessons: [] };
     const handler = evaluateNode(builder, saveStep, {
-        quizQuestions: draft, activeStep: step, activeLesson: lesson,
+        audio: {}, quizBody, setAudio() {}, quizQuestions: draft, activeStep: step, activeLesson: lesson,
         currentQuizId: newQuiz ? null : 904, lessons: [lesson], t: key => key,
         setLoading: value => loading.push(value), setCurrentQuizId: value => updates.quizzes.push(value),
         setLessons: value => updates.lessons.push(value), setActiveLesson() {}, setActiveStep: value => updates.steps.push(value),
@@ -209,7 +210,7 @@ async function loadBuilderQuestions(apiQuestions) {
     let mapped;
     const handler = evaluateNode(builder, initializer(builder, builder.ast, 'fetchQuizForStep'), {
         api: { get: async () => ({ data: [{ id: 904, questions: apiQuestions }] }) },
-        setCurrentQuizId() {}, setQuizQuestions: value => { mapped = JSON.parse(JSON.stringify(value)); },
+        setAudio() {}, setCurrentQuizId() {}, setQuizQuestions: value => { mapped = JSON.parse(JSON.stringify(value)); },
     });
     await handler(902, 904);
     return mapped;

@@ -1,4 +1,6 @@
 """Authenticated exam lifecycle API; legacy lesson quiz routes stay unchanged."""
+from django.http import HttpResponse, Http404
+from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import serializers
@@ -6,7 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.exceptions import ValidationError
-from .models import ExamAttempt
+from .models import ExamAttempt, ExamRecording
 from .exam_config import configurations
 from . import exam_services
 from .exam_practice import check_practice, load_practice
@@ -102,6 +104,19 @@ class ExamAttemptsView(ExamView):
 class ExamAttemptView(ExamView):
     def get(self, request, attempt_id):
         return Response(attempt_data(exam_services.read_attempt(request.user, attempt_id)))
+
+
+class ExamRecordingView(ExamView):
+    def get(self, request, attempt_id, material_id):
+        attempt = get_object_or_404(ExamAttempt.objects.only('content_snapshot'),
+                                    pk=attempt_id, student=request.user)
+        material = attempt.content_snapshot.get('materials', {}).get(str(material_id), {})
+        if not material.get('recording'):
+            raise Http404
+        row = get_object_or_404(ExamRecording, pk=material['recording'])
+        return HttpResponse(bytes(row.audio), content_type=row.content_type, headers={
+            'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
+        })
 
 
 class ExamAnswersView(ExamView):

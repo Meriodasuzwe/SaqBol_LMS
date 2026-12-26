@@ -27,6 +27,7 @@ class Subject(CatalogEntry):
 
 
 class Program(CatalogEntry):
+    COMMON = 'COMMON'  # Course grouping only, never an admission programme.
     subjects = models.ManyToManyField(Subject, through='ProgramSubject', related_name='programs')
 
     class Meta(CatalogEntry.Meta):

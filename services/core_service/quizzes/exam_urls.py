@@ -1,11 +1,12 @@
 from django.urls import path
 from .exam_views import (
     ExamConfigurationsView, ExamAttemptsView, ExamAttemptView, ExamAnswersView,
-    ExamFinishView, ExamResultView, ExamReviewView, ExamProgressView,
+    ExamRecordingView, ExamFinishView, ExamResultView, ExamReviewView, ExamProgressView,
     PracticeStartView, PracticeCheckView,
 )
 
 urlpatterns = [
+    path('attempts/<uuid:attempt_id>/audio/<uuid:material_id>/', ExamRecordingView.as_view()),
     path('progress/', ExamProgressView.as_view(), name='exam-progress'),
     path('practice/', PracticeStartView.as_view(), name='exam-practice'),
     path('practice/check/', PracticeCheckView.as_view(), name='exam-practice-check'),

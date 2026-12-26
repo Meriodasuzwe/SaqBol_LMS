@@ -45,10 +45,11 @@ class QuestionSerializer(serializers.ModelSerializer):
 # Сериализатор тестов
 # вызываем сериализатор вопросов внутри сериализатора тестов чтобы получить данные о вопросах вместе с тестом
 class QuizSerializer(serializers.ModelSerializer):
+    audio_id = serializers.UUIDField(read_only=True)
     questions = serializers.SerializerMethodField()
     class Meta:
         model = Quiz
-        fields = ['id', 'title', 'description', 'questions', 'lesson', 'mode']
+        fields = ['id', 'title', 'description', 'questions', 'lesson', 'mode', 'audio_id']
 
     def get_questions(self, instance):
         questions = instance.questions.all()
@@ -170,6 +171,8 @@ class BuilderQuizStepSerializer(LessonStepSerializer):
 
 
 class SaveGeneratedSerializer(serializers.Serializer):
+    remove_audio = serializers.BooleanField(required=False, default=False)
+    previous_audio = serializers.UUIDField(required=False, allow_null=True)
     lesson_id = serializers.IntegerField(min_value=1)
     quiz_id = serializers.IntegerField(required=False, min_value=1)
     quiz_title = serializers.CharField(required=False, allow_blank=True, max_length=255)

@@ -17,7 +17,7 @@ export async function reviewQuestion(api,draft,action,{refreshOnly=false}={}) {
  }catch{
   try{
    const question=verified((await api.get(path)).data,draft.id);
-   const fields=['subject','topic','language','usage','text','explanation','choices','exam_topic_code','difficulty'];
+   const fields=['material_id','subject','topic','language','usage','text','explanation','choices','exam_topic_code','difficulty'];
    const same=fields.every(key=>JSON.stringify(question[key])===JSON.stringify(draft[key]));
    return {question,confirmed:same&&question.exam_status===wanted};
   }catch{throw new ReviewUncertainError();}

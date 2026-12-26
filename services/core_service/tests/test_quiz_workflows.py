@@ -162,3 +162,68 @@ def test_failed_database_write_rolls_back_quiz_replacement(client, quiz):
     assert quiz.title == 'Original quiz'
     assert quiz.questions.get().id == original_id
     assert quiz.questions.get().choices.count() == 1
+
+
+def test_shared_recording_is_private_and_saved_atomically(client, lesson):
+    import io
+    import json
+    import wave
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from courses.models import Enrollment
+    from quizzes.models import QuizAudio
+
+    step = LessonStep.objects.create(lesson=lesson, step_type='quiz', scenario_data={})
+    body = dict(lesson_id=lesson.pk, step_id=step.pk, step=dict(
+        step_type='quiz', title='Listening', content='', scenario_data={}),
+        questions=[dict(question=text, options=['One', 'Two'], correct_index=[0])
+                   for text in ['First', 'Second']])
+    buffer = io.BytesIO()
+    with wave.open(buffer, 'wb') as audio:
+        audio.setparams((1, 2, 8000, 0, 'NONE', ''))
+        audio.writeframes(bytes(32000))
+    save = '/quizzes/save-generated/'
+
+    def upload(raw, name='speech.wav'):
+        return client.post(save, {'payload': json.dumps(body),
+                                  'audio': SimpleUploadedFile(name, raw)}, format='multipart')
+
+    original = upload(buffer.getvalue())
+    assert original.status_code == 201, original.data
+    quiz_id = original.data['quiz_id']
+    recording = original.data['audio_id']
+    path = f'/quizzes/{quiz_id}/audio/{recording}/'
+    assert client.get(path).content == buffer.getvalue()
+    assert QuizAudio.objects.count() == 1
+    body.update(quiz_id=quiz_id, previous_audio=recording)
+    student = get_user_model().objects.create_user(username='listening_student')
+    client.force_authenticate(student)
+    assert client.get(path).status_code == 403
+    assert upload(buffer.getvalue()).status_code == 403
+    lesson.course.status = 'published'
+    lesson.course.save()
+    assert client.get(path).status_code == 403
+    Enrollment.objects.create(student=student, course=lesson.course)
+    response = client.get(path)
+    assert response.status_code == 200 and response['Content-Type'] == 'audio/wav'
+    assert response.content == buffer.getvalue()
+    public = client.get(f'/quizzes/lesson/{lesson.id}/').json()[0]
+    assert public['audio_id'] == recording and len(public['questions']) == 2
+    assert 'is_correct' not in json.dumps(public)
+    client.force_authenticate(lesson.course.teacher)
+    assert client.post(save, body, format='json').status_code == 201
+    ids = list(Question.objects.values_list('pk', flat=True))
+    for raw, name in [(b'broken', 'a.wav'), (b'ID3broken', 'a.mp3'), (buffer.getvalue(), 'a.txt'),
+                      (buffer.getvalue()[:100], 'a.wav')]:
+        assert upload(raw, name).status_code == 400
+    with patch('quizzes.listening.MAX_BYTES', 5):
+        assert upload(buffer.getvalue()).status_code == 400
+    assert list(Question.objects.values_list('pk', flat=True)) == ids
+    assert client.get(path).content == buffer.getvalue()
+    updated = upload(buffer.getvalue())
+    assert updated.status_code == 201 and updated.data['audio_id'] != recording
+    assert client.get(path).status_code == 404
+    body['remove_audio'] = True
+    assert client.post(save, body, format='json').status_code == 400
+    body['previous_audio'] = updated.data['audio_id']
+    assert client.post(save, body, format='json').status_code == 201
+    assert not QuizAudio.objects.exists() and Question.objects.count() == 2

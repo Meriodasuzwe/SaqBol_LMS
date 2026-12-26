@@ -317,3 +317,71 @@ def test_metadata_reports_review_permission_from_server_identity(graph):
     assert metadata['can_review_exam_bank'] is True and len(metadata['exam_blueprint']['topics'])==26
     client.force_authenticate(student)
     assert client.get(BANK+'topics/').status_code==403
+
+
+def test_scientific_attempt_keeps_materials_and_scores_four_sections(graph, settings):
+    from quizzes.common_subjects import TOPICS
+    from quizzes.models import BankMaterial
+
+    client, author, _, student = graph
+    config = 'm094_scientific_kk_v1'
+    settings.EXAM_SOURCE_MODES = {config: 'question_bank'}
+    populate(author, surplus=0)
+    client.force_authenticate(student)
+    url = '/exams/attempts/'
+    start = {'configuration_id': config, 'request_id': str(uuid4())}
+    assert client.post(url, start, format='json').status_code == 400
+
+    def add(subject, topic, levels, size=None, audio=False):
+        language = 'en' if subject == 'english' else 'kk'
+        material = None
+        for index, level in enumerate(levels):
+            if size and index % size == 0:
+                material = BankMaterial.objects.create(
+                    owner=author, title='Synthetic', topic_code=topic, language=language,
+                    audio=str(index).encode() if audio else None, content_type='audio/mpeg' if audio else '',
+                    passage='' if audio else 'Reading ' + str(index))
+            body = question_body()
+            body.update(subject=subject, language=language, material=material, exam_topic_code=topic,
+                        difficulty=level, text=f'{topic} {index}', exam_status='approved')
+            body['choices'].extend([{'id': str(uuid4()), 'text': x, 'is_correct': False} for x in 'CD'])
+            BankQuestion.objects.create(owner=author, **body)
+
+    add('english', 'EN-LISTEN', [''] * 16, 8, True)
+    add('english', 'EN-READ', [''] * 16, 8)
+    add('english', 'EN-GRAM', [''] * 18)
+    for rule in TOPICS:
+        if rule['subject'] == 'readiness':
+            levels = [level for level, count in rule['quotas'].items() for _ in range(count)]
+            add('readiness', rule['code'], levels, 3 if rule['code'] in ('TGO-05', 'TGO-06') else None)
+
+    res = client.post(url, start, format='json')
+    assert res.status_code == 201, res.content
+    data = res.json()
+    assert b'correct_choice_ids' not in res.content and b'explanation' not in res.content
+    assert [len(s['questions']) for s in data['sections']] == [50, 30, 30, 20]
+    assert len(data['materials']) == 8
+    questions = [q for s in data['sections'] for q in s['questions']]
+    assert len({q['id'] for q in questions}) == 130
+    counts = Counter(q['material_id'] for q in questions if 'material_id' in q)
+    assert sorted(counts.values()) == [3]*4 + [8]*4
+    path = url + data['id'] + '/'
+    audio = path + 'audio/' + questions[0]['material_id'] + '/'
+    recording = client.get(audio).content
+    assert recording in (b'0', b'8')
+    client.force_authenticate(author)
+    assert client.get(audio).status_code == 404
+    client.force_authenticate(student)
+    BankQuestion.objects.filter(subject__in=['english', 'readiness']).delete()
+    BankMaterial.objects.all().delete()
+    assert client.get(audio).content == recording
+    assert client.get(path).json()['materials'] == data['materials']
+    answers = [dict(question_id=q['id'], choice_ids=[q['choices'][0]['id']]) for q in questions]
+    payload = dict(request_id=str(uuid4()), revision=0, answers=answers)
+    assert client.patch(path+'answers/', payload, format='json').status_code == 200
+    payload.update(request_id=str(uuid4()), revision=1)
+    for _ in range(2):
+        result = client.post(path+'finish/', payload, format='json').json()['result']
+        assert result['grading']['earned_points'] == result['grading']['max_points'] == 150
+    assert Result.objects.get().scoring_mode == Result.SCIENTIFIC
+    assert client.get(path+'review/').json()['materials'] == data['materials']

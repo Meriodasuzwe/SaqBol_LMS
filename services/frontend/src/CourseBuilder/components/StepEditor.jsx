@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import TiptapEditor from './TiptapEditor';
 import TextStepRecovery from './TextStepRecovery';
+import Listening from '../../Listening.jsx';
 import QuizGenerator from './QuizGenerator';
 import CodeEditor from './CodeEditor';
 import { 
@@ -85,6 +86,9 @@ const StepEditorBody = ({
             )}
 
             {/* ТЕСТ (КВИЗ) */}
+            {activeStep.step_type === 'quiz' && Array.isArray(quizProps.quizQuestions) &&
+                <Listening key={'audio-' + activeStep.id} quizId={quizProps.currentQuizId} audio={quizProps.audio}
+                    change={quizProps.setAudio} disabled={loading}/>}
             {activeStep.step_type === 'quiz' && <QuizGenerator key={activeStep.id} {...quizProps} />}
 
             {/* ТРЕНАЖЕР КОДА */}

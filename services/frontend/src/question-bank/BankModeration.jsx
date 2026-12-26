@@ -28,9 +28,10 @@ function Filters({bank, c, topics, filters, onApply}) {
     <label><span>{bank.subject}</span><select value={input.subject} onChange={change('subject')}>
       <option value="">{bank.all}</option><option value="first_subject">{bank.first}</option>
       <option value="second_subject">{bank.second}</option>
+      <option value="readiness">{bank.readiness}</option><option value="english">{bank.english}</option>
     </select></label>
     <label><span>{bank.language}</span><select value={input.language} onChange={change('language')}>
-      <option value="">{bank.allLanguages}</option><option value="kk">Қазақша</option><option value="ru">Русский</option>
+      <option value="">{bank.allLanguages}</option><option value="kk">Қазақша</option><option value="ru">Русский</option><option value="en">English</option>
     </select></label>
     <label className="qbm-topic"><span>{bank.topic}</span>
       <select value={input.exam_topic_code} onChange={change('exam_topic_code')}>
@@ -58,7 +59,7 @@ function ReviewRow({row, c, bank, answers, checked, disabled, unavailable, toggl
       checked={checked} disabled={disabled || unavailable} onChange={toggle}/></label>
     <div className="qbm-content">
       <button type="button" aria-expanded={expanded} className="qbm-summary" onClick={onExpand}>
-        <span><span className="qbm-meta">№{row.id} · {row.exam_topic_code || bank.topic} {row.difficulty} · {row.language.toUpperCase()} · {bank[row.usage]}</span>
+        <span><span className="qbm-meta">№{row.id} · {row.exam_topic_code || bank.topic} {row.difficulty} · {row.language.toUpperCase()} · {bank[row.usage]}{row.material_title && ' · '+row.material_title}</span>
           <strong>{expanded && row.text.includes('\n') ? row.topic : row.text.split('\n',1)[0] || row.text}</strong>
           {unavailable && <span className="qbm-help">{c.missing}</span>}
         </span>

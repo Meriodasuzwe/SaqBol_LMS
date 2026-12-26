@@ -4,6 +4,8 @@ from .question_images import QuestionImageView
 from .question_bank import BankList, BankDetail, BankMetadata
 from .bank_import import BankImportTemplate, BankImportPreview, BankImportConfirm
 from django.urls import path
+from .listening import RecordingView
+from .bank_materials import Materials, MaterialDetail
 from .views import (
     QuizListView, # Общий список тестов, может использоваться для админки или общих целей
     QuizDetailView, # Детальный View для получения информации о конкретном тесте по его ID
@@ -25,6 +27,8 @@ urlpatterns = [
     path('bank/exam-review/', BankBulkReview.as_view(), name='bank-bulk-review'),
     path('bank/<int:pk>/exam-review/', BankExamReview.as_view(), name='bank-exam-review'),
     path('bank/images/<uuid:pk>/', QuestionImageView.as_view()),
+    path('bank/materials/', Materials.as_view()),
+    path('bank/materials/<uuid:pk>/', MaterialDetail.as_view()),
     path('bank/', BankList.as_view(), name='question-bank'),
     path('bank/topics/', BankMetadata.as_view(), name='question-bank-topics'),
     path('bank/<int:pk>/', BankDetail.as_view(), name='question-bank-detail'),
@@ -41,5 +45,6 @@ urlpatterns = [
     
     # Путь для генерации превью теста. Этот путь будет обрабатывать URL вида: quizzes/generate-preview/
     path('generate-preview/', GeneratePreviewView.as_view(), name='generate-preview'),
+    path('<int:quiz_id>/audio/<uuid:recording_id>/', RecordingView.as_view()),
     path('save-generated/', SaveGeneratedView.as_view(), name='save-generated'),
 ]
