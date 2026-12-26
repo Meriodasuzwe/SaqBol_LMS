@@ -59,7 +59,7 @@
   color: var(--exam-accent-text);
   background: var(--exam-tint);
 }
-.desk-subjects { display: flex; gap: 32px; border-bottom: 1px solid var(--desk-rule); }
+.desk-subjects { display: flex; flex-wrap: wrap; gap: 32px; border-bottom: 1px solid var(--desk-rule); }
 .desk-subjects button {
   display: flex;
   align-items: center;

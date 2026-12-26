@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Braces, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3, Database, FileQuestion, Pencil, Search, SlidersHorizontal, X} from 'lucide-react';
+import {BookOpen, Languages, Braces, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3, Database, FileQuestion, Pencil, Search, SlidersHorizontal, X} from 'lucide-react';
 import QuestionDetails from './QuestionDetails';
 import {emptyFilters,filterChange} from './library';
 
@@ -14,8 +14,8 @@ function LibraryFilters({filters,apply,c,m,t,topics}) {
     return ()=>clearTimeout(timer);
   },[query,filters,apply]);
   const options = {
-    subject:[c.subject, c.all, [['first_subject',c.first],['second_subject',c.second]]],
-    language:[c.language,c.allLanguages,[['kk','Қазақша'],['ru','Русский']]],
+    subject:[c.subject, c.all, [['first_subject',c.first],['second_subject',c.second],['readiness',c.readiness],['english',c.english]]],
+    language:[c.language,c.allLanguages,[['kk','Қазақша'],['ru','Русский'],['en','English']]],
     usage:[c.usage,c.allUsage,['exam','both','training'].map(id=>[id,c[id]])],
     difficulty:[c.level,m.anyLevel,['A','B','C'].map(id=>[id,c.level+' '+id])],
     exam_topic_code:[c.topic,m.anyTopic,available.map(topic=>[topic.code,topic.code+' · '+topic.title])],
@@ -61,7 +61,7 @@ function QuestionRow({row,c,t,answers,disabled,onOpen}) {
   const training=row.usage==='training';
   const approved=row.exam_status==='approved';
   const first=row.subject==='first_subject';
-  const Icon=first?Braces:Database;
+  const Icon=first?Braces:row.subject==='english'?Languages:row.subject==='readiness'?BookOpen:Database;
   const title=row.text.split('\n').find(line=>line.trim()&&!line.startsWith('```')) || row.text;
   return <li className="qbl-row">
     <div className="qbl-line">
@@ -69,7 +69,7 @@ function QuestionRow({row,c,t,answers,disabled,onOpen}) {
         <span className={'qbl-icon '+(first?'alg':'db')}><Icon size={19}/></span>
         <span className="qbl-question">
           <strong>{title}</strong>
-          <span className="qbl-topic">{row.exam_topic_code && <b>{row.exam_topic_code} · {row.difficulty}</b>}{row.topic}</span>
+          <span className="qbl-topic">{row.exam_topic_code && <b>{row.exam_topic_code}{row.difficulty && ' · '+row.difficulty}</b>}{row.topic}{row.material_title && ' · '+row.material_title}</span>
         </span>
         <span className="qbl-usage">{c[row.usage]}<span>{row.language.toUpperCase()}</span></span>
         <span className={'qbl-status '+(training?'training':approved?'approved':'pending')}>

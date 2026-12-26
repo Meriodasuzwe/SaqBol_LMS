@@ -12,7 +12,8 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import BankQuestion, BankCreateReceipt, QuestionImage
+from .common_subjects import TOPICS as COMMON_TOPICS, validate_common
+from .models import BankMaterial, BankQuestion, BankCreateReceipt, QuestionImage
 from .question_images import clean_image
 from .bank_topics import TOPICS
 from .exam_blueprint import VERSION, TOPIC_RULES, classification_error
@@ -33,6 +34,8 @@ class BankSerializer(serializers.ModelSerializer):
     text = serializers.CharField(trim_whitespace=False, max_length=50000)
     explanation = serializers.CharField(trim_whitespace=False, allow_blank=True, required=False, max_length=50000)
     choices = serializers.JSONField()
+    material_id = serializers.UUIDField(required=False, allow_null=True)
+    material_title = serializers.ReadOnlyField(source='material.title')
     image_id = serializers.UUIDField(read_only=True)
     image_data = serializers.JSONField(required=False, write_only=True, allow_null=True)
 
@@ -48,8 +51,8 @@ class BankSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BankQuestion
-        fields = ['id', 'image_id', 'image_data', 'subject', 'topic', 'language', 'usage', 'text', 'explanation', 'choices', 'revision', 'updated_at', 'exam_topic_code', 'difficulty', 'exam_status']
-        read_only_fields = ['id', 'updated_at', 'exam_status']
+        fields = ['id', 'material_id', 'material_title', 'image_id', 'image_data', 'subject', 'topic', 'language', 'usage', 'text', 'explanation', 'choices', 'revision', 'updated_at', 'exam_topic_code', 'difficulty', 'exam_status']
+        read_only_fields = ['id', 'updated_at', 'exam_status', 'material_title']
 
     def to_internal_value(self, data):
         if not isinstance(data, dict):
@@ -108,9 +111,20 @@ class BankSerializer(serializers.ModelSerializer):
             if type(option['is_correct']) is not bool:
                 raise ValidationError({'choices': [error + ': is_correct должен быть true или false.']})
         count = sum(c['is_correct'] for c in choices)
-        limit = 1 if value('subject') == 'first_subject' else 3
+        limit = 3 if value('subject') == 'second_subject' else 1
         if not 1 <= count <= limit:
             raise ValidationError({'choices': [f'Правильных вариантов должно быть от 1 до {limit}.']})
+        material = None
+        if value('material_id'):
+            material = BankMaterial.objects.defer('audio', 'passage').filter(pk=value('material_id')).first()
+            request = self.context.get('request')
+            if not material or (request and not manager(request.user) and material.owner_id != request.user.pk):
+                raise ValidationError({'material_id': 'Материал недоступен.'})
+        if value('subject') in ('english', 'readiness'):
+            attrs['topic'] = validate_common(value, material)
+            return attrs
+        if material or value('language') == 'en':
+            raise ValidationError({'subject': 'Проверьте предмет, материал и язык.'})
         error = classification_error(value('subject'), value('exam_topic_code') or '', value('difficulty') or '')
         if error:
             raise ValidationError({'exam_topic_code':[error]})
@@ -136,7 +150,12 @@ class BankList(BankAccess, generics.ListCreateAPIView):
     pagination_class = BankPagination
 
     def get_queryset(self):
-        query = super().get_queryset()
+        query = super().get_queryset().select_related('material').defer('material__audio', 'material__passage')
+        if self.request.query_params.get('material_id'):
+            try:
+                query = query.filter(material_id=UUID(self.request.query_params['material_id']))
+            except ValueError:
+                raise ValidationError({'material_id': 'Нужен UUID.'})
         for field in ('subject', 'usage', 'language', 'exam_status', 'exam_topic_code', 'difficulty'):
             if self.request.query_params.get(field):
                 query = query.filter(**{field: self.request.query_params[field]})
@@ -148,7 +167,7 @@ class BankList(BankAccess, generics.ListCreateAPIView):
             query = query.filter(topic=self.request.query_params['topic'])
         search = self.request.query_params.get('search', '')[:255].strip()
         if search:
-            query = query.filter(Q(text__icontains=search) | Q(topic__icontains=search))
+            query = query.filter(Q(text__icontains=search) | Q(topic__icontains=search) | Q(material__title__icontains=search))
         return query
 
     @transaction.atomic
@@ -163,7 +182,7 @@ class BankList(BankAccess, generics.ListCreateAPIView):
             raise ValidationError({'request_id': ['Нужен UUID в Idempotency-Key.']})
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        digest = hashlib.sha256(json.dumps(serializer.validated_data, ensure_ascii=False,
+        digest = hashlib.sha256(json.dumps(serializer.validated_data, ensure_ascii=False, default=str,
                                           sort_keys=True, separators=(',', ':')).encode()).hexdigest()
         # Lock order is shared with exam-draft creation: author, then content.
         get_user_model().objects.select_for_update().get(pk=request.user.pk)
@@ -197,6 +216,6 @@ class BankMetadata(APIView):
     permission_classes = [IsAuthenticated, CanEditBank]
 
     def get(self, request):
-        return Response({'topics': TOPICS, 'author_id': request.user.pk,
+        return Response({'topics': TOPICS, 'common_topics': COMMON_TOPICS, 'author_id': request.user.pk,
                          'can_review_exam_bank':manager(request.user),
                          'exam_blueprint':{'version':VERSION, 'topics':TOPIC_RULES}})

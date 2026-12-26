@@ -57,6 +57,7 @@ def main():
             "courses/management/__init__.py",
             "courses/management/commands/__init__.py",
             "courses/management/commands/load_m094_catalog.py",
+            "courses/management/commands/load_common_subjects.py",
             "courses/management/commands/export_lessons.py",
             "courses/management/commands/import_lessons.py",
             "tests/test_study_catalog.py",

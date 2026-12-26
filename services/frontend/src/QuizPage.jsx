@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import api from './api';
+import Listening from './Listening.jsx';
 import { createQuizSubmissionRecovery, quizSubmissionStorage } from './quizSubmissionRecovery';
 import { useTranslation } from 'react-i18next';
 import { getKtQuizCopy } from './ktQuizCopy';
@@ -469,6 +470,7 @@ function QuizPage() {
                 </aside>
 
                 <div className="min-w-0">
+                {!isKtProfile && quiz.audio_id && <Listening key={quiz.audio_id} quizId={quiz.id} audio={{id:quiz.audio_id}}/>}
                 {isKtProfile && currentResult && (
                     <section className="mb-7 border-b border-base-300 pb-6" aria-labelledby="kt-result-title" aria-live="polite">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">

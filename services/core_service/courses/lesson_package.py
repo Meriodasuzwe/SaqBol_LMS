@@ -129,6 +129,7 @@ def serialize_lesson(lesson):
             key = step.scenario_data['quiz_id']
             require(type(key) is int and key in quizzes, path, 'чужой, отсутствующий или повторный тест')
             quiz = quizzes.pop(key)
+            require(not hasattr(quiz, 'listening'), path, 'JSON-экспорт не поддерживает тесты с аудио')
             require(quiz.mode == Quiz.Mode.TRAINING and not quiz.exam_configuration_key,
                     path, 'нельзя переносить пробники')
             questions = []

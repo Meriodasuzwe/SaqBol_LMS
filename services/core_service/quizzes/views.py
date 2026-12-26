@@ -6,7 +6,7 @@ from django.conf import settings
 from django.shortcuts import get_object_or_404
 # Стандартные импорты Django и DRF
 from django.db import transaction
-from django.db.models import Prefetch, Q
+from django.db.models import F, Prefetch, Q
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -14,7 +14,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from drf_spectacular.utils import extend_schema
 
-from .models import Quiz, Question, Choice, Result
+from .models import Quiz, Question, Choice, Result, QuizAudio
+from .listening import split_upload, read_recording
 from .grading import calculate_submission_score, calculate_kt_profile_score
 from analytics.models import QuizAttemptDetail, QuestionAnswer
 # Импорт модели Lesson для получения контента урока при генерации тестов через AI
@@ -32,7 +33,7 @@ from .serializers import (
 
 def visible_quizzes(user):
     """Keep legacy access; new profile blocks require publication or authorship."""
-    quizzes = Quiz.objects.all()
+    quizzes = Quiz.objects.annotate(audio_id=F('listening__pk'))
     if not user.is_authenticated:
         return quizzes.none()
     if user.is_staff or user.is_superuser or getattr(user, 'role', '') == 'admin':
@@ -332,7 +333,8 @@ class SaveGeneratedView(APIView):
     
     @transaction.atomic
     def post(self, request):
-        serializer = SaveGeneratedSerializer(data=request.data)
+        payload, upload = split_upload(request)
+        serializer = SaveGeneratedSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         lesson = get_object_or_404(Lesson.objects.select_related('course'), id=data['lesson_id'])
@@ -377,6 +379,15 @@ class SaveGeneratedView(APIView):
         if quiz is not None and quiz.mode == Quiz.Mode.KT_PROFILE:
             raise ValidationError({'quiz_id': 'Профильный пробник редактируется в админке с указанием предметов; '
                                               'обычный конструктор пока не поддерживает этот формат.'})
+        changing_audio = upload is not None or data['remove_audio']
+        if changing_audio:
+            if not step_serializer or (upload is not None and data['remove_audio']):
+                raise ValidationError({'audio': 'invalid'})
+            existing = QuizAudio.objects.filter(quiz=quiz).values_list('pk', flat=True).first() if quiz else None
+            if existing != data.get('previous_audio'):
+                raise ValidationError({'audio': 'stale'})
+            if upload is not None:
+                content_type, content = read_recording(upload)
         if quiz is not None:
             if quiz_title:
                 quiz.title = quiz_title
@@ -397,6 +408,12 @@ class SaveGeneratedView(APIView):
                 for index, option in enumerate(item['options'])
             ])
         response_data = {'message': 'Тест сохранен', 'quiz_id': quiz.id}
+        if changing_audio:
+            QuizAudio.objects.filter(quiz=quiz).delete()
+            response_data['audio_id'] = None
+            if upload is not None:
+                audio = QuizAudio.objects.create(quiz=quiz, content_type=content_type, content=content)
+                response_data['audio_id'] = str(audio.pk)
         if step_serializer is not None:
             # The server owns this link; all other step metadata is retained.
             scenario_data['quiz_id'] = quiz.id

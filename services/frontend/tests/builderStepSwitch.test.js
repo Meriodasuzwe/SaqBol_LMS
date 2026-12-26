@@ -30,7 +30,7 @@ const effectNode = findOne(n => n.type === 'CallExpression' && n.callee.name ===
 const evaluate = (node, bindings) => new Script(`(${source.slice(node.start, node.end)})`)
     .runInNewContext(bindings, { timeout: 1000 });
 const plain = value => JSON.parse(JSON.stringify(value));
-const quizA = { id: 904, questions: [{ id: 910, text: 'Synthetic A', explanation: 'Explanation A',
+const quizA = { id: 904, audio_id:'recording-A', questions: [{ id: 910, text: 'Synthetic A', explanation: 'Explanation A',
     choices: [{ text: 'A correct', is_correct: true }, { text: 'A wrong', is_correct: false }] }] };
 const quizB = { id: 914, questions: [{ id: 920, text: 'Synthetic B', explanation: 'Explanation B',
     choices: [{ text: 'B one', is_correct: true }, { text: 'B two', is_correct: true }] }] };
@@ -43,6 +43,7 @@ function editor() {
     const requests = [], tasks = [], mutations = [];
     let cleanup, previousDependencies;
     const setters = {
+        setAudio: value => { state.audio = plain(value); },
         setQuizQuestions: value => { state.questions = plain(value); mutations.push('questions'); },
         setCurrentQuizId: value => { state.quizId = value; mutations.push('quizId'); },
     };
@@ -82,6 +83,7 @@ async function loadedA() {
     e.render(linked(903, 904));
     await e.respond(0, [quizA]);
     assert.equal(e.state.quizId, 904);
+    assert.equal(e.state.audio.id, 'recording-A');
     assert.equal(e.state.questions[0].explanation, 'Explanation A');
     return e;
 }
@@ -89,7 +91,7 @@ async function loadedA() {
 test('builder step switch: loaded quiz to unlinked step clears previous questions and key', async () => {
     const e = await loadedA();
     e.render(empty);
-    assert.deepEqual(e.state, { questions: [], quizId: null });
+    assert.deepEqual(e.state, { audio:{}, questions: [], quizId: null });
     assert.equal(e.requests.length, 1, 'An unlinked step needs no quiz GET');
     e.addDraftQuestion();
     const draft = plain(e.state);
@@ -101,7 +103,7 @@ test('builder step switch: loaded quiz to unlinked step clears previous question
 test('builder step switch: another linked step clears old data while loading', async () => {
     const e = await loadedA();
     e.render(linked(913, 914));
-    assert.deepEqual(e.state, { questions: null, quizId: null });
+    assert.deepEqual(e.state, { audio:{}, questions: null, quizId: null });
     await e.respond(1, [quizA, quizB]);
     assert.equal(e.state.quizId, 914);
     assert.equal(e.state.questions[0].question, 'Synthetic B');
@@ -136,7 +138,7 @@ test('builder step switch: late response cannot populate a text step', async () 
     e.render(linked(903, 904));
     e.render({ id: 905, step_type: 'text' });
     await e.respond(0, [quizA]);
-    assert.deepEqual(e.state, { questions: null, quizId: null });
+    assert.deepEqual(e.state, { audio:{}, questions: null, quizId: null });
 });
 
 test('builder step switch: unmount prevents late state writes', async () => {
@@ -180,5 +182,5 @@ test('builder step switch: an empty linked quiz or missing quiz never inherits o
 test('builder step switch: type change of the current step clears its quiz state', async () => {
     const e = await loadedA();
     e.render({ ...linked(903, 904), step_type: 'text' });
-    assert.deepEqual(e.state, { questions: null, quizId: null });
+    assert.deepEqual(e.state, { audio:{}, questions: null, quizId: null });
 });

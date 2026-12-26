@@ -231,6 +231,11 @@ def attempt_data(attempt, *, review=False):
     data['answers'] = [{'question_id': q['id'], 'choice_ids': attempt.answers.get(str(q['id']), [])} for q in questions]
     data['flagged_question_ids'] = attempt.flagged_question_ids
     data['last_question_by_section'] = attempt.last_question_by_section
+    if 'materials' in attempt.content_snapshot:
+        data['materials'] = {
+            key: ({'audio': True} if 'recording' in material else {'passage': material['passage']})
+            for key, material in attempt.content_snapshot['materials'].items()
+        }
     data['sections'] = []
     graded = attempt.result.scoring_details['questions'] if review and attempt.result_id else {}
     for section in attempt.configuration_snapshot['sections']:
@@ -240,6 +245,8 @@ def attempt_data(attempt, *, review=False):
             if question['section_id'] != section['id']:
                 continue
             item = {key: question[key] for key in ('id', 'position', 'number', 'text')}
+            if question.get('material_id'):
+                item['material_id'] = question['material_id']
             if question.get('image_id'):
                 item['image_id'] = question['image_id']
             item['choices'] = [{'id': choice['id'], 'text': choice['text']} for choice in question['choices']]

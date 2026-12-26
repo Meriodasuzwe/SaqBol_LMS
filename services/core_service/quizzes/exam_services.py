@@ -15,7 +15,7 @@ from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from analytics.models import QuestionAnswer, QuizAttemptDetail
-from .exam_config import configurations, get_configuration
+from .exam_config import configurations, get_configuration, SCIENTIFIC_VERSION
 from .grading import KT_PROFILE_SCORING_VERSION, calculate_kt_profile_score
 from .models import Choice, ExamAttempt, Question, Quiz, Result
 
@@ -38,7 +38,7 @@ def _configuration_or_error(key):
         raise ValidationError({'configuration_id': 'Неизвестная конфигурация экзамена.'})
     if config.get('unavailable_reason'):
         raise ValidationError({'configuration_id': config['unavailable_reason']})
-    if config.get('scoring_version') != KT_PROFILE_SCORING_VERSION:
+    if config.get('scoring_version') not in (KT_PROFILE_SCORING_VERSION, SCIENTIFIC_VERSION):
         raise ValidationError({'configuration_id': 'Эта версия оценивания пока не поддерживается.'})
     return config
 
@@ -91,14 +91,19 @@ def _freeze_content(quiz, config, *, lock=False):
     return snapshot
 
 
-def _grade(snapshot, answers):
+def _grade(snapshot, answers, version=KT_PROFILE_SCORING_VERSION):
     sections = {'first_subject': {}, 'second_subject': {}}
     for question in snapshot['questions']:
+        if version == SCIENTIFIC_VERSION and question['section_id'] in ('english', 'readiness'):
+            continue
         correct = set(question['correct_choice_ids'])
         sections[question['section_id']][question['id']] = {
             choice['id']: choice['id'] in correct for choice in question['choices']
         }
     payload = [{'question_id': int(qid), 'choice_ids': selected} for qid, selected in answers.items()]
+    if version == SCIENTIFIC_VERSION:
+        from .exam_common import grade_full
+        return grade_full(snapshot, answers, sections, payload)
     return calculate_kt_profile_score(sections['first_subject'], sections['second_subject'], payload)
 
 
@@ -115,6 +120,12 @@ def list_configurations(user):
                     from .exam_bank_selection import readiness
                     if not readiness(checked['language'])['ready']:
                         raise ValidationError({'configuration_id': _BANK_UNAVAILABLE})
+                    if checked['format'] == 'scientific':
+                        from .exam_common import select_common
+                        try:
+                            select_common(checked['language'])
+                        except ValidationError:
+                            raise ValidationError({'configuration_id': _BANK_UNAVAILABLE})
                 else:
                     _freeze_content(_source_quiz(checked), checked)
             except ValidationError as error:
@@ -170,8 +181,8 @@ def _validated_state(attempt, data):
             raise ValidationError({'answers': 'Выбранный вариант не должен повторяться.'})
         if any(cid not in allowed for cid in options):
             raise ValidationError({'answers': 'Выбранный вариант не принадлежит указанному вопросу.'})
-        if questions[qid]['section_id'] == 'first_subject' and len(options) > 1:
-            raise ValidationError({'answers': 'В первом предмете можно выбрать только один вариант.'})
+        if questions[qid]['section_id'] != 'second_subject' and len(options) > 1:
+            raise ValidationError({'answers': 'В этом разделе можно выбрать только один вариант.'})
         selected[str(qid)] = list(options)
     flags = list(data.get('flagged_question_ids', attempt.flagged_question_ids))
     if len(flags) != len(set(flags)) or any(qid not in questions for qid in flags):
@@ -187,9 +198,9 @@ def _validated_state(attempt, data):
 def _finalize_locked(attempt, reason, now):
     if attempt.status == 'completed':
         return
-    if attempt.configuration_snapshot.get('scoring_version') != KT_PROFILE_SCORING_VERSION:
+    if attempt.configuration_snapshot.get('scoring_version') not in (KT_PROFILE_SCORING_VERSION, SCIENTIFIC_VERSION):
         raise ValidationError({'scoring_version': 'Версия правил этой попытки пока не поддерживается; результат не изменён.'})
-    grading = _grade(attempt.content_snapshot, attempt.answers)
+    grading = _grade(attempt.content_snapshot, attempt.answers, attempt.configuration_snapshot['scoring_version'])
     score = grading['earned_points'] * 100 // grading['max_points']
     completed_at = attempt.deadline if reason == 'deadline' else now
     elapsed = max(0, int((completed_at - attempt.started_at).total_seconds()))
@@ -197,12 +208,13 @@ def _finalize_locked(attempt, reason, now):
     # can race Django's deletion Collector after it has already cleared old
     # references. Original IDs remain in snapshots; no content link is required.
     # The attempt owns idempotency; never reuse the legacy submission UUID namespace.
+    mode = Result.SCIENTIFIC if grading['scoring_version'] == SCIENTIFIC_VERSION else Quiz.Mode.KT_PROFILE
     result = Result.objects.create(
         student=attempt.student, score=score,
-        scoring_mode=Quiz.Mode.KT_PROFILE, scoring_details=grading,
+        scoring_mode=mode, scoring_details=grading,
     )
     quiz_snapshot = deepcopy(attempt.content_snapshot['quiz'])
-    quiz_snapshot.update(mode=Quiz.Mode.KT_PROFILE, scoring_version=grading['scoring_version'],
+    quiz_snapshot.update(mode=mode, scoring_version=grading['scoring_version'],
                          configuration=deepcopy(attempt.configuration_snapshot), exam_attempt_id=str(attempt.pk))
     detail = QuizAttemptDetail.objects.create(
         student=attempt.student, result=result, quiz_snapshot=quiz_snapshot,
@@ -230,7 +242,7 @@ def _finalize_locked(attempt, reason, now):
         ))
     QuestionAnswer.objects.bulk_create(rows)
     result.submission_response = {
-        'id': result.pk, 'mode': Quiz.Mode.KT_PROFILE, 'score': score,
+        'id': result.pk, 'mode': mode, 'score': score,
         'total_questions': len(question_ids), 'correct_count': detail.correct_answers,
         'grading': grading,
         'correct_answers_ids': {q['id']: q['correct_choice_ids'] for q in attempt.content_snapshot['questions']},
@@ -294,7 +306,11 @@ def start_attempt(user, data):
         try:
             last_draw = _bank_last_draw(user, config['id'])
             content = select_profile_content(config['language'], last_draw=last_draw)
-        except InsufficientExamPool as error:
+            if config['format'] == 'scientific':
+                from .exam_common import extend_snapshot, select_common
+                extend_snapshot(content, select_common(config['language'], last_draw, lock=True))
+                _grade(content, {}, SCIENTIFIC_VERSION)
+        except (InsufficientExamPool, ValidationError) as error:
             # Editorial levels and invalid row IDs remain in the manager API.
             raise ValidationError({'configuration_id': _BANK_UNAVAILABLE}) from error
         content['quiz']['title'] = config['title']

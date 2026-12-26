@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import {languageName} from '../learning/preparation';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, BookOpen, Camera, ChevronDown, ChevronRight, Settings } from 'lucide-react';
 import {activeParams, useSection} from './useSection';
@@ -145,7 +146,7 @@ function CourseRow({course}) {
       ? <img alt="" loading="lazy" src={getMediaUrl(src)} onError={() => setBroken(true)}/>
       : <BookOpen size={23} aria-hidden="true"/>}</span>
     <span className="study-label"><strong>{course.title}</strong>
-      {course.category_title && <small>{course.category_title}</small>}
+      {course.language && <small>{languageName[course.language]}</small>}
     </span>
     {Number.isFinite(course.progress) && <span>{course.progress}%</span>}
     <ChevronRight size={18} aria-hidden="true"/>

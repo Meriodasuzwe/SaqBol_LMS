@@ -73,12 +73,20 @@ class LessonSerializer(serializers.ModelSerializer):
         return attrs
 
 class CourseSerializer(serializers.ModelSerializer):
+    study_subject = serializers.SerializerMethodField()
+
+    def get_study_subject(self, obj):
+        if not obj.program_subject_id:
+            return None
+        subject = obj.program_subject.subject
+        return dict(code=subject.code, title=subject.title, title_kk=subject.title_kk)
+
     category_title = serializers.ReadOnlyField(source='category.title')
     teacher_name = serializers.ReadOnlyField(source='teacher.username')
     lessons = LessonSerializer(many=True, read_only=True)
     
     category = serializers.PrimaryKeyRelatedField(
-        queryset=Category.objects.all(), 
+        queryset=Category.objects.all(), required=False,
         write_only=True
     )
 
@@ -101,7 +109,7 @@ class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = [
-            'id', 'title', 'description', 'program_subject', 'language', 'open_study',
+            'id', 'title', 'description', 'program_subject', 'study_subject', 'language', 'open_study',
             'short_description', 'cover_image', 'image_url',
             'price', 'category', 'category_title', 
             'teacher_name', 'lessons', 'progress', 'status',
@@ -110,6 +118,8 @@ class CourseSerializer(serializers.ModelSerializer):
         ]
 
     def validate(self, attrs):
+        if not self.instance and 'category' not in attrs and not attrs.get('program_subject'):
+            raise serializers.ValidationError({'program_subject': 'Выберите предмет курса.'})
         if 'program_subject' not in attrs and 'language' not in attrs:
             return attrs
         user = self.context['request'].user
@@ -143,6 +153,9 @@ class CourseSerializer(serializers.ModelSerializer):
         return 0
         
     def create(self, validated_data):
+        # Existing packages and older clients still depend on the required foreign key.
+        if 'category' not in validated_data:
+            validated_data['category'], _ = Category.objects.get_or_create(title='Подготовка к КТ')
         return Course.objects.create(**validated_data)
 
     def get_is_enrolled(self, obj):

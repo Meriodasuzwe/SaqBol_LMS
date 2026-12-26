@@ -342,3 +342,11 @@
 }
 
 .exam-resume-prompt{margin-top:20px;padding-block:16px;border-block:1px solid var(--exam-line)}.exam-resume-prompt p{max-width:70ch;margin-top:8px;line-height:1.6}.exam-start-buttons{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}.exam-start-buttons .exam-button{white-space:normal;text-align:center}@media(max-width:600px){.exam-start-buttons{width:100%;flex-direction:column}.exam-start-buttons .exam-button{width:100%}}
+
+.exam-shared-material { margin: 1rem 0; padding: 1rem; border: 1px solid var(--exam-line); border-radius: 12px; }
+.exam-shared-material summary { cursor: pointer; font-weight: 600; }
+.exam-shared-material details div {
+  margin-top: .75rem; max-height: 36vh; overflow-y: auto; white-space: pre-wrap;
+  line-height: 1.7; overflow-wrap: anywhere; padding-right: .75rem;
+}
+.exam-shared-material audio { width: 100%; display: block; }

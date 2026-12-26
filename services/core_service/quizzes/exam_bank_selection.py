@@ -33,11 +33,13 @@ class CanReviewExamBank(BasePermission):
 
 
 def validate_candidate(row):
-    error = classification_error(row.subject, row.exam_topic_code, row.difficulty, complete=True)
-    if error: raise ValidationError({'exam_topic_code':error})
+    if row.subject not in ('english', 'readiness'):
+        error = classification_error(row.subject, row.exam_topic_code, row.difficulty, complete=True)
+        if error:
+            raise ValidationError({'exam_topic_code': error})
     if row.usage not in ('exam','both'):
         raise ValidationError({'usage':'Вопрос должен быть предназначен для пробников или обоих режимов.'})
-    fields = ('subject','topic','language','usage','text','explanation','choices','exam_topic_code','difficulty')
+    fields = ('material_id','subject','topic','language','usage','text','explanation','choices','exam_topic_code','difficulty')
     serializer = BankSerializer(data={key:getattr(row,key) for key in fields})
     serializer.is_valid(raise_exception=True)
     try:
@@ -57,7 +59,7 @@ def language_or_error(language):
 
 def pool(language, *, lock=False):
     language_or_error(language)
-    rows = BankQuestion.objects.filter(language=language, usage__in=('exam','both'), exam_status='approved').order_by('pk')
+    rows = BankQuestion.objects.filter(subject__in=('first_subject', 'second_subject'), language=language, usage__in=('exam','both'), exam_status='approved').order_by('pk')
     if lock: rows = rows.select_for_update()
     buckets, invalid = defaultdict(list), []
     for row in rows:
