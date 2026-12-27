@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import api from '../api';
+import { useTranslation } from 'react-i18next';
+import ExamMaterial from './ExamMaterial';
 import QuestionImage from '../question-bank/QuestionImage';
 import { ExamDialog, ExamText } from './ExamPrimitives';
 
@@ -40,7 +42,9 @@ function PracticeQuestion({ question, selected, change, feedback, busy, c }) {
 }
 
 export default function TopicPractice({ topic, practiceKey, c, onClose, onChecked, onRemaining }) {
-  const [questions, setQuestions] = useState([]);
+  const { i18n } = useTranslation();
+  const language = (i18n.resolvedLanguage || i18n.language).split('-')[0];
+  const [{questions, materials}, setBatch] = useState({questions: []});
   const [answers, setAnswers] = useState({});
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState(null);
@@ -57,7 +61,7 @@ export default function TopicPractice({ topic, practiceKey, c, onClose, onChecke
     let live = true;
     setError(false);
     api.post('exams/practice/', { practice_key: practiceKey }).then(({data}) => {
-      if (live) setQuestions(data.questions);
+      if (live) setBatch(data);
     }).catch(() => { if (live) setError(true); });
     return () => { live = false; };
   }, [practiceKey, reload]);
@@ -138,6 +142,8 @@ export default function TopicPractice({ topic, practiceKey, c, onClose, onChecke
               onClick={() => setIndex(i)}>{i + 1}{result && (state === 'correct' ? ' ✓' : state === 'unanswered' ? ' –' : ' ×')}</button>;
           })}
         </nav>}
+        <ExamMaterial attemptId={question.attempt_id} materialId={question.material_id}
+          material={materials?.[question.attempt_id]?.[question.material_id]} language={language}/>
         <PracticeQuestion question={question} selected={answers[question.id] || []} c={c} busy={busy}
           feedback={result?.questions[index]} change={ids => setAnswers(prev => ({...prev, [question.id]: ids}))}/>
       </>}

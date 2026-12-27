@@ -57,7 +57,10 @@ function renderAttempt(question, { mode = 'active', responseType = 'single', mat
     },
   };
   const { default: ExamAttempt } = loadJsx('ExamAttempt', {
-    '../Listening': {Player: ({path}) => React.createElement('audio', {src:path})}, '../quizRecording': {listeningCopy: () => ({})},
+    './ExamMaterial': loadJsx('ExamMaterial', {
+      '../Listening': {Player: ({path}) => React.createElement('audio', {src:path})},
+      '../quizRecording': {listeningCopy: () => ({})},
+    }),
     react,
     'react-router-dom': {
       Link: ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children),

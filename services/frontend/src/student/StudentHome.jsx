@@ -87,7 +87,7 @@ export default function StudentHome({name}) {
   const grants = program ? '/grants?program='+program.code+(goal?'&track='+goal.format:'') : '/grants';
   const lesson = plan.resume || plan.next;
   const attempt = plan.active;
-  const topic = practice && topicTitle(practice,lang);
+  const topic = practice && topicTitle(practice,lang,c);
   const stats = [program?.code,goal && g[goal.format],languageName[pref?.language]].filter(Boolean).join(' · ');
   const action = {
     active: attempt && [t.active,attempt.configuration.title,attempt.deadline && copy.deadline+' · '+studyDateFormatter(lang,

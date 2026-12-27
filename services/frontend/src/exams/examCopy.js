@@ -89,5 +89,31 @@ Object.assign(en, {
   calcError: 'Check expression', eraseDigit: 'Delete character', clearCalc: 'Clear',
   fullScreen: 'Full screen', reduceScreen: 'Exit full screen', screenError: 'Could not change screen mode',
 });
+Object.assign(ru, {
+  startTab:'Пройти пробник', resultsTab:'Мои результаты', formatFilter:'Формат и язык',
+  toGoal:'До цели', targetMet:'Цель достигнута', targetScore:'Цель', lost:'Потеряно баллов',
+  startWith:'Начните с темы', openMistake:'Разобрать ошибку', openSkip:'Открыть пропуск',
+  historyHint:'Сначала темы, в которых ошибки повторялись чаще. Откройте тему для разбора.',
+  reviewTopicsHint:'Откройте тему, чтобы посмотреть ответы и пояснения.',
+  chartHint:'Выберите столбец, чтобы открыть результат попытки.',
+  'EN-LISTEN':'Аудирование', 'EN-GRAM':'Грамматика и лексика', 'EN-READ':'Чтение', 'TGO-01':'Сравнение величин', 'TGO-02':'Уравнения, геометрия и задачи', 'TGO-03':'Таблицы, диаграммы и схемы', 'TGO-04':'Заполнение пропусков', 'TGO-05':'Понимание текста', 'TGO-06':'Анализ нескольких источников',
+});
+Object.assign(kk, {
+  startTab:'Сынақ тапсыру', resultsTab:'Нәтижелерім', formatFilter:'Формат және тіл',
+  toGoal:'Мақсатқа дейін', targetMet:'Мақсатқа жеттіңіз', targetScore:'Мақсат', lost:'Жоғалтқан балл',
+  startWith:'Осы тақырыптан бастаңыз', openMistake:'Қатені талдау', openSkip:'Өткізілген сұрақты ашу',
+  historyHint:'Алдымен қателер жиі қайталанған тақырыптар көрсетілген. Талдау үшін тақырыпты ашыңыз.',
+  reviewTopicsHint:'Жауаптар мен түсіндірмелерді көру үшін тақырыпты ашыңыз.',
+  chartHint:'Нәтижені көру үшін бағанды таңдаңыз.',
+  'EN-LISTEN':'Тыңдалым', 'EN-GRAM':'Грамматика және лексика', 'EN-READ':'Оқылым', 'TGO-01':'Шамаларды салыстыру', 'TGO-02':'Теңдеулер, геометрия және есептер', 'TGO-03':'Кестелер, диаграммалар және сызбалар', 'TGO-04':'Бос орындарды толтыру', 'TGO-05':'Мәтінді түсіну', 'TGO-06':'Бірнеше дереккөзді талдау',
+});
+Object.assign(en, {
+  startTab:'Take an exam', resultsTab:'My results', formatFilter:'Format and language',
+  toGoal:'Points to go', targetMet:'Goal reached', targetScore:'Goal', lost:'Points lost',
+  startWith:'Start here', openMistake:'Review mistake', openSkip:'Review skipped question',
+  historyHint:'Recurring mistakes appear first. Open a topic to review it.',
+  reviewTopicsHint:'Open a topic to review your answers and explanations.',
+  'EN-LISTEN':'Listening', 'EN-GRAM':'Grammar and vocabulary', 'EN-READ':'Reading', 'TGO-01':'Comparing quantities', 'TGO-02':'Equations, geometry and problems', 'TGO-03':'Tables and charts', 'TGO-04':'Gap filling', 'TGO-05':'Reading comprehension', 'TGO-06':'Multiple sources',
+});
 export const examMessages = { ru, kk, en };
 export const getExamCopy = language => examMessages[language?.split('-')[0]] || ru;

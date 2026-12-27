@@ -47,7 +47,7 @@ async function withExam(run) {
     './examSession':{sectionProgress}, './calculate':{calculate},
   }).default;
   const ExamAttempt = load('exams/ExamAttempt.jsx', {
-    '../Listening': {Player: ({path}) => React.createElement('audio', {src:path})}, '../quizRecording': {listeningCopy: () => ({})},
+    './ExamMaterial':empty,
     react:React, 'react/jsx-runtime':jsx, 'react-router-dom':router,
     'lucide-react':new Proxy({}, {get:()=>empty}), '../question-bank/QuestionImage':empty,
     '../Wordmark': empty, '../BugReportWidget':empty, './ExamTools':ExamTools, './ExamResult':empty, './examRecovery':{browserExamStorage},

@@ -45,10 +45,11 @@ function TopicHistory({ group, c, language, onChecked }) {
     const total = topic.practice_count;
     const left = topic.remaining_count ?? total;
     const practiceLabel = left === total ? c.practice : left ? c.practiceRemaining : c.practiceAll;
-    const title = topicTitle(topic, language);
+    const title = topicTitle(topic, language, c);
     const open = key => setPractice({topic: {...topic, title}, key});
     const review = '/exams/attempts/' + topic.review_attempt_id + '/review?section=' + topic.section_id + '&question=' + topic.question_id;
-    return <li key={review}>
+    return <li key={review}><details className="exam-topic-row">
+      <summary>
       <div>
         <p className="exam-muted">{topic.section_title}</p>
         <h4>{title}</h4>
@@ -60,6 +61,7 @@ function TopicHistory({ group, c, language, onChecked }) {
           {c.practiceCorrected} · {total - left} {c.of} {total}
         </p>}
       </div>
+      </summary>
       <div className="exam-error-frequency">
         {topic.affected_attempts > 0 && <strong>{c.affectedExams} · {topic.affected_attempts} / {topic.attempts}</strong>}
         <div className="exam-topic-actions">
@@ -72,13 +74,13 @@ function TopicHistory({ group, c, language, onChecked }) {
             onClick={() => open(topic.remaining_key || topic.practice_key)}>{practiceLabel} · {left || total}</button>}
         </div>
       </div>
-    </li>;
+    </details></li>;
   });
   return <section className="exam-error-topics">
     <h3>{c.topicHistory}</h3>
     {count < attempts.length && <p className="exam-muted">{c.classifiedExams} · {count} / {attempts.length}</p>}
     {rows.length ? <>
-      <p className="exam-muted">{c.frequencyHint}</p>
+      <p className="exam-muted">{c.historyHint}</p>
       <ul>{rows.slice(0, 3)}</ul>
       {rows.length > 3 && <details>
         <summary>{c.otherTopics} ({rows.length - 3})</summary>
@@ -91,7 +93,7 @@ function TopicHistory({ group, c, language, onChecked }) {
   </section>;
 }
 
-export default function ExamProgress({ c, language }) {
+export default function ExamProgress({ c, language, requested }) {
   const [data, setData] = useState(null);
   const [chosen, setChosen] = useState('');
   const [error, setError] = useState(false);
@@ -109,7 +111,9 @@ export default function ExamProgress({ c, language }) {
     <button type="button" className="exam-button" onClick={() => setRetry(value => value + 1)}>{c.retry}</button>
   </div>;
   if (!data?.groups?.length) return null;
-  const group = data.groups.find(g => g.configuration_id === chosen) || data.groups[0];
+  const groups = [...data.groups].sort((a,b) =>
+    Date.parse(b.attempts.at(-1).completed_at) - Date.parse(a.attempts.at(-1).completed_at));
+  const group = groups.find(g => g.configuration_id === (chosen || requested)) || groups[0];
   function updatePractice(key, update) {
     setData(prev => ({...prev, groups: prev.groups.map(g => g.configuration_id !== group.configuration_id ? g : {
       ...g, topics: g.topics.map(t => t.practice_key === key ? {...t, ...update} : t),
@@ -118,13 +122,13 @@ export default function ExamProgress({ c, language }) {
   return <section className="exam-progress" aria-labelledby="exam-progress-title">
     <div className="exam-progress-heading">
       <h2 id="exam-progress-title">{c.progressTitle}</h2>
-      {data.groups.length > 1 && <select aria-label={c.language} value={group.configuration_id}
+      {data.groups.length > 1 && <select aria-label={c.formatFilter} value={group.configuration_id}
         onChange={event => setChosen(event.target.value)}>
-        {data.groups.map(g => <option key={g.configuration_id} value={g.configuration_id}>{g.title} · {g.language.toUpperCase()}</option>)}
+        {groups.map(g => <option key={g.configuration_id} value={g.configuration_id}>{g.title} · {g.language.toUpperCase()}</option>)}
       </select>}
     </div>
-    <p className="exam-muted">{group.title} · {group.language.toUpperCase()}
-      {group.attempts.length > 1 && <> · {c.recentExams} — {group.attempts.length}</>}
+    <p className="exam-muted">{groups.length === 1 && group.title + ' · ' + group.language.toUpperCase()}
+      {group.attempts.length > 1 && <>{groups.length === 1 && ' · '}{c.recentExams} — {group.attempts.length}</>}
     </p>
     <ScoreChart group={group} c={c} language={language}/>
     <TopicHistory key={group.configuration_id} group={group} c={c} language={language} onChecked={updatePractice}/>

@@ -20,6 +20,9 @@ function load(file){
   if(name==='./preparation.css')return {};
   if(name==='react-i18next')return {useTranslation:()=>({i18n:{language:'ru'}})};
   if(name==='./ExamProgress')return load('ExamProgress.jsx');
+  if(name==='./ExamMaterial')return load('ExamMaterial.jsx');
+  if(name==='../Listening')return {Player:({path})=>React.createElement('audio',{src:path})};
+  if(name==='../quizRecording')return {listeningCopy:()=>({})};
   if(name==='./TopicPractice')return load('TopicPractice.jsx');
   if(name==='../question-bank/QuestionImage')return ()=>null;
   if(name==='react')return React;if(name==='react/jsx-runtime')return jsx;if(name==='react-router-dom')return router;if(name==='../api')return api;if(name==='lucide-react')return new Proxy({},{get:()=>()=>null});if(name==='./ExamPrimitives')return load('ExamPrimitives.jsx');throw Error('Unexpected import '+name);
@@ -85,7 +88,9 @@ test('progress shows the actual score series and switches to separate language h
  const group={configuration_id:'kk-profile',language:'kk',title:'M094',max_points:70,attempts,topic_attempts:3,topics:[topic]};
  const single={...group,configuration_id:'ru-profile',language:'ru',attempts:attempts.slice(0,1),topic_attempts:0,topics:[]};
  const history=[{...active,status:'completed',completed_at:attempts[2].completed_at}];
- await setup({active:async()=>[],history,progress:async()=>({groups:[group,single]})},async({dom,posts})=>{
+ await setup({active:async()=>[],history,progress:async()=>({groups:[group,single]})},async({dom,posts,click})=>{
+  assert.equal(document.querySelector('.exam-progress'),null);
+  await click('Мои результаты');
   const stats=()=>[...document.querySelectorAll('.exam-trend-stats strong')].map(n=>n.textContent);
   assert.deepEqual(stats(),['46 / 70','+7','46 / 70']);
   const bars=[...document.querySelectorAll('.exam-trend-bars a')];
@@ -100,6 +105,32 @@ test('progress shows the actual score series and switches to separate language h
   assert.equal(document.querySelector('.exam-trend-bars'),null);
   assert.match(document.querySelector('.exam-progress').textContent,/темы вопросов не сохранены/);
   assert.equal(posts.length,0);
+ });
+});
+
+test('practice keeps shared playback and switches frozen materials across attempts',async()=>{
+ const history=[{...active,status:'completed',completed_at:active.started_at,earned_points:82}];
+ const topic={title:'Listening',topic_code:'EN-LISTEN',section_id:'english',section_title:'English',
+  affected_attempts:1,attempts:1,incorrect:4,review_attempt_id:'a1',question_id:1,practice_key:'audio',practice_count:4};
+ const group={configuration_id:'full',language:'ru',title:'M094',max_points:150,attempts:history,topic_attempts:1,topics:[topic]};
+ const questions=[1,2,3,4].map(id=>({id,text:'Task '+id,response_type:'single',choices:[{id,text:'Option'}],
+  attempt_id:id<=2?'a1':'a2',material_id:id===4?'read':'rec'}));
+ const materials={a1:{rec:{audio:true}},a2:{rec:{audio:true},read:{passage:'Shared passage'}}};
+ await setup({active:async()=>[],history,progress:async()=>({groups:[group]}),post:async()=>({data:{questions,materials}})},async({click})=>{
+  await click('Мои результаты');
+  await act(async()=>document.querySelector('.exam-topic-row summary').click());
+  await click('Тренироваться · 4');
+  const dialog=document.querySelector('.exam-practice');
+  const player=()=>dialog.querySelector('audio');
+  const first=player();
+  assert.equal(first.getAttribute('src'),'exams/attempts/a1/audio/rec/');
+  await click('Следующий вопрос',dialog);
+  assert.equal(player(),first);
+  await click('Следующий вопрос',dialog);
+  assert.equal(player().getAttribute('src'),'exams/attempts/a2/audio/rec/');
+  await click('Следующий вопрос',dialog);
+  assert.equal(player(),null);
+  assert.match(dialog.querySelector('details').textContent,/Shared passage/);
  });
 });
 
@@ -121,6 +152,8 @@ test('topic practice retains choices on failure, reveals explanations after chec
    {id:2,is_correct:false,correct_choice_ids:[4],explanation:'Second explanation'}]}};
  };
  await setup({active:async()=>[],history,progress:async()=>({groups:[group]}),post},async({click,posts})=>{
+  await click('Мои результаты');
+  await act(async()=>document.querySelector('.exam-topic-row summary').click());
   await click('Тренироваться · 2');
   const dialog=document.querySelector('.exam-practice');
   assert.ok(dialog.open);
@@ -166,6 +199,8 @@ test('corrections survive closing the dialog and shortened retries keep the full
    questions:questions.map(q=>({id:q.id,is_correct:q.id===1&&!!correct,correct_choice_ids:[q.id]}))}};
  };
  await setup({active:async()=>[],history,progress:async()=>({groups:[group]}),post},async({click,posts})=>{
+  await click('Мои результаты');
+  await act(async()=>document.querySelector('.exam-topic-row summary').click());
   const dialog=()=>document.querySelector('.exam-practice');
   const pick=()=>act(async()=>dialog().querySelector('input').click());
   await click('Тренироваться · 2');
@@ -194,9 +229,11 @@ test('corrections survive closing the dialog and shortened retries keep the full
 
 test('failed progress request leaves history and start available',async()=>{
  const history=[{...active,status:'completed',completed_at:active.started_at}];
- await setup({active:async()=>[],history,progress:async()=>{throw Error('offline')}},async()=>{
+ await setup({active:async()=>[],history,progress:async()=>{throw Error('offline')}},async({click})=>{
+  await click('Мои результаты');
   assert.ok(document.querySelector('.exam-history a'));
   assert.match(document.querySelector('[role=alert]').textContent,/динамику/);
+  await click('Пройти пробник');
   assert.equal(document.querySelector('.exam-start-summary .exam-button-primary').disabled,false);
  });
 });

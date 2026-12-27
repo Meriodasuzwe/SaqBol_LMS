@@ -6,7 +6,7 @@ from .exam_blueprint import VERSION
 from .bank_topics import TOPICS_KK
 from rest_framework import serializers
 from .serializers import SubmissionIdField, SubmissionUUIDField
-from .exam_practice import corrected_refs, practice_key, remaining_practice
+from .exam_practice import PRACTICE_LIMIT, corrected_refs, practice_key, remaining_practice
 
 
 class StrictSerializer(serializers.Serializer):
@@ -23,7 +23,7 @@ class PracticeStartSerializer(StrictSerializer):
 
 
 class PracticeCheckSerializer(PracticeStartSerializer):
-    answers = serializers.ListField(child=serializers.DictField(), max_length=50, allow_empty=True)
+    answers = serializers.ListField(child=serializers.DictField(), max_length=PRACTICE_LIMIT, allow_empty=True)
 
 
 class ExamStartSerializer(StrictSerializer):
@@ -79,6 +79,8 @@ def _topic_breakdown(attempt):
         topic = topics.setdefault((section, code), {
             'section_id': section, 'title': title, 'earned_points': 0, 'max_points': 0, 'questions': [],
         })
+        if section in ('english', 'readiness'):
+            topic['topic_code'] = code
         if localized and code in TOPICS_KK:
             topic['title_kk'] = TOPICS_KK[code]
         qid = question['id']
@@ -164,6 +166,8 @@ def progress_data(config, attempts):
                 'incorrect': 0, 'partial': 0, 'unanswered': 0,
             })
             row.update(title=topic['title'], section_title=titles[section])
+            if 'topic_code' in topic:
+                row['topic_code'] = topic['topic_code']
             if 'title_kk' in topic:
                 row['title_kk'] = topic['title_kk']
             row['attempts'] += 1
@@ -174,7 +178,12 @@ def progress_data(config, attempts):
                 row[question['answer_state']] += 1
                 # Oldest first: retain the latest missed version of each bank item.
                 ref = (str(attempt.pk), question['id'])
-                practice.setdefault(key, {})[sources[question['id']] or ref] = ref
+                items = practice.setdefault(key, {})
+                source = sources[question['id']] or ref
+                # Keep each snapshot's shared passage or recording together.
+                if section in ('english', 'readiness'):
+                    items.pop(source, None)
+                items[source] = ref
             # Prefer a mistake over a skip when linking to a specific review.
             error = next((q for q in issues if q['answer_state'] != 'unanswered'), None)
             if error:

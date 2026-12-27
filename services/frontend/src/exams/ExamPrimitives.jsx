@@ -60,7 +60,8 @@ export function DemoNotice({ config, c }) {
   return config?.is_demo ? <p className="exam-demo"><strong>{c.demo}.</strong> {c.demoNotice}</p> : null;
 }
 
-export function topicTitle(topic, language) {
+export function topicTitle(topic, language, c) {
+  if (topic.topic_code && c?.[topic.topic_code]) return c[topic.topic_code];
   return language?.split('-')[0] === 'kk' && topic.title_kk ? topic.title_kk : topic.title;
 }
 
