@@ -20,7 +20,14 @@ const labels = {
 
 function Diagram({code}) {
   return <svg viewBox="0 0 160 112" aria-hidden="true" className="km-diagram" fill="none" stroke="currentColor" strokeWidth="2.5">
-    {code==='DB' ? <>
+    {code==='ENGLISH' ? <g strokeWidth="6" strokeLinecap="round">
+      <path d="M26 68V56a54 51 0 0 1 108 0v12"/>
+      <rect x="16" y="57" width="24" height="40" rx="10"/><rect x="120" y="57" width="24" height="40" rx="10"/>
+      <path d="M56 65v14m12-24v34m12-47v60m12-47v34m12-24v14"/>
+    </g> : code==='TGO' ? <g strokeWidth="4" strokeLinejoin="round">
+      <path d="M14 97V15m0 82h135M32 97V69h21v28m15 0V48h21v49m15 0V31h21v66"/>
+      <path d="m31 47 32-28 29 5 38-18" strokeDasharray="6 5"/>
+    </g> : code==='DB' ? <>
       <path d="M56 34h25v44h22M81 51h28" strokeDasharray="5 3"/>
       {[[9,13],[96,33]].map(([x,y])=><g key={x} transform={`translate(${x},${y})`}>
         <rect width="55" height="66" rx="7" fill="var(--paper)"/>
@@ -135,10 +142,10 @@ export default function Learning({isAdmin}) {
       .catch(()=>{if(!controller.signal.aborted) setRows(false);});
     return ()=>controller.abort();
   },[retry]);
-  const programs = [...new Map((rows || []).map(r=>[r.program.code,r.program])).values()];
+  const programs = [...new Map((rows || []).filter(r=>r.program.code!=='COMMON').map(r=>[r.program.code,r.program])).values()];
   const returning = returningCourse(rows || [],params.get('course'));
-  const program = returning?.program || programs.find(p=>p.code===params.get('program')) || programs.find(p=>p.code===pref?.program_code) || programs.find(p=>p.code==='M094') || programs[0];
-  const subjects = (rows || []).filter(r=>r.program.id===program?.id)
+  const program = (returning?.program.code!=='COMMON' && returning?.program) || programs.find(p=>p.code===params.get('program')) || programs.find(p=>p.code===pref?.program_code) || programs.find(p=>p.code==='M094') || programs[0];
+  const subjects = (rows || []).filter(r=>r.program.id===program?.id || r.program.code==='COMMON')
     .map(row=>courseLanguage(row,pref,returning?.language || params.get('materials')));
   const paths = new Map(subjects.map(r=>[r.id,studyPath(r,r.language || lang)]));
   const recent = subjects.filter(r=>paths.get(r.id).last && paths.get(r.id).resume)
@@ -156,7 +163,7 @@ export default function Learning({isAdmin}) {
     {!current || prep.pending ? <div role="status">{rows===false ? <>{c.error} <button onClick={()=>{setRows(null);setRetry(n=>n+1)}}><RotateCw size={16}/>{c.retry}</button></> : rows===null || prep.pending ? c.loading : c.none}</div> : <>
       <div className="km-program">
         {programs.length===1 ? <span>{program.code} · {name(program)}</span> :
-          <select aria-label={c.program} value={program.code} onChange={e=>setParams({program:e.target.value})}>
+          <select aria-label={c.program} value={program?.code || ''} onChange={e=>setParams({program:e.target.value})}>
             {programs.map(p=><option key={p.id} value={p.code}>{p.code} · {name(p)}</option>)}
           </select>}
         <div>
@@ -165,9 +172,9 @@ export default function Learning({isAdmin}) {
           {courses.length===1 && <Link to={'/courses/'+courses[0].id}>{about}<ArrowRight size={16}/></Link>}
         </div>
       </div>
-      <div className="km-subjects" role="group" aria-label={c.subjects}>
+      <div className="km-subjects" role="group" aria-label={c.title}>
         {subjects.map(row=><button type="button" key={row.id} aria-pressed={current.id===row.id}
-            onClick={()=>setParams({program:program.code,subject:row.subject.code,...(current.switched?{materials:current.language}:{})},{replace:true})}>
+            onClick={()=>setParams({program:program?.code || '',subject:row.subject.code,...(current.switched?{materials:current.language}:{})},{replace:true})}>
           <span><small>{row.subject.code} {current.id===row.id && <Check size={16}/>}</small>
           <strong>{name(row.subject)}</strong><span>{c.count} · {paths.get(row.id).completed.size} / {row.topics.length}
           {row.courses.length===1 && row.courses[0].progress!=null && ' · '+row.courses[0].progress+'%'}</span></span>
@@ -178,7 +185,7 @@ export default function Learning({isAdmin}) {
         {current.missing && <span>{prep.c.missing}</span>}
         {current.switched && <strong>{languageName[current.language]}</strong>}
         <button type="button" onClick={()=>setParams({
-          program:program.code,subject:current.subject.code,...(current.switched?{}:{materials:current.alternate})
+          program:program?.code || '',subject:current.subject.code,...(current.switched?{}:{materials:current.alternate})
         },{replace:true})}>
           {current.switched ? prep.c.back : prep.c.show+' · '+languageName[current.alternate]}
         </button>

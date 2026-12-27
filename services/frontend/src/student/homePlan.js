@@ -9,7 +9,8 @@ export function homePlan({preference, programs, attempts, groups, rows, configur
   // An open attempt remains accessible even after changing preferences.
   const active = attempts.find(a=>matching(a.configuration)) || attempts[0];
   const exam = !statsOnly && configurations.find(c=>!c.is_demo && c.available && matching(c));
-  const subjects = statsOnly ? [] : rows.filter(r=>!preference || r.program.code===preference.program_code);
+  const subjects = rows.filter(r=>r.program.code==='COMMON' ||
+    (!statsOnly && (!preference || r.program.code===preference.program_code)));
   const paths = subjects.map(row=>studyPath(courseLanguage(row,preference),preference?.language || language))
     .sort((a,b)=>(b.last || '').localeCompare(a.last || ''));
   const accessible = item => item && (item.course.open_study || item.course.progress!=null);

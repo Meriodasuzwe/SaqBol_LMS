@@ -1,5 +1,4 @@
-import { Player } from '../Listening';
-import { listeningCopy } from '../quizRecording';
+import ExamMaterial from './ExamMaterial';
 import Wordmark from '../Wordmark';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -190,13 +189,7 @@ export default function ExamAttempt({ attemptId, mode, c, language }) {
           })}
         </nav>}
         {isReview && <div className="exam-section-heading"><h1>{section.title}</h1><p>{c.answeredLabel}: {answered.answered} {c.of} {answered.total}</p></div>}
-        {material && <aside key={question.material_id} className="exam-shared-material">
-          {material.audio
-            ? <Player path={`exams/attempts/${attemptId}/audio/${question.material_id}/`} copy={listeningCopy(language)} />
-            : <details open><summary>{language === 'kk' ? 'Мәтін' : 'Текст к вопросам'}</summary>
-                <div tabIndex={0}>{material.passage}</div>
-              </details>}
-        </aside>}
+        <ExamMaterial attemptId={attemptId} materialId={question.material_id} material={material} language={language}/>
         <section className="exam-question" aria-labelledby="exam-question-heading"><div className="exam-question-top"><h2 id="exam-question-heading" ref={heading} tabIndex={-1}>{c.question} {question.number} {c.of} {section.questions.length}</h2>{!isReview && <button className={'exam-button exam-button-quiet exam-flag ' + (currentFlag ? 'is-flagged' : '')} disabled={!session.editable} aria-pressed={currentFlag} onClick={() => session.toggleFlag(question.id)}><Flag size={16} aria-hidden="true" />{currentFlag ? c.unflag : c.flag}</button>}</div>
           <div id="exam-question-text"><ExamText text={question.text} /><QuestionImage item={question} attemptId={attemptId}/></div>
           <fieldset className="exam-options" disabled={!isReview && !session.editable} aria-describedby="exam-question-text"><legend>{isReview ? c.reviewOptions : section.response_type === 'single' ? c.single : c.multiple}</legend>{question.choices.map((choice, index) => {

@@ -31,7 +31,7 @@ class ExamProgressView(ExamView):
     limit = 10
 
     def get(self, request):
-        # Bounded queries per supported profile. Never lock, finish or load active exams.
+        # Bounded queries per configuration. Never lock, finish or load active exams.
         completed = ExamAttempt.objects.filter(
             student=request.user, status=ExamAttempt.Status.COMPLETED, completed_at__isnull=False,
             result__student=request.user, result__scoring_details__isnull=False,
@@ -40,7 +40,7 @@ class ExamProgressView(ExamView):
         ).order_by('-completed_at', '-pk')
         groups = []
         for config in configurations():
-            if config['is_demo'] or config['format'] != 'profile':
+            if config['is_demo']:
                 continue
             recent = list(completed.filter(
                 configuration_key=config['id'], configuration_snapshot__scoring_version=config['scoring_version'],
@@ -55,8 +55,8 @@ class PracticeStartView(ExamView):
     def post(self, request):
         serializer = PracticeStartSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        questions, _, _, _ = load_practice(request.user, serializer.validated_data['practice_key'])
-        return Response({'questions': questions})
+        questions, _, _, _, materials = load_practice(request.user, serializer.validated_data['practice_key'])
+        return Response({'questions': questions, 'materials': materials})
 
 
 class PracticeCheckView(ExamView):

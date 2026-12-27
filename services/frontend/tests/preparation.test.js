@@ -68,3 +68,13 @@ test('scientific target never treats a profile result as a score out of 150', ()
   assert.equal(Object.values(goalLimits('scientific')).reduce((a,b)=>a+b),150);
   assert.equal(Object.values(goalLimits('profile')).reduce((a,b)=>a+b),70);
 });
+
+test('full goal tracks the matching complete exam independently of profile history', () => {
+  const pref = {program_code:'M094', language:'ru', goal:{format:'scientific',total:120}};
+  const full = {program_code:'M094',language:'ru',format:'scientific',max_points:150,attempts:[{earned_points:103}]};
+  const profile = {...full,format:'profile',max_points:70,attempts:[{earned_points:55}]};
+  assert.equal(goalProgress(pref,[profile,full]).remaining,17);
+  assert.equal(goalProgress(pref,[profile,{...full,language:'kk'}]).remaining,null);
+  pref.goal = {format:'profile',total:60};
+  assert.equal(goalProgress(pref,[full,profile]).remaining,5);
+});

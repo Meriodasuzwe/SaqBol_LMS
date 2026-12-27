@@ -1,11 +1,20 @@
 """Practice from frozen exams. Only corrections are written, never exam scores."""
 from django.core import signing
 from django.db import transaction
+from rest_framework import serializers
 from rest_framework.exceptions import NotFound, ValidationError
 
 from .grading import calculate_submission_score
 from .models import ExamAttempt, PracticeCorrection
-from .serializers import QuizSubmissionSerializer
+from .serializers import AnswerItemSerializer, QuizSubmissionSerializer
+
+
+# Progress covers ten attempts, with up to 18 grammar items per attempt.
+PRACTICE_LIMIT = 180
+
+
+class PracticeSubmissionSerializer(QuizSubmissionSerializer):
+    answers = serializers.ListField(child=AnswerItemSerializer(), max_length=PRACTICE_LIMIT)
 
 
 def _signer():
@@ -45,17 +54,26 @@ def load_practice(user, key):
     for attempt in attempts:
         sections = {s['id']: s['response_type'] for s in attempt.configuration_snapshot['sections']}
         for question in attempt.content_snapshot['questions']:
-            lookup[str(attempt.pk), question['id']] = (question, sections[question['section_id']])
+            lookup[str(attempt.pk), question['id']] = (question, sections[question['section_id']], attempt)
 
     questions, answer_key, explanations = [], {}, {}
+    materials = {}
     choice_id = 0
     for question_id, (attempt_id, original_id) in enumerate(refs, 1):
         source = lookup.get((attempt_id, original_id))
         if not source:
             raise NotFound()
-        original, response_type = source
+        original, response_type, attempt = source
         # Original IDs are local to one exam. Reindex across the entire practice set.
         item = {'id': question_id, 'text': original['text'], 'response_type': response_type, 'choices': []}
+        material_id = original.get('material_id')
+        if material_id:
+            # A bank material may have changed between attempts.
+            material = attempt.content_snapshot['materials'][material_id]
+            item.update(attempt_id=attempt_id, material_id=material_id)
+            materials.setdefault(attempt_id, {})[material_id] = (
+                {'audio': True} if 'recording' in material else {'passage': material['passage']}
+            )
         if original.get('image_id'):
             item.update(image_id=original['image_id'], attempt_id=attempt_id)
         answer_key[question_id] = {}
@@ -65,12 +83,12 @@ def load_practice(user, key):
             answer_key[question_id][choice_id] = option['id'] in original['correct_choice_ids']
         questions.append(item)
         explanations[question_id] = original['explanation']
-    return questions, answer_key, explanations, refs
+    return questions, answer_key, explanations, refs, materials
 
 
 def check_practice(user, key, answers):
-    questions, answer_key, explanations, refs = load_practice(user, key)
-    submission = QuizSubmissionSerializer(data={'answers': answers}, context={'question_choices': answer_key})
+    questions, answer_key, explanations, refs, _ = load_practice(user, key)
+    submission = PracticeSubmissionSerializer(data={'answers': answers}, context={'question_choices': answer_key})
     submission.is_valid(raise_exception=True)
     validated = submission.validated_data['answers']
     for answer in validated:

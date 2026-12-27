@@ -319,7 +319,8 @@ def test_metadata_reports_review_permission_from_server_identity(graph):
     assert client.get(BANK+'topics/').status_code==403
 
 
-def test_scientific_attempt_keeps_materials_and_scores_four_sections(graph, settings):
+@pytest.mark.parametrize('practice', [False, True])
+def test_scientific_attempt_keeps_materials_and_scores_four_sections(graph, settings, practice):
     from quizzes.common_subjects import TOPICS
     from quizzes.models import BankMaterial
 
@@ -377,6 +378,41 @@ def test_scientific_attempt_keeps_materials_and_scores_four_sections(graph, sett
     assert client.get(audio).content == recording
     assert client.get(path).json()['materials'] == data['materials']
     answers = [dict(question_id=q['id'], choice_ids=[q['choices'][0]['id']]) for q in questions]
+    if practice:
+        for answer in answers[:80]:
+            answer['choice_ids'] = []
+        finish = dict(request_id=str(uuid4()), revision=0, answers=answers)
+        assert client.post(path+'finish/', finish, format='json').status_code == 200
+        progress = '/exams/progress/'
+        topics = client.get(progress).json()['groups'][0]['topics']
+        assert len(topics) == 9
+        for topic in topics:
+            key = {'practice_key': topic['practice_key']}
+            route = '/exams/practice/'
+            batch = client.post(route, key, format='json').json()
+            items = batch['questions']
+            assert len(items) == topic['practice_count']
+            assert all('correct_choice_ids' not in q and 'explanation' not in q for q in items)
+            if topic['topic_code'] in ('EN-LISTEN', 'EN-READ', 'TGO-05', 'TGO-06'):
+                ids = {q['material_id'] for q in items}
+                assert len(ids) == {'TGO-05': 3, 'TGO-06': 1}.get(topic['topic_code'], 2)
+                assert batch['materials'] == {data['id']: {mid: data['materials'][mid] for mid in ids}}
+                assert all(q['attempt_id'] == data['id'] for q in items)
+            else:
+                assert not batch['materials']
+            picked = [dict(question_id=q['id'], choice_ids=[q['choices'][0]['id']]) for q in items[:-1]]
+            checked = client.post(route+'check/', dict(**key, answers=picked), format='json').json()
+            assert checked['remaining_count'] == 1
+            retry = client.post(route, {'practice_key': checked['remaining_key']}, format='json').json()
+            assert [q['text'] for q in retry['questions']] == [items[-1]['text']]
+            if batch['materials']:
+                assert list(retry['materials'][data['id']]) == [items[-1]['material_id']]
+        assert client.get(audio).content == recording
+        assert all(t['remaining_count'] == 1 for t in client.get(progress).json()['groups'][0]['topics'])
+        assert client.get(path+'result/').json()['result']['grading']['earned_points'] == 70
+        client.force_authenticate(author)
+        assert client.post(route, key, format='json').status_code == 404
+        return
     payload = dict(request_id=str(uuid4()), revision=0, answers=answers)
     assert client.patch(path+'answers/', payload, format='json').status_code == 200
     payload.update(request_id=str(uuid4()), revision=1)
@@ -384,4 +420,22 @@ def test_scientific_attempt_keeps_materials_and_scores_four_sections(graph, sett
         result = client.post(path+'finish/', payload, format='json').json()['result']
         assert result['grading']['earned_points'] == result['grading']['max_points'] == 150
     assert Result.objects.get().scoring_mode == Result.SCIENTIFIC
+    history = client.get('/exams/progress/').json()['groups']
+    assert len(history) == 1
+    assert history[0]['configuration_id'] == config
+    assert history[0]['format'] == 'scientific' and history[0]['max_points'] == 150
+    assert history[0]['latest_sections'] == dict(english=50, readiness=30, first_subject=30, second_subject=40)
+    assert history[0]['attempts'][0]['earned_points'] == 150
     assert client.get(path+'review/').json()['materials'] == data['materials']
+
+
+def test_practice_accepts_ten_grammar_sets_without_raising_course_limit():
+    from quizzes.exam_practice import PracticeSubmissionSerializer
+    from quizzes.exam_serializers import PracticeCheckSerializer
+    from quizzes.serializers import QuizSubmissionSerializer
+
+    answers = [{'question_id': i, 'choice_ids': []} for i in range(1, 181)]
+    assert PracticeCheckSerializer(data={'practice_key': 'example', 'answers': answers}).is_valid()
+    assert PracticeSubmissionSerializer(data={'answers': answers}).is_valid()
+    assert not QuizSubmissionSerializer(data={'answers': answers[:51]}).is_valid()
+    assert not PracticeSubmissionSerializer(data={'answers': answers + [{'question_id': 181, 'choice_ids': []}]}).is_valid()

@@ -31,9 +31,10 @@ function PersonalGoal({progress}) {
   const statsOnly = programs.find(item=>item.code===program_code)?.tracks;
   const difference = reference && goal.total - reference.minimum;
   const scientific = goal.format === 'scientific';
-  const {score,target,sections,remaining} = goalProgress(preference, progress.data?.groups || []);
-  const gap = scientific ? g.subjectGap : g.remaining;
-  const done = scientific ? g.subjectDone : g.reached;
+  const {score,target,sections,remaining,maximum} = goalProgress(preference, progress.data?.groups || []);
+  const profileOnly = scientific && maximum === 70;
+  const gap = profileOnly ? g.subjectGap : g.remaining;
+  const done = profileOnly ? g.subjectDone : g.reached;
   return <section className="study-goal">
     <div><h2>{g.title} · {goal.total} {g.out} {scientific ? 150 : 70}</h2>
       <Link to="/settings?tab=preparation" aria-label={g.title}><Settings size={17}/></Link>
@@ -44,13 +45,13 @@ function PersonalGoal({progress}) {
       <strong>{g.gap} {difference>0?'+':''}{difference}</strong>
     </Link>}
     {statsOnly && <p>{g.statsOnly}</p>}
-    {!statsOnly && scientific && <p>{g.tracked}{target != null && ' '+g.target+' · '+target+' / 70'}</p>}
+    {!statsOnly && profileOnly && <p>{g.tracked}{target != null && ' '+g.target+' · '+target+' / 70'}</p>}
     {!statsOnly && progress.data && (score == null ? <p>{g.waiting}</p> : <>
       <div className="goal-track">
-        <span>{scientific ? g.subjects : g.current} · <b>{score} / 70</b></span>
+        <span>{profileOnly ? g.subjects : g.current} · <b>{score} / {maximum}</b></span>
         {remaining !== null && <span>{remaining ? gap+' · '+remaining : done}</span>}
       </div>
-      {target > 0 && <progress aria-label={scientific ? g.subjects : g.title}
+      {target > 0 && <progress aria-label={profileOnly ? g.subjects : g.title}
         max={target} value={Math.min(score,target)}/>}
     </>)}
     {goal.sections && <details>
@@ -92,7 +93,7 @@ function ExamOverview({active, progress, copy, c, language}) {
           <span className="study-score">{copy.latest} · {group.language.toUpperCase()} <b>{latest.earned_points} / {group.max_points}</b></span>
           <ChevronDown aria-hidden="true" size={19}/>
         </summary>
-      {groups.length > 1 ? <select aria-label={c.language} value={group.configuration_id} onChange={e=>setSelected(e.target.value)}>
+      {groups.length > 1 ? <select aria-label={c.formatFilter} value={group.configuration_id} onChange={e=>setSelected(e.target.value)}>
         {groups.map(g=><option key={g.configuration_id} value={g.configuration_id}>{g.title} · {g.language.toUpperCase()}</option>)}
       </select> : <p>{group.title} · {group.language.toUpperCase()}</p>}
       <ScoreChart group={group} c={c} language={language}/>
@@ -111,7 +112,7 @@ function PracticeList({progress, copy, c, language}) {
   }))).filter(topic => topic.practice_count > 0);
   const pending = topics.filter(topic => (topic.remaining_count ?? topic.practice_count) > 0);
   function row(topic) {
-    const title = topicTitle(topic, language);
+    const title = topicTitle(topic, language, c);
     const left = topic.remaining_count ?? topic.practice_count;
     return <button className="study-row study-topic" key={topic.practice_key}
       onClick={() => setRound({topic: {...topic, title}, key: topic.remaining_key || topic.practice_key})}>

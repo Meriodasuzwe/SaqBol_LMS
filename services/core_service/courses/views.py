@@ -193,8 +193,7 @@ class LearningView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        # Shared courses are discoverable across programmes in the library.
-        rows = [row for row in StudyCatalogView.catalog() if row['program']['code'] != Program.COMMON]
+        rows = StudyCatalogView.catalog()
         by_link = {row['id']: row for row in rows}
         for row in rows:
             row['courses'] = []
@@ -219,7 +218,9 @@ class LearningView(APIView):
                     if position and any(s['id'] == position.step_id for s in lesson['steps']):
                         item['position'] = dict(step=position.step_id, viewed_at=position.viewed_at)
             by_link[course.program_subject_id]['courses'].append(item)
-        return Response(rows)
+        # A shared subject joins the learning path only once it has published lessons.
+        return Response([row for row in rows if row['program']['code'] != Program.COMMON
+                         or any(course['lessons'] for course in row['courses'])])
 
 
 class CourseListView(generics.ListCreateAPIView):

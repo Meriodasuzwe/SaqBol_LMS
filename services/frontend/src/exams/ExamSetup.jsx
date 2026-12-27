@@ -12,7 +12,7 @@ function resumableRows(data, configurationId) {
   return data.results;
 }
 
-function AttemptList({ type, c, language }) {
+function AttemptList({ type, c, language, requested }) {
   const [data, setData] = useState({ results: [], next_offset: null });
   const [visible, setVisible] = useState(3);
   const [loading, setLoading] = useState(true);
@@ -43,14 +43,15 @@ function AttemptList({ type, c, language }) {
   if (type === 'active') return list;
   // History finalizes expired attempts before progress is read.
   return <>
-    {data.results.length > 0 && <ExamProgress c={c} language={language}/>}
-    <details className="exam-history"><summary><BookOpen size={19} aria-hidden="true" />{c.history}</summary>{list}</details>
+    {data.results.length > 0 && <ExamProgress c={c} language={language} requested={requested}/>}
+    {!data.results.length ? list : <details className="exam-history"><summary><BookOpen size={19} aria-hidden="true" />{c.history}</summary>{list}</details>}
   </>;
 }
 
 export default function ExamSetup({ c, language }) {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const results = params.get('view') === 'results';
   const [configurations, setConfigurations] = useState([]);
   const prep = usePreparation();
   const [choice, setSelectedId] = useState('');
@@ -64,7 +65,6 @@ export default function ExamSetup({ c, language }) {
   const [confirmNew, setConfirmNew] = useState(null);
   const startIds = useRef(new Map());
   const startBusy = useRef(false);
-  const settingsRef = useRef(null);
   const load = useCallback(async () => {
     setLoading(true); setError(false);
     try {
@@ -114,9 +114,14 @@ export default function ExamSetup({ c, language }) {
     } finally { startBusy.current = false; setStarting(false); }
   };
   return <div className="exam-page exam-setup">
-    <header className="exam-setup-heading"><div><h1>{c.title}</h1><p className="exam-muted">{c.intro}</p></div><button className="exam-button exam-button-primary" onClick={() => { settingsRef.current?.scrollIntoView({ block: 'start' }); settingsRef.current?.focus(); }}>{c.take}<ArrowRight size={18} aria-hidden="true" /></button></header>
+    <header className="exam-setup-heading"><h1>{c.title}</h1></header>
+    <nav className="exam-views" aria-label={c.title}>
+      <button aria-current={!results ? 'page' : undefined} onClick={() => setParams({})}>{c.startTab}</button>
+      <button aria-current={results ? 'page' : undefined} onClick={() => setParams({view:'results'})}>{c.resultsTab}</button>
+    </nav>
+    {results ? <AttemptList type="completed" c={c} language={language} requested={params.get('configuration')}/> : <>
     <section className="exam-continue" aria-labelledby="exam-continue-heading"><h2 id="exam-continue-heading"><RotateCcw size={19} aria-hidden="true" />{c.active}</h2><AttemptList type="active" c={c} language={language} /></section>
-    <section ref={settingsRef} tabIndex={-1} className="exam-settings" aria-labelledby="exam-format-heading">
+    <section className="exam-settings" aria-labelledby="exam-format-heading">
       <h2 id="exam-format-heading">{c.format}</h2>
       <Preparation state={prep} onSave={()=>{setSelectedId(''); setStartError('');}}/>
       {loading || prep.pending ? <ExamLoading label={c.load} /> : error ? <div className="exam-notice" role="alert"><p>{c.loadError}</p><button className="exam-button" onClick={load}>{c.retry}</button></div> : <>
@@ -149,6 +154,6 @@ export default function ExamSetup({ c, language }) {
       {startError&&<p role="alert">{startError}</p>}
       <div className="exam-dialog-actions"><button type="button" className="exam-button" disabled={starting} onClick={()=>start(true)}>{starting?c.starting:c.confirmNewAttempt}</button><Link className="exam-button exam-button-primary" to={'/exams/attempts/'+confirmNew?.attempt.id} onClick={event=>{if(starting)event.preventDefault();else setConfirmNew(null)}}>{c.resume}</Link></div>
     </ExamDialog>
-    <AttemptList type="completed" c={c} language={language}/>
+    </>}
   </div>;
 }

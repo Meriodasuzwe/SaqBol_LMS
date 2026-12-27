@@ -6,7 +6,7 @@ from django.core.management import call_command, CommandError
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 
-from courses.models import Course, Lesson, Program, ProgramSubject, Subject, Topic
+from courses.models import Course, Lesson, LessonStep, Program, ProgramSubject, Subject, Topic
 from quizzes.exam_blueprint import TOPIC_RULES
 from quizzes.models import BankQuestion, ExamAttempt, Quiz
 
@@ -381,6 +381,13 @@ def test_shared_courses_in_library_not_preparation_programmes(django_user_model)
     assert client.get('/courses/').json()[0]['study_subject']['code'] == 'ENGLISH'
     assert Category.objects.count() == 1
     assert {r['program']['code'] for r in client.get('/courses/learning/').json()} == {'M094'}
+    course = Course.objects.get(pk=created.json()['id'])
+    topic = Topic.objects.create(code='EN-LISTEN', title='Listening', position=1,
+                                 subject=course.program_subject.subject)
+    lesson = Lesson.objects.create(course=course, topic=topic, title='First recording', order=1)
+    LessonStep.objects.create(lesson=lesson, order=1, step_type='text', title='Intro', content='Start here')
+    shared, = [r for r in client.get('/courses/learning/').json() if r['program']['code']=='COMMON']
+    assert shared['courses'][0]['lessons'][0]['id'] == lesson.pk
     assert [p['code'] for p in client.get('/courses/preparation/').json()['programs']] == ['M094']
     assert client.put('/courses/preparation/', dict(program_code='COMMON', language='kk'),
                       format='json').status_code == 400
