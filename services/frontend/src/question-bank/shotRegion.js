@@ -72,3 +72,16 @@ export function updateRegions(rows,record,scope,region){
   else throw Error('Invalid scope');
   return [invalidateText(source,updated)];
 }
+
+// A student illustration is always an explicit crop, independent of the OCR region.
+export function cropIllustration(image,box){
+  if(!validRegion(box))throw Error('Select an illustration');
+  const [x,y,w,h]=toPixels(box,image.naturalWidth,image.naturalHeight);
+  const canvas=document.createElement('canvas');
+  canvas.width=w;
+  canvas.height=h;
+  canvas.getContext('2d').drawImage(image,x,y,w,h,0,0,w,h);
+  const url=canvas.toDataURL('image/webp',.93);
+  if(!url.startsWith('data:image/webp;base64,')||url.length>700023)throw Error('Invalid crop');
+  return url.split(',')[1];
+}

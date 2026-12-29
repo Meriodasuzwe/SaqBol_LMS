@@ -31,3 +31,11 @@ for (const locale of ['ru','kk-KZ','en']) {
     assert.equal(choices.length,2);
   });
 }
+
+test('TGO example includes the topic and four options in the selected language', () => {
+  const guide=importGuide('ru','word','readiness','kk');
+  assert.match(guide.sample,/^1\. \[TGO-02 B\].+\nA\..+\nB\..+\nC\..+\nD\..+\nЖауап: C$/);
+  assert.match(guide.prompt,/TGO-02 B/);
+  assert.match(guide.prompt,/В тексте/);
+  assert.match(importGuide('ru','excel').prompt,/столбце Q/);
+});

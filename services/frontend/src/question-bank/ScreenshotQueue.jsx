@@ -35,9 +35,10 @@ function Picture({owner,record,c,onAttach,disabled,draft,change,onRegionChange})
     {draft?<ShotOcr key={draft.language+JSON.stringify(region)} encoded={data} region={region} cached={group.source.ocr?.[draft.language]} {...{draft,disabled,change}}>{picker}</ShotOcr>:picker}
     {onAttach&&<>
       <p className="qb-help">{c.hint}</p>
+      <RegionPicker encoded={data} group={group} disabled={disabled} attachment={{copy:c,onAttach}}/>
       <button type="button" disabled={disabled} className="btn btn-outline btn-sm" onClick={()=>{
         if(window.confirm(c.confirm))onAttach(data);
-      }}><ImagePlus size={16}/>{c.attach}</button>
+      }}><ImagePlus size={16}/>{c.whole}</button>
     </>}
   </>;
 }

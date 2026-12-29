@@ -1,7 +1,7 @@
 import {useRef,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Crop,X} from 'lucide-react';
-import {dragRegion,regionFor,regionStyle,validRegion} from './shotRegion';
+import {cropIllustration,dragRegion,regionFor,regionStyle,validRegion} from './shotRegion';
 import {saveRegion} from './shotQueue';
 import {regionCopy} from './regionCopy';
 import './region-picker.css';
@@ -14,12 +14,13 @@ function point(event){
   return {x:unit((event.clientX-rect.left)/rect.width),y:unit((event.clientY-rect.top)/rect.height)};
 }
 
-export default function RegionPicker({owner,encoded,group,disabled,onSaved}){
+export default function RegionPicker({owner,encoded,group,disabled,onSaved,attachment}){
   const {i18n}=useTranslation();
   const c=regionCopy(i18n.resolvedLanguage||i18n.language);
-  const {source,count}=group;
-  const region=regionFor(source);
-  const custom=Object.hasOwn(source,'ownRegion');
+  const {source}=group;
+  const count=attachment?1:group.count;
+  const region=attachment?null:regionFor(source);
+  const custom=!attachment&&Object.hasOwn(source,'ownRegion');
   const dialog=useRef(null),gesture=useRef(null);
   const [box,setBox]=useState(null);
   const [aspect,setAspect]=useState(1);
@@ -62,23 +63,31 @@ export default function RegionPicker({owner,encoded,group,disabled,onSaved}){
     if(saving||gesture.current)return;
     setSaving(true);setError('');
     try {
-      const row=await saveRegion(owner,source,scope,box);
-      onSaved(row);dialog.current.close();
-    } catch {setError(c.error)}
+      if(attachment){
+        const cropped=cropIllustration(dialog.current.querySelector('img'),box);
+        if(!window.confirm(attachment.copy.confirm))return;
+        attachment.onAttach(cropped);
+      }else{
+        const row=await saveRegion(owner,source,scope,box);
+        onSaved(row);
+      }
+      dialog.current.close();
+    } catch {setError(attachment?attachment.copy.cropError:c.error)}
     finally {setSaving(false)}
   }
 
+  const title=attachment?attachment.copy.cropTitle:c.title;
   return <div className="sq-region">
     <button type="button" className="btn btn-outline btn-sm" disabled={disabled} onClick={open}>
-      <Crop size={16}/>{region?c.edit:c.choose}
+      <Crop size={16}/>{attachment?title:region?c.edit:c.choose}
     </button>
-    <small role="status">{region?(custom?c.custom:c.shared):c.full}</small>
-    <dialog ref={dialog} aria-label={c.title} onCancel={e=>{if(saving)e.preventDefault()}}>
+    {!attachment&&<small role="status">{region?(custom?c.custom:c.shared):c.full}</small>}
+    <dialog ref={dialog} aria-label={title} onCancel={e=>{if(saving)e.preventDefault()}}>
       <header>
-        <h2>{c.title}</h2>
+        <h2>{title}</h2>
         <button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={()=>dialog.current.close()}><X size={16}/>{c.cancel}</button>
       </header>
-      <p>{c.hint}</p>
+      <p>{attachment?attachment.copy.hint:c.hint}</p>
       <div className="sq-crop-stage" style={{width:'min(100%, '+aspect*49+'dvh)'}}
         tabIndex={0} role="group" aria-label={c.keyboard}
         onKeyDown={e=>{
@@ -100,16 +109,16 @@ export default function RegionPicker({owner,encoded,group,disabled,onSaved}){
         </div>}
       </div>
       <div className="sq-region-tools">
-        <button type="button" className="btn btn-ghost btn-sm" disabled={!box||saving} onClick={()=>{setBox(null);setError('')}}>{c.reset}</button>
+        <button type="button" className="btn btn-ghost btn-sm" disabled={!box||saving} onClick={()=>{setBox(null);setError('')}}>{attachment?attachment.copy.clearFrame:c.reset}</button>
         {custom&&<button type="button" className="btn btn-ghost btn-sm" disabled={saving} onClick={()=>apply('inherit')}>{c.inherit}</button>}
-        <small>{c.only}</small>
+        {!attachment&&<small>{c.only}</small>}
       </div>
       {count>1&&<p className="qb-help">
         <strong>{source.archiveName&&source.archiveName+' · '}{c.notice} · {count}</strong> {c.keep} {!source.batchId&&c.legacy}
       </p>}
       {error&&<p className="qb-error" role="alert">{error}</p>}
       <footer>
-        <button type="button" className="btn btn-primary" disabled={saving} onClick={()=>apply('single')}>{c.single}</button>
+        <button type="button" className="btn btn-primary" disabled={saving||Boolean(attachment&&!box)} onClick={()=>apply('single')}>{attachment?attachment.copy.attach:c.single}</button>
         {count>1&&<button type="button" className="btn btn-outline" disabled={saving||(!box&&!source.batchRegion)} onClick={()=>apply('batch')}>
           {!box&&source.batchRegion?c.resetBatch:source.archiveName?c.zip:c.batch}
         </button>}

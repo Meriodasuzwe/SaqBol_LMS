@@ -53,7 +53,7 @@ def test_download_fill_preview_confirm_repeat_and_review(client):
     book = load_workbook(BytesIO(download.content))
     assert tuple(c.value for c in book.active[1]) == HEADERS
     assert book.active.max_row == 1 and len(book.active.data_validations.dataValidation) == 5
-    assert book['Справочник'].max_row == 27
+    assert book['Справочник'].max_row == 31
     for row in (FIRST, SECOND):
         book.active.append(row)
     stream = BytesIO()
@@ -220,3 +220,32 @@ def test_hundred_mixed_drafts(client):
     assert preview.status_code == 200 and preview.data['create'] == 100
     assert post(client, raw, preview.data['token']).data['created'] == 100
     assert BankQuestion.objects.filter(exam_status='draft', usage='training').count() == 100
+
+
+def test_excel_picture_by_anchor_and_retry(client):
+    from base64 import b64decode
+    from openpyxl.drawing.image import Image as Drawing
+    from PIL import Image
+    from quizzes.models import QuestionImage
+
+    def build(cell, color='red'):
+        buf = BytesIO()
+        Image.new('RGB', (30, 20), color).save(buf, 'PNG')
+        row = ['ТГО', 'TGO-02', 'B', 'ru', 'Пробник', 'Площадь?', '1', '2', '3', '4',
+               '', '', '', '', 'A', 'Пример']
+        return workbook(FIRST, row, edit=lambda book: book.active.add_image(Drawing(buf), cell))
+
+    for cell in ['P3', 'Q4']:
+        assert post(client, build(cell)).status_code == 400
+    raw = build('Q3')
+    result = post(client, raw)
+    assert result.status_code == 200, result.data
+    assert not QuestionImage.objects.exists()
+    assert 'image_data' not in result.data['rows'][0]['data']
+    image = b64decode(result.data['rows'][1]['data']['image_data'])
+    assert post(client, raw, result.data['token']).status_code == 201
+    question = BankQuestion.objects.get(subject='readiness')
+    assert bytes(question.image.content) == image and image[8:12] == b'WEBP'
+    assert post(client, raw).data['skip'] == 2
+    assert post(client, build('Q3', 'green')).status_code == 400
+    assert QuestionImage.objects.count() == 1
