@@ -1,4 +1,5 @@
 """Two-step Excel and Word import into the existing draft bank. No uploaded files retained."""
+import base64
 from collections import defaultdict
 from hashlib import sha256
 from uuid import NAMESPACE_URL, uuid5
@@ -14,28 +15,30 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .bank_word import DOCX, FULL_MOCK, read_word_rows, template as word_template
-from .bank_workbook import LETTERS, MAX_BYTES, MIME, SUBJECTS, USAGES, WorkbookError, read_rows, template
+from .bank_workbook import LETTERS, MAX_BYTES, MIME, SUBJECTS, TGO, USAGES, WorkbookError, read_rows, template
 from .exam_blueprint import RULE_BY_CODE, classification_error
 from .kt_variant_import import PackageError, _display_text, checksum
-from .models import BankCreateReceipt, BankQuestion
+from .models import BankCreateReceipt, BankQuestion, QuestionImage
 from .question_bank import BankSerializer, CanEditBank, manager
 
 SALT = 'quizzes.bank-import.v1'
-FIELDS = {'text': 'Вопрос', 'choices': 'Варианты', 'explanation': 'Объяснение',
+FIELDS = {'image_data': 'Иллюстрация', 'text': 'Вопрос', 'choices': 'Варианты', 'explanation': 'Объяснение',
           'language': 'Язык', 'exam_topic_code': 'Код темы', 'difficulty': 'Уровень'}
 
 
 def _validate_row(values, *, complete=True):
     subject, code, level, language, usage = (v.strip() for v in values[:5])
     if subject not in SUBJECTS:
-        raise ValidationError({'Предмет': 'Выберите АиСД или Базы данных.'})
+        raise ValidationError({'Предмет': 'Выберите АиСД, Базы данных или ТГО.'})
     if usage not in USAGES:
         raise ValidationError({'Назначение': 'Выберите Пробник, Тренировка или Оба.'})
     if language not in ('ru', 'kk'):
         raise ValidationError({'Язык': 'Выберите kk или ru.'})
     subject = SUBJECTS[subject]
     code, level = code.upper(), level.upper()
-    error = classification_error(subject, code, level, complete=complete)
+    if subject == 'readiness' and code not in TGO:
+        raise ValidationError({'Код темы': 'Для отдельных заданий ТГО выберите TGO-01–04.'})
+    error = None if subject == 'readiness' else classification_error(subject, code, level, complete=complete)
     if error:
         field = 'Код темы' if code not in RULE_BY_CODE or RULE_BY_CODE[code]['subject'] != subject else 'Уровень'
         raise ValidationError({field: error})
@@ -51,8 +54,8 @@ def _validate_row(values, *, complete=True):
     keys = [k.strip().upper() for k in answers.split(',')]
     if any(len(k) != 1 or k not in LETTERS[:len(options)] for k in keys) or len(set(keys)) != len(keys):
         raise ValidationError({'Ответы': 'Укажите буквы заполненных вариантов через запятую без повторов.'})
-    if len(keys) > (1 if subject == 'first_subject' else 3):
-        raise ValidationError({'Ответы': 'Для АиСД нужен один ответ, для баз данных от одного до трёх.'})
+    if len(keys) > (3 if subject == 'second_subject' else 1):
+        raise ValidationError({'Ответы': 'Для АиСД и ТГО нужен один ответ, для баз данных от одного до трёх.'})
     try:
         _display_text(text, 'Вопрос', limit=50000)
         _display_text(explanation, 'Объяснение', limit=50000, empty=True)
@@ -66,8 +69,10 @@ def _validate_row(values, *, complete=True):
     row_id = uuid5(NAMESPACE_URL, SALT + checksum([subject, language, text]))
     choices = [{'id': str(uuid5(row_id, letter)), 'text': value, 'is_correct': letter in keys}
                for letter, value in zip(LETTERS, options)]
+    topic = TGO.get(code) or RULE_BY_CODE.get(code)
     serializer = BankSerializer(data={
-        'subject': subject, 'topic': RULE_BY_CODE[code]['title'] if code else 'М094', 'exam_topic_code': code,
+        **({'image_data': base64.b64encode(values[16]).decode('ascii')} if len(values) > 16 else {}),
+        'subject': subject, 'topic': topic['title'] if topic else 'М094', 'exam_topic_code': code,
         'difficulty': level, 'language': language, 'usage': USAGES[usage], 'text': text,
         'choices': choices, 'explanation': explanation,
     })
@@ -82,9 +87,13 @@ def _parse(raw, *, word=None):
     except WorkbookError as exc:
         raise ValidationError({'file': str(exc)}) from exc
     rows, errors, seen = [], [], {}
+    image_size = 0
     for number, values in source:
         try:
             key, data = _validate_row(values, complete=word is None)
+            image_size += len(data.get('image_data', ''))
+            if image_size > 4_000_000:
+                raise ValidationError({'file': 'Разделите рисунки на несколько файлов.'})
             if key in seen:
                 raise ValidationError({'Вопрос': f'Вопрос уже встречается под номером {seen[key]}.'})
             seen[key] = number
@@ -96,7 +105,11 @@ def _parse(raw, *, word=None):
 
 def _matches(question, data):
     # The same question entered manually may have unrelated option UUIDs.
-    return (not question.image_id and all(getattr(question, k) == v for k, v in data.items() if k != 'choices')
+    if bool(question.image_id) != bool(data.get('image_data')):
+        return False
+    if question.image_id and bytes(question.image.content) != base64.b64decode(data['image_data']):
+        return False
+    return (all(getattr(question, k) == v for k, v in data.items() if k not in ('choices', 'image_data'))
             and [(c['text'], c['is_correct']) for c in question.choices] ==
                 [(c['text'], c['is_correct']) for c in data['choices']])
 
@@ -206,7 +219,10 @@ def _commit(user, rows, previously_skipped):
         return Response({'detail': 'Банк изменился. Проверьте файл заново.', 'errors': errors}, status=409)
     created = []
     for _, key, data in create:
-        question = BankQuestion.objects.create(owner=user, **data)
+        attrs = data.copy()
+        if 'image_data' in attrs:
+            attrs['image'] = QuestionImage.objects.create(content=base64.b64decode(attrs.pop('image_data')))
+        question = BankQuestion.objects.create(owner=user, **attrs)
         BankCreateReceipt.objects.create(owner=user, request_id=key, fingerprint=checksum(data),
                                          response=dict(BankSerializer(question).data))
         created.append(question.pk)

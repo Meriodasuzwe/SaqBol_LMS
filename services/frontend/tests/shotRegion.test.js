@@ -65,3 +65,24 @@ test('loose images share a group only within a single selection',async()=>{
   assert.equal(a.batchId,b.batchId);
   assert.notEqual(a.batchId,(await collect(images))[0].batchId);
 });
+
+test('illustration uses the selected source pixels and refuses an implicit full screenshot', async () => {
+  const {cropIllustration}=await import('../src/question-bank/shotRegion.js');
+  const image={naturalWidth:800,naturalHeight:600};
+  assert.throws(()=>cropIllustration(image,null));
+  const original=globalThis.document;
+  let args;
+  const canvas={
+    getContext:()=>({drawImage:(...values)=>{args=values}}),
+    toDataURL:()=> 'data:image/webp;base64,abcd',
+  };
+  try {
+    globalThis.document={createElement:()=>canvas};
+    assert.equal(cropIllustration(image,{left:.25,top:.25,right:.75,bottom:.5}),'abcd');
+    assert.deepEqual(args,[image,200,150,400,150,0,0,400,150]);
+    assert.deepEqual([canvas.width,canvas.height],[400,150]);
+  } finally {
+    if(original===undefined)delete globalThis.document;
+    else globalThis.document=original;
+  }
+});

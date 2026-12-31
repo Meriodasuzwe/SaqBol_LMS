@@ -27,7 +27,7 @@ KEY_TITLE = re.compile(r'^\s*(?:ключ(?: ответов)?|правильны�
 EXPLANATION = re.compile(r'^\s*(?:объяснение|түсіндірме|explanation)\s*:\s*(.*?)\s*$', re.I)
 KEYS = re.compile(r'^\s*([0-9]{1,4})\s*[.):\-–—]\s*(.*?)\s*$')
 LETTERS_RU = str.maketrans('АВСЕН', 'ABCEH')
-UNSUPPORTED = {'tbl', 'drawing', 'pict', 'object', 'altChunk', 'oMath', 'oMathPara',
+UNSUPPORTED = {'tbl', 'pict', 'object', 'altChunk', 'oMath', 'oMathPara',
                'ins', 'del', 'moveFrom', 'moveTo', 'footnoteReference', 'endnoteReference',
                'fldSimple', 'instrText', 'txbxContent'}
 
@@ -61,7 +61,9 @@ def _body(raw):
         if not any(node.get('PartName') == '/' + DOCUMENT and node.get('ContentType') == DOCUMENT_TYPE
                    for node in types.findall(CT + 'Override')):
             raise WorkbookError('Нужен обычный файл Word в формате .docx.')
+        from .bank_pictures import word_pictures
         doc = _xml(archive, DOCUMENT)
+        pictures = word_pictures(archive, DOCUMENT, doc)
         styles = {}
         if 'word/styles.xml' in names:
             for node in _xml(archive, 'word/styles.xml').findall(W + 'style'):
@@ -72,7 +74,7 @@ def _body(raw):
     body = doc.find(W + 'body') if doc.tag == W + 'document' else None
     if body is None:
         raise WorkbookError('В Word не найден основной текст документа.')
-    return body, styles
+    return body, styles, pictures
 
 
 def _numbering(paragraph, styles):
@@ -93,12 +95,18 @@ def _numbering(paragraph, styles):
 
 
 def _lines(raw):
-    body, styles = _body(raw)
+    body, styles, pictures = _body(raw)
     for node in body:
         if node.tag == W + 'sectPr':
             continue
         if node.tag != W + 'p' or any(n.tag.split('}', 1)[-1] in UNSUPPORTED for n in node.iter()):
-            raise WorkbookError('Используйте текстовые абзацы без таблиц, изображений, формул и исправлений.')
+            raise WorkbookError('Используйте текстовые абзацы без таблиц, формул и исправлений.')
+        drawings = list(node.iter(W + 'drawing'))
+        if drawings:
+            if len(drawings) != 1 or any((t.text or '').strip() for t in node.iter(W + 't')):
+                raise WorkbookError('Поместите рисунок в отдельный абзац перед вариантом A.')
+            yield pictures.pop(drawings[0])
+            continue
         content = []
         for part in node.iter():
             if part.tag == W + 't':
@@ -115,6 +123,8 @@ def _lines(raw):
         if _numbering(node, styles) and lines[0].strip() and not (QUESTION.match(lines[0]) or OPTION.match(lines[0])):
             raise WorkbookError('Нумерация Word: напечатайте номера и буквы вручную, например 1. Вопрос и A. Вариант.')
         yield from lines
+    if pictures:
+        raise WorkbookError('Проверьте расположение рисунков в вопросах.')
 
 
 def _letters(text):
@@ -136,6 +146,11 @@ def _read(raw, subject, language):
     active = None
     field = None
     for line in _lines(raw):
+        if isinstance(line, bytes):
+            if key_mode or not active or field is not active['text'] or 'picture' in active:
+                raise WorkbookError('Вставьте один рисунок после условия перед вариантом A.')
+            active['picture'] = line
+            continue
         if not line.strip():
             continue
         if KEY_TITLE.fullmatch(line):
@@ -191,10 +206,19 @@ def _read(raw, subject, language):
         if inline is not None and number in keys and inline != keys[number]:
             raise WorkbookError(f'Вопрос {number}: ответы под вопросом и в ключе не совпадают.')
         answer = inline if inline is not None else keys.get(number, '')
-        rows.append((number, [row_subject, '', '', language, 'Пробник',
+        code = level = ''
+        if row_subject == 'ТГО':
+            prefix = re.match(r'^\[(TGO-\d\d) ([ABC])\]\s+', data['text'][0])
+            if not prefix:
+                raise WorkbookError(f'Вопрос {number}: укажите тему и уровень, например [TGO-02 B] перед условием.')
+            code, level = prefix.groups()
+            data['text'][0] = data['text'][0][prefix.end():]
+        rows.append((number, [row_subject, code, level, language, 'Пробник',
                               '\n'.join(data['text']).strip(),
                               *('\n'.join(data['options'].get(letter, [])).strip() for letter in LETTERS),
                               answer, '\n'.join(data['explanation']).strip()]))
+        if 'picture' in data:
+            rows[-1][1].append(data['picture'])
     return rows
 
 

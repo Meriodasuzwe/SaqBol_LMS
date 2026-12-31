@@ -16,7 +16,7 @@ const ru = {
   shots:'Перепиши один вопрос со снимка на исходном языке. Сохрани код, отступы и порядок. Выведи только текст вопроса без номера и от 2 до 8 вариантов с новой строки, начиная с A) и B) по порядку латинскими буквами до H). Не добавляй интерфейс, галочки, ключ, объяснение или Markdown. Если часть не видна, попроси более чёткий снимок вместо догадки.',
   shotsExample:'Какая структура работает по принципу LIFO?\nA) Стек\nB) Очередь',
   sql:'Какое ключевое слово SQL задаёт условие отбора строк?',
-  word:'Подготовь .docx для импорта в KazMagistr. Если файл создать нельзя, верни обычный текст для вставки в Word. Без заголовков, Markdown, автонумерации, таблиц, изображений и объектов формул.',
+  word:'Подготовь .docx для импорта в KazMagistr. Если файл создать нельзя, верни обычный текст для вставки в Word. Без заголовков, Markdown, автонумерации, таблиц и объектов формул.',
   subjects:{
     first_subject:'Только алгоритмы и структуры данных.',
     second_subject:'Только базы данных.',
@@ -26,7 +26,7 @@ const ru = {
   language:{kk:'Язык вопросов — казахский.',ru:'Язык вопросов — русский.'},
   layout:'Нумеруй вручную с 1 без пропусков. Каждый элемент с нового абзаца. Формат «1. Текст вопроса», «A. Вариант», «B. Вариант», затем «Ответ: A» или «Ответ: A,C». Если есть объяснение, добавь «Объяснение: текст».',
   excel:'Заполни приложенный шаблон KazMagistr и верни .xlsx. Сохрани листы и заголовки. На листе «Вопросы» начни со строки 2, один вопрос на строку, только текст без формул. Оставь неиспользуемые ячейки пустыми.',
-  columns:'Предмет «АиСД» или «Базы данных». Код темы и допустимый уровень сверь с листом «Справочник». Язык kk или ru. Назначение «Пробник», «Тренировка» или «Оба». В A–H пиши только тексты вариантов. В «Ответы» внеси латинские буквы через запятую без повторов, например A,C.',
+  columns:'Предмет «АиСД», «ТГО» или «Базы данных». Для ТГО только «Пробник», TGO-01–04, 4–5 вариантов и один ответ. Код темы и допустимый уровень сверь с листом «Справочник». Язык kk или ru. Назначение «Пробник», «Тренировка» или «Оба». В A–H пиши только тексты вариантов. В «Ответы» внеси латинские буквы через запятую без повторов, например A,C.',
   common:'До 500 вопросов и 900 КБ на файл. Сохрани исходный язык, формулировки, порядок, переносы, отступы кода и имеющиеся объяснения. В каждом вопросе 2–8 разных вариантов подряд с A до H, до 255 символов каждый. Для АиСД один верный ответ, для баз данных от одного до трёх. Используй только подтверждённый ключ, не считай галочки ответами. Если данных не хватает или есть противоречия, сначала запроси уточнения по номерам. Ничего не додумывай.',
 };
 
@@ -46,7 +46,7 @@ const kk = {
   shots:'Суреттегі бір сұрақты бастапқы тілде көшір. Кодты, шегіністі және ретті сақта. Тек нөмірсіз сұрақ мәтінін және 2–8 нұсқаны шығар. Әр нұсқаны жаңа жолдан латын әрпімен A), B) деп ретімен H) дейін белгіле. Интерфейс, белгілер, кілт, түсіндірме және Markdown қоспа. Оқылмаса, болжамай, анығырақ сурет сұра.',
   shotsExample:'Қай құрылым LIFO қағидасымен жұмыс істейді?\nA) Стек\nB) Кезек',
   sql:'SQL тілінде жолдарды сүзу шартын қай кілт сөз көрсетеді?',
-  word:'KazMagistr үшін .docx дайында. Файл жасай алмасаң, Word-қа қоятын жай мәтін бер. Тақырып, Markdown, автоматты нөмірлеу, кесте, сурет және формула нысандарын қолданба.',
+  word:'KazMagistr үшін .docx дайында. Файл жасай алмасаң, Word-қа қоятын жай мәтін бер. Тақырып, Markdown, автоматты нөмірлеу, кесте және формула нысандарын қолданба.',
   subjects:{
     first_subject:'Тек алгоритмдер және деректер құрылымы.',
     second_subject:'Тек деректер базасы.',
@@ -56,7 +56,7 @@ const kk = {
   language:{kk:'Сұрақтар қазақ тілінде.',ru:'Сұрақтар орыс тілінде.'},
   layout:'1-ден бастап ретімен қолмен нөмірле. Әр бөлікті жаңа абзацтан баста. Үлгі «1. Сұрақ мәтіні», «A. Нұсқа», «B. Нұсқа», содан кейін «Жауап: A» немесе «Жауап: A,C». Түсіндірме берілсе, «Түсіндірме: мәтін» деп қос.',
   excel:'KazMagistr үлгісін толтырып, .xlsx файлын қайтар. Парақтар мен баған атауларын сақта. «Вопросы» парағында 2-жолдан бастап әр жолға бір сұрақты формуласыз мәтін ретінде жаз. Артық ұяшықтарды бос қалдыр.',
-  columns:'Пән «АиСД» немесе «Базы данных». Тақырып коды мен деңгейін «Справочник» парағымен салыстыр. Тіл kk немесе ru. Мақсаты «Пробник», «Тренировка» немесе «Оба». A–H бағандарына тек нұсқа мәтіндерін, «Ответы» бағанына латын әріптерін үтірмен қайталамай жаз, мысалы A,C.',
+  columns:'Пән «АиСД», «ТГО» немесе «Базы данных». ТГО үшін тек «Пробник», TGO-01–04, 4–5 нұсқа, бір дұрыс жауап. Тақырып коды мен деңгейін «Справочник» парағымен салыстыр. Тіл kk немесе ru. Мақсаты «Пробник», «Тренировка» немесе «Оба». A–H бағандарына тек нұсқа мәтіндерін, «Ответы» бағанына латын әріптерін үтірмен қайталамай жаз, мысалы A,C.',
   common:'Бір файлда 500 сұраққа дейін, көлемі 900 КБ дейін. Түпнұсқа тілін, мәтінін, ретін, жол ауысымдарын, код шегінісін және берілген түсіндірмелерді сақта. Әр сұраққа A-дан H-қа дейін ретімен 2–8 түрлі нұсқа, әрқайсысы 255 таңбаға дейін. Алгоритмдерде бір, деректер базасында 1–3 дұрыс жауап. Тек расталған кілтті қолдан, суреттегі белгілерді жауап деп санама. Дерек жетіспесе не қайшылық болса, алдымен нөмірі бойынша нақтыла. Ойдан қоспа.',
 };
 
@@ -76,7 +76,7 @@ const en = {
   shots:'Transcribe one question in the original language. Preserve code, indentation and order. Return only the unnumbered question and 2–8 options on separate lines labelled consecutively A), B) up to H). Omit UI, ticks, keys, explanations and Markdown. Request a clearer image instead of guessing if anything is illegible.',
   shotsExample:'Which structure uses LIFO?\nA) Stack\nB) Queue',
   sql:ru.sql,
-  word:'Prepare a .docx for KazMagistr or plain text to paste into Word if file output is unavailable. Omit headings, Markdown, automatic numbering, tables, images and equation objects.',
+  word:'Prepare a .docx for KazMagistr or plain text to paste into Word if file output is unavailable. Omit headings, Markdown, automatic numbering, tables and equation objects.',
   subjects:{
     first_subject:'Algorithms and data structures only.',
     second_subject:'Databases only.',
@@ -86,21 +86,23 @@ const en = {
   language:{kk:'Questions in Kazakh.',ru:'Questions in Russian.'},
   layout:'Type consecutive numbers from 1. Use separate paragraphs like “1. Question”, “A. Option”, “B. Option”, then “Answer: A” or “Answer: A,C”. Include “Explanation: text” only when supplied.',
   excel:'Fill the attached KazMagistr template and return an .xlsx. Preserve sheets and headers. Start on row 2 of “Вопросы” with one question per row, plain text only, no formulas. Leave unused cells blank.',
-  columns:'Use “АиСД” or “Базы данных”. Check topic code and level against “Справочник”. Language kk or ru. Use “Пробник”, “Тренировка” or “Оба”. Put only option texts in A–H and unique comma-separated Latin letters in “Ответы”, e.g. A,C.',
+  columns:'Use “АиСД”, “ТГО” or “Базы данных”. For ТГО use “Пробник”, TGO-01–04, 4–5 options and one correct answer. Check topic code and level against “Справочник”. Language kk or ru. Use “Пробник”, “Тренировка” or “Оба”. Put only option texts in A–H and unique comma-separated Latin letters in “Ответы”, e.g. A,C.',
   common:'Up to 500 questions and 900 KB per file. Preserve source language, wording, order, line breaks, code indentation and supplied explanations. Use 2–8 distinct options consecutively from A up to H, at most 255 characters each. Algorithms require one correct answer, databases one to three. Use only a verified key. Ignore ticks. If data is missing or inconsistent, ask for clarification by number first. Never invent content.',
 };
 
 export function importGuide(locale, kind, subject, language) {
   const c = locale?.startsWith('kk') ? kk : locale?.startsWith('en') ? en : ru;
   if (kind === 'shots') return {c, intro:c.shotsIntro, prompt:c.shots, sample:c.shotsExample};
+  const guide = wordCopy(locale);
   if (kind === 'excel') return {
-    c, intro:c.excelIntro, prompt:[c.excel,c.columns,c.common].join('\n\n'),
+    c, intro:c.excelIntro, prompt:[c.excel,c.columns,c.common,guide.anchor,guide.imageLimits].join('\n\n'),
     sample:'Предмет · Код темы · Уровень · Язык · Назначение\n' +
       'Базы данных · DB-09 · B · ' + (c === kk ? 'kk' : 'ru') + ' · Пробник\n\n' +
       'Вопрос — ' + c.sql + '\nA — WHERE\nB — ORDER BY\nОтветы — A',
   };
-  const scope = [c.subjects[subject] || c.defaultSubject,c.language[language]].filter(Boolean).join(' ');
+  const tgo = subject === 'readiness';
+  const scope = [tgo ? guide.tgo : c.subjects[subject] || c.defaultSubject,c.language[language]].filter(Boolean).join(' ');
   const example = wordCopy(language || locale);
-  const sample = subject === 'second_subject' ? example.databaseExample : example.example;
-  return {c, intro:c.wordIntro, prompt:[c.word,scope,c.layout,c.common].join('\n\n'),sample};
+  const sample = tgo ? example.tgoExample : subject === 'second_subject' ? example.databaseExample : example.example;
+  return {c, intro:c.wordIntro, prompt:[c.word,c.layout,scope,c.common,guide.inline,guide.imageLimits].join('\n\n'),sample};
 }

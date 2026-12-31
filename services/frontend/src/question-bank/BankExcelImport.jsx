@@ -18,7 +18,7 @@ function PreviewRow({item, c, bank, mixed, word}) {
         {number}
         <span className="qbi-question">
           <strong>{data.text.split('\n', 1)[0] || data.text}</strong>
-          <span>{[word && bank[data.subject === 'first_subject' ? 'first' : 'second'], data.exam_topic_code, data.difficulty, data.language.toUpperCase(), bank[data.usage]].filter(Boolean).join(' · ')}</span>
+          <span>{[data.image_data && c.picture, word && bank[data.subject === 'first_subject' ? 'first' : data.subject === 'second_subject' ? 'second' : data.subject], data.exam_topic_code, data.difficulty, data.language.toUpperCase(), bank[data.usage]].filter(Boolean).join(' · ')}</span>
         </span>
         {mixed && <span className={'qbi-action qbi-' + action}>{action === 'create' ? c.newRow : c.skip}</span>}
         <ChevronDown size={17} aria-hidden="true"/>
@@ -139,6 +139,7 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
           <option value="">{c.selectSubject}</option>
           <option value="first_subject">{bank.first}</option>
           <option value="second_subject">{bank.second}</option>
+          <option value="readiness">{bank.readiness}</option>
           <option value="m094_full">{c.fullMock}</option>
         </select></label>
         <label><span>{bank.language}</span><select value={language} disabled={!!busy} onChange={event => {
@@ -149,12 +150,14 @@ export default function BankExcelImport({apiClient, c, bank, onBack, onImported,
           <option value="ru">Русский</option>
         </select></label>
       </div>
+      {subject === 'readiness' && <p>{c.tgo}</p>}
       {subject === 'm094_full' && <p>{c.fullHint}</p>}
     </>}
     <input type="file" hidden ref={input} accept={word ? '.docx' : '.xlsx'} aria-label={c.choose}
       onChange={event => {select(event.target.files); event.target.value = ''}}/>
     {!done && !file && <>
       {!word && <p>{c.intro}</p>}
+      <p className="qb-help">{word ? c.inline : c.anchor} {c.imageLimits}</p>
       <div className={'qbi-drop' + (drag ? ' is-over' : '')}
         onDragOver={e => {e.preventDefault(); setDrag(true)}}
         onDragLeave={e => {if (!e.currentTarget.contains(e.relatedTarget)) setDrag(false)}}

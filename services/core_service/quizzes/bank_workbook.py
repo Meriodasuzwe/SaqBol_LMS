@@ -2,14 +2,17 @@
 from io import BytesIO
 from zipfile import ZipFile
 
+from .common_subjects import RULES
 from .exam_blueprint import TOPIC_RULES
+
+TGO = {code: RULES[code] for code in ('TGO-01', 'TGO-02', 'TGO-03', 'TGO-04')}
 
 SHEET = 'Вопросы'
 REFERENCE = 'Справочник'
 LETTERS = 'ABCDEFGH'
 HEADERS = ('Предмет', 'Код темы', 'Уровень', 'Язык', 'Назначение', 'Вопрос',
            *LETTERS, 'Ответы', 'Объяснение')
-SUBJECTS = {'АиСД': 'first_subject', 'Базы данных': 'second_subject'}
+SUBJECTS = {'АиСД': 'first_subject', 'Базы данных': 'second_subject', 'ТГО': 'readiness'}
 USAGES = {'Пробник': 'exam', 'Тренировка': 'training', 'Оба': 'both'}
 MAX_ROWS = 500
 # Leave headroom for multipart headers and the confirmation token at the gateway.
@@ -35,7 +38,7 @@ def template():
     sheet.sheet_format.defaultRowHeight = 36
     ref = book.create_sheet(REFERENCE)
     ref.append(['Код темы', 'Предмет', 'Тема', 'Уровни'])
-    for rule in TOPIC_RULES:
+    for rule in (*TOPIC_RULES, *TGO.values()):
         subject = next(label for label, key in SUBJECTS.items() if key == rule['subject'])
         ref.append([rule['code'], subject, rule['title'], ', '.join(rule['quotas'])])
         ref.row_dimensions[ref.max_row].height = 45
@@ -72,6 +75,8 @@ def template():
         'Заполняйте варианты с A подряд. Укажите от 2 до 8 вариантов.',
         'Ответы запишите латинскими буквами через запятую. Например, A,C.',
         'АиСД — один верный ответ. Базы данных — от одного до трёх.',
+        'ТГО — только «Пробник», 4–5 вариантов, один ответ. Разделы TGO-01–04.',
+        'Пробник: вставьте рисунок поверх ячеек. Левый верхний угол в Q строки вопроса.',
         'Для переноса строки нажмите Alt+Enter. Вставляйте только текст, без формул.',
         'Объяснение можно оставить пустым. После импорта вопросы станут черновиками.',
     ), 1):
@@ -98,6 +103,8 @@ def _read(raw):
             for e in entries
         ):
             raise WorkbookError('Нужна книга без шифрования, макросов и внешних данных.')
+        from .bank_pictures import excel_pictures
+        pictures = excel_pictures(archive)
     book = load_workbook(BytesIO(raw), read_only=True, data_only=False, keep_links=False)
     try:
         if SHEET not in book or set(book.sheetnames) - {SHEET, REFERENCE}:
@@ -124,7 +131,12 @@ def _read(raw):
                 if tuple(values) != HEADERS:
                     raise WorkbookError('Строка 1: восстановите названия и порядок столбцов из шаблона.')
             elif any(values):
-                rows.append((number, values + [''] * (len(HEADERS) - len(values))))
+                row = values + [''] * (len(HEADERS) - len(values))
+                if number in pictures:
+                    row.append(pictures.pop(number))
+                rows.append((number, row))
+        if pictures:
+            raise WorkbookError(f'Строка {min(pictures)}: нет вопроса для рисунка.')
         if not rows:
             raise WorkbookError('Заполните хотя бы одну строку на листе «Вопросы».')
         return rows

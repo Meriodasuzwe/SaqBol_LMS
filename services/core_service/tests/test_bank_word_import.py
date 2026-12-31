@@ -19,13 +19,14 @@ BASE = '/quizzes/bank/import/'
 CHOICES = ['A. Бір', 'B. Екі', 'C. Үш']
 
 
-def package(*lines, before='', extra=()):
+def package(*lines, before='', extra=(), drawing=''):
     stream = BytesIO()
     with ZipFile(stream, 'w', ZIP_DEFLATED) as archive:
         archive.writestr('[Content_Types].xml', f'<Types xmlns="{CT[1:-1]}"><Override '
                          f'PartName="/{DOCUMENT}" ContentType="{DOCUMENT_TYPE}"/></Types>')
         paragraphs = ''.join(f'<w:p><w:r><w:t xml:space="preserve">{escape(line)}</w:t>'
                              '</w:r></w:p>' for line in lines)
+        paragraphs = paragraphs.replace('PICTURE', drawing)
         archive.writestr(DOCUMENT, before + f'<w:document xmlns:w="{W[1:-1]}"><w:body>'
                          f'{paragraphs}</w:body></w:document>')
         for name, data in extra:
@@ -246,3 +247,30 @@ def test_full_m094_requires_exact_numbers_and_applies_the_split_before_validatio
     assert send(client, raw, preview.data['token'], subject='m094_full').status_code == 201
     assert BankQuestion.objects.filter(subject='first_subject').count() == 30
     assert BankQuestion.objects.filter(subject='second_subject').count() == 20
+
+
+def test_word_inline_picture(client):
+    from PIL import Image
+    from quizzes.bank_pictures import DRAW, REL, WP
+    buf = BytesIO()
+    Image.new('RGB', (18, 12), 'blue').save(buf, 'PNG')
+    drawing = (f'</w:t><w:drawing xmlns:wp="{WP[1:-1]}" xmlns:a="{DRAW[1:-1]}" '
+               f'xmlns:r="{REL[1:-1]}"><wp:inline><a:pic><a:blip r:embed="img"/></a:pic>'
+               '</wp:inline></w:drawing><w:t>')
+    rel = f'<Relationships><Relationship Id="img" Type="{REL[1:-1]}/image" Target="media/a.png"/></Relationships>'
+
+    def build(pic=drawing, links=rel, marker='PICTURE'):
+        return package('1. [TGO-02 B] Аудан?', marker, *CHOICES, 'D. Төрт', 'Ответ: A',
+                       extra=[('word/media/a.png', buf.getvalue()), ('word/_rels/document.xml.rels', links)],
+                       drawing=pic)
+
+    for bad in [build(marker='x PICTURE'), build(links=rel.replace('Target=', 'TargetMode="External" Target=')),
+                build(pic=drawing.replace('<a:pic>', '<a:pic><a:srcRect l="100"/>'))]:
+        assert send(client, bad, subject='readiness').status_code == 400
+    raw = build()
+    preview = send(client, raw, subject='readiness')
+    assert preview.status_code == 200, preview.data
+    assert send(client, raw, preview.data['token'], subject='readiness').status_code == 201
+    question = BankQuestion.objects.get()
+    assert question.image_id and question.text == 'Аудан?' and question.exam_topic_code == 'TGO-02'
+    assert send(client, raw, subject='readiness').data['skip'] == 1
