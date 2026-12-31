@@ -178,6 +178,20 @@ test('KT actual JSX: low result shows raw section totals, partial credit and ser
     assert.doesNotMatch(html, /Нужно минимум 70|после 5 попыток|Тест не пройден/);
 });
 
+test('training review colours each question independently of the passing score', () => {
+    const buttons = (visible) => {
+        const html = renderQuiz({ mode: 'training', result: {
+            score: 80, answers_visible: visible, correct_answers_ids: { 811: [821], 812: [832] },
+        } });
+        return [...html.matchAll(/<button[^>]*aria-label="Вопрос [12][^>]*>/g)].map(match => match[0]);
+    };
+    const reviewed = buttons(true);
+    assert.equal(reviewed.length, 2);
+    assert.match(reviewed[0], /bg-emerald-/);
+    assert.match(reviewed[1], /bg-red-/);
+    assert.doesNotMatch(buttons(false).join(''), /bg-(emerald|red)-/);
+});
+
 test('legacy training actual JSX: failed attempts still use the existing gated review', () => {
     const html = renderQuiz({ mode: 'training', result: { score: 20, correct_answers_ids: {} } });
     assert.match(html, /Нужно минимум 70/);
