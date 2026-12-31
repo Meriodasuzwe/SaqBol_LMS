@@ -425,20 +425,15 @@ function QuizPage() {
                                         : points.earned_points > 0
                                             ? "bg-amber-100 border-amber-600 text-amber-900"
                                             : "bg-red-700 border-red-700 text-white";
-                                } else if (isPassed) {
-                                    btnClass = "bg-emerald-500 border-emerald-500 text-white";
-                                } else if (showAnswers) {
-                                    // Проверяем правильность через correct_answers_ids от бэкенда
-                                    const correctIds = currentResult.correct_answers_ids?.[q.id] || [];
+                                } else if (showAnswers && currentResult.correct_answers_ids?.[q.id]?.length) {
+                                    const correctIds = currentResult.correct_answers_ids[q.id];
                                     const userIds = selectedAnswers[q.id] || [];
-                                    const isCorrect = correctIds.length > 0 &&
-                                        correctIds.every(id => userIds.includes(id)) &&
+                                    const isCorrect = correctIds.every(id => userIds.includes(id)) &&
                                         userIds.every(id => correctIds.includes(id));
                                     btnClass = isCorrect
                                         ? "bg-emerald-500 border-emerald-500 text-white"
                                         : "bg-red-500 border-red-500 text-white";
                                 } else {
-                                    // Нейтральный цвет, если завалил, но попыток < 5
                                     btnClass = "bg-base-200 border-base-300 text-base-content/65";
                                 }
                                 if (isActive) btnClass += " ring-2 ring-base-content/50 ring-offset-2 ring-offset-base-100 z-10";
