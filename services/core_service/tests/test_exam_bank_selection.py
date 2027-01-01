@@ -44,6 +44,25 @@ def populate(author, *, surplus=2):
     return rows
 
 
+def test_readiness_reuses_only_unchanged_validations(graph):
+    from unittest.mock import patch
+    from quizzes import exam_bank_selection as bank
+    row = populate(graph[1], surplus=0)[0]
+    with patch.object(bank, 'validate_candidate', wraps=bank.validate_candidate) as validate:
+        assert readiness('kk')['ready']
+        validate.reset_mock()
+        assert readiness('kk')['ready']
+        assert not validate.called
+        # Bulk writes can bypass revision and updated_at, including in imports.
+        BankQuestion.objects.filter(pk=row.pk).update(choices=[])
+        assert not readiness('kk')['ready']
+        assert validate.call_count == 1
+        BankQuestion.objects.filter(pk=row.pk).update(choices=row.choices, exam_status='draft')
+        assert not readiness('kk')['ready']
+        BankQuestion.objects.filter(pk=row.pk).update(exam_status='approved')
+        assert readiness('kk')['ready']
+
+
 def test_illustration_survives_replacement_and_is_private(graph, settings):
     import base64
     from io import BytesIO

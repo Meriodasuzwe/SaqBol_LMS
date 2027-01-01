@@ -7,7 +7,7 @@ from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
 from .common_subjects import TOPICS
-from .exam_bank_selection import validate_candidate, _sample_quota
+from .exam_bank_selection import checked_candidates, _sample_quota
 from .models import BankMaterial, BankQuestion, ExamRecording
 
 
@@ -63,13 +63,9 @@ def select_common(language, last_draw=None, *, lock=False):
         Q(subject='english', language='en') | Q(subject='readiness', language=language),
         exam_status='approved', usage='exam',
     ).order_by('pk')
-    if lock:
-        rows = rows.select_for_update()
     buckets = defaultdict(list)
-    for q in rows:
-        try:
-            validate_candidate(q)
-        except ValidationError:
+    for q, errors in checked_candidates(rows, lock=lock):
+        if errors is not None:
             continue
         if q.exam_topic_code in ('TGO-05', 'TGO-06') and not q.material_id:
             continue
@@ -121,7 +117,7 @@ def extend_snapshot(content, common):
                 source = BankMaterial.objects.get(pk=key)
                 if source.audio:
                     digest = sha256(source.audio).hexdigest()
-                    ExamRecording.objects.get_or_create(digest=digest, defaults={
+                    ExamRecording.objects.defer('audio').get_or_create(digest=digest, defaults={
                         'audio': source.audio, 'content_type': source.content_type})
                     materials[key] = {'recording': digest}
                 elif source.passage.strip():

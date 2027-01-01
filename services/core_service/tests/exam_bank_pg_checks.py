@@ -30,7 +30,7 @@ def run_checks():
         close_old_connections(); entered=False
         def observe(execute,sql,params,many,context):
             nonlocal entered
-            watched = not entered and 'quizzes_bankquestion' in sql and 'FOR UPDATE' in sql
+            watched = not entered and 'quizzes_bankquestion' in sql and 'FOR SHARE' in sql
             if watched:
                 entered=True
                 if attempted: attempted.set()

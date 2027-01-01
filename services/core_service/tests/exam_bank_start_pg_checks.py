@@ -37,7 +37,7 @@ def run_checks():
             if first_attempt and 'quizzes_examattempt' in sql and sql.lstrip().upper().startswith('SELECT'):
                 first_attempt=False
                 if gate: gate.wait(timeout=10)
-            watched=not bank_seen and 'quizzes_bankquestion' in sql and 'FOR UPDATE' in sql
+            watched=not bank_seen and 'quizzes_bankquestion' in sql and ('FOR SHARE' in sql or 'FOR UPDATE' in sql)
             if watched:
                 bank_seen=True
                 if bank_attempted: bank_attempted.set()
@@ -87,12 +87,38 @@ def run_checks():
     observations.append({'case':'concurrent_explicit_new_bank_starts','statuses':[201,201],'attempts_created':2,
                          'consecutive_repeats':0,'covered_bank_ids':len(set.union(*draws))})
 
+    # Two students must be able to read the same pool before either commits.
+    other = users.objects.create_user(username='synthetic_concurrent_reader', role='student')
+    held, release = Event(), Event()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(call, 'post', '/exams/attempts/', body(), hold_bank=held, release=release)
+        assert held.wait(10)
+        try:
+            second = pool.submit(call, 'post', '/exams/attempts/', body(), actor=other)
+            assert second.result(timeout=8)[0] == 201
+        finally:
+            release.set()
+        assert first.result(timeout=15)[0] == 201
+
     # An exact pool makes the edited question necessary in every selection.
     for rule in TOPIC_RULES:
         for level,count in rule['quotas'].items():
             candidates=list(BankQuestion.objects.filter(owner=author,exam_topic_code=rule['code'],difficulty=level).order_by('pk').values_list('pk',flat=True))
             BankQuestion.objects.filter(pk__in=candidates[count:]).update(exam_status='draft')
     row=rows[0]
+    def available():
+        from quizzes.exam_services import list_configurations
+        return next(c['available'] for c in list_configurations(student) if c['id'] == key)
+
+    assert available() and available()
+    BankQuestion.objects.filter(pk=row.pk).update(choices=[])
+    assert not available()
+    BankQuestion.objects.filter(pk=row.pk).update(choices=row.choices)
+    assert available()
+    BankQuestion.objects.filter(pk=row.pk).update(exam_status='draft')
+    assert not available()
+    BankQuestion.objects.filter(pk=row.pk).update(exam_status='approved')
+    assert available()
     held,reached=Event(),Event()
     with ThreadPoolExecutor(max_workers=2) as pool:
         starting=pool.submit(call,'post','/exams/attempts/',body(),hold_bank=held,release=reached)

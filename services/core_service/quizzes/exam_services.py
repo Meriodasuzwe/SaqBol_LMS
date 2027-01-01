@@ -5,12 +5,14 @@ late write returns an error *after* committing expiry of previously saved answer
 """
 from copy import deepcopy
 from datetime import timedelta
+from functools import lru_cache
 import hashlib
 import json
 
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
 from django.db.models import Func, JSONField, Prefetch, Value
+from django.db.models.expressions import RawSQL
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
@@ -107,9 +109,54 @@ def _grade(snapshot, answers, version=KT_PROFILE_SCORING_VERSION):
     return calculate_kt_profile_score(sections['first_subject'], sections['second_subject'], payload)
 
 
+def _availability_version():
+    # PostgreSQL replaces the tuple on every update, including bulk moderation
+    # without a revision bump. Never memoize an uncommitted view of the bank.
+    if connection.vendor != 'postgresql' or not connection.get_autocommit():
+        return None
+    from .models import BankMaterial, BankQuestion
+
+    def versions(rows):
+        return tuple(rows.order_by('pk').values_list(
+            'pk', RawSQL('xmin::text', ()), RawSQL('ctid::text', ())))
+
+    return (versions(BankQuestion.objects.filter(exam_status='approved')),
+            versions(BankMaterial.objects.all()))
+
+
+def _check_availability(language, section):
+    if section == 'common':
+        from .exam_common import select_common
+        try:
+            select_common(language)
+        except ValidationError:
+            return False
+        return True
+    from .exam_bank_selection import readiness
+    return readiness(language)['ready']
+
+
+@lru_cache(maxsize=8)
+def _cached_availability(language, section, version):
+    # Cache only a boolean for the list. Starts always re-read the live pool.
+    return _check_availability(language, section)
+
+
 def list_configurations(user):
     """Availability is evidence from a bound published source, never an attempt write."""
     output = []
+
+    @lru_cache(maxsize=1)
+    def bank_version():
+        return _availability_version()
+
+    @lru_cache(maxsize=4)
+    def ready(language, section):
+        version = bank_version()
+        if version is None:
+            return _check_availability(language, section)
+        return _cached_availability(language, section, version)
+
     for candidate in configurations():
         config = deepcopy(candidate)
         reason = config.get('unavailable_reason')
@@ -117,15 +164,11 @@ def list_configurations(user):
             try:
                 checked = _configuration_or_error(config['id'])
                 if checked.get('content_source') == 'question_bank':
-                    from .exam_bank_selection import readiness
-                    if not readiness(checked['language'])['ready']:
+                    language = checked['language']
+                    if not ready(language, 'profile'):
                         raise ValidationError({'configuration_id': _BANK_UNAVAILABLE})
-                    if checked['format'] == 'scientific':
-                        from .exam_common import select_common
-                        try:
-                            select_common(checked['language'])
-                        except ValidationError:
-                            raise ValidationError({'configuration_id': _BANK_UNAVAILABLE})
+                    if checked['format'] == 'scientific' and not ready(language, 'common'):
+                        raise ValidationError({'configuration_id': _BANK_UNAVAILABLE})
                 else:
                     _freeze_content(_source_quiz(checked), checked)
             except ValidationError as error:
