@@ -1,8 +1,10 @@
 """Bank validation and selection for exam starts and editorial previews."""
 from collections import defaultdict
 from copy import deepcopy
+from functools import lru_cache
+import json
 from random import SystemRandom
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import APIException, ValidationError
@@ -10,7 +12,7 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .exam_blueprint import VERSION, TOPIC_RULES, classification_error
-from .models import BankQuestion
+from .models import BankMaterial, BankQuestion
 from .question_bank import BankSerializer, manager
 from .kt_variant_import import _display_text, PackageError
 from .grading import calculate_kt_profile_score
@@ -32,7 +34,7 @@ class CanReviewExamBank(BasePermission):
         return request.user.is_authenticated and manager(request.user)
 
 
-def validate_candidate(row):
+def validate_candidate(row, *, materials=None):
     if row.subject not in ('english', 'readiness'):
         error = classification_error(row.subject, row.exam_topic_code, row.difficulty, complete=True)
         if error:
@@ -40,7 +42,8 @@ def validate_candidate(row):
     if row.usage not in ('exam','both'):
         raise ValidationError({'usage':'Вопрос должен быть предназначен для пробников или обоих режимов.'})
     fields = ('material_id','subject','topic','language','usage','text','explanation','choices','exam_topic_code','difficulty')
-    serializer = BankSerializer(data={key:getattr(row,key) for key in fields})
+    context = {} if materials is None else {'bank_materials': materials}
+    serializer = BankSerializer(data={key:getattr(row,key) for key in fields}, context=context)
     serializer.is_valid(raise_exception=True)
     try:
         _display_text(row.text, 'text')
@@ -49,6 +52,51 @@ def validate_candidate(row):
             _display_text(option['text'], 'choices.text', limit=255)
     except PackageError as error:
         raise ValidationError({'format':str(error)}) from error
+
+
+@lru_cache(maxsize=4096)
+def _validate_content(subject, topic, language, usage, text, explanation, choices_json,
+                      exam_topic_code, difficulty, material_id, material_metadata):
+    # Only successful validations are memoized. Include every validation input,
+    # even for bulk updates that bypass revision and updated_at.
+    row = BankQuestion(subject=subject, topic=topic, language=language, usage=usage,
+                       text=text, explanation=explanation, choices=json.loads(choices_json),
+                       exam_topic_code=exam_topic_code, difficulty=difficulty, material_id=material_id)
+    materials = {}
+    if material_metadata:
+        code, lang = material_metadata
+        materials[material_id] = BankMaterial(pk=material_id, topic_code=code, language=lang)
+    validate_candidate(row, materials=materials)
+
+
+def checked_candidates(query, *, lock):
+    # Django has no FOR SHARE API. Keep the ordered, parameterized queryset
+    # and hold a shared lock until the snapshot commits. Edits still wait.
+    if lock and connection.vendor == 'postgresql':
+        if connection.get_autocommit():
+            raise transaction.TransactionManagementError('Bank selection requires a transaction')
+        sql, params = query.query.sql_with_params()
+        query = BankQuestion.objects.raw(sql + ' FOR SHARE', params)
+    elif lock:
+        query = query.select_for_update()
+    rows = list(query)
+    ids = {row.material_id for row in rows if row.material_id}
+    materials = BankMaterial.objects.only('topic_code', 'language').in_bulk(ids)
+    for row in rows:
+        material = materials.get(row.material_id)
+        metadata = (material.topic_code, material.language) if material else None
+        try:
+            choices = json.dumps(row.choices, ensure_ascii=False)
+            if len(row.text) + len(row.explanation) + len(choices) > 8192:
+                validate_candidate(row, materials=materials)
+            else:
+                _validate_content(row.subject, row.topic, row.language, row.usage, row.text,
+                                  row.explanation, choices, row.exam_topic_code, row.difficulty,
+                                  row.material_id, metadata)
+        except ValidationError as error:
+            yield row, error.detail
+        else:
+            yield row, None
 
 
 def language_or_error(language):
@@ -60,13 +108,10 @@ def language_or_error(language):
 def pool(language, *, lock=False):
     language_or_error(language)
     rows = BankQuestion.objects.filter(subject__in=('first_subject', 'second_subject'), language=language, usage__in=('exam','both'), exam_status='approved').order_by('pk')
-    if lock: rows = rows.select_for_update()
     buckets, invalid = defaultdict(list), []
-    for row in rows:
-        try:
-            validate_candidate(row)
-        except ValidationError as error:
-            invalid.append({'question_id':row.pk, 'fields':error.detail})
+    for row, errors in checked_candidates(rows, lock=lock):
+        if errors is not None:
+            invalid.append({'question_id':row.pk, 'fields':errors})
             continue
         buckets[(row.exam_topic_code,row.difficulty)].append(row)
     requirements = []

@@ -116,7 +116,10 @@ class BankSerializer(serializers.ModelSerializer):
             raise ValidationError({'choices': [f'Правильных вариантов должно быть от 1 до {limit}.']})
         material = None
         if value('material_id'):
-            material = BankMaterial.objects.defer('audio', 'passage').filter(pk=value('material_id')).first()
+            if 'bank_materials' in self.context:
+                material = self.context['bank_materials'].get(value('material_id'))
+            else:
+                material = BankMaterial.objects.defer('audio', 'passage').filter(pk=value('material_id')).first()
             request = self.context.get('request')
             if not material or (request and not manager(request.user) and material.owner_id != request.user.pk):
                 raise ValidationError({'material_id': 'Материал недоступен.'})
