@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory(prefix='saqbol-exam-lifecycle-pg-') as temporar
         'quizzes/management/__init__.py',
         'quizzes/management/commands/__init__.py',
         'quizzes/management/commands/finalize_exam_attempts.py',
+        'quizzes/management/commands/index_exam_bank.py',
     )]
     for path in paths:
         if path.is_symlink() or source not in path.resolve().parents:

@@ -12,6 +12,7 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .exam_blueprint import VERSION, TOPIC_RULES, classification_error
+from .exam_pool import candidates, checked_versions, load_selection, mark_checked
 from .models import BankMaterial, BankQuestion
 from .question_bank import BankSerializer, manager
 from .kt_variant_import import _display_text, PackageError
@@ -80,9 +81,13 @@ def checked_candidates(query, *, lock):
     elif lock:
         query = query.select_for_update()
     rows = list(query)
-    ids = {row.material_id for row in rows if row.material_id}
+    verified = checked_versions(rows) if lock else {}
+    ids = {row.material_id for row in rows if row.material_id and verified.get(row.pk) != row.revision}
     materials = BankMaterial.objects.only('topic_code', 'language').in_bulk(ids)
     for row in rows:
+        if verified.get(row.pk) == row.revision:
+            yield row, None
+            continue
         material = materials.get(row.material_id)
         metadata = (material.topic_code, material.language) if material else None
         try:
@@ -105,19 +110,17 @@ def language_or_error(language):
     return language
 
 
-def pool(language, *, lock=False):
+def _profile_query(language):
     language_or_error(language)
-    rows = BankQuestion.objects.filter(subject__in=('first_subject', 'second_subject'), language=language, usage__in=('exam','both'), exam_status='approved').order_by('pk')
-    buckets, invalid = defaultdict(list), []
-    for row, errors in checked_candidates(rows, lock=lock):
-        if errors is not None:
-            invalid.append({'question_id':row.pk, 'fields':errors})
-            continue
-        buckets[(row.exam_topic_code,row.difficulty)].append(row)
+    return BankQuestion.objects.filter(subject__in=('first_subject', 'second_subject'), language=language, usage__in=('exam','both'), exam_status='approved').order_by('pk')
+
+
+def pool(language, *, counts_only=False):
+    buckets, counts, invalid = candidates(_profile_query(language), language, common=False, counts_only=counts_only)
     requirements = []
     for rule in TOPIC_RULES:
         for difficulty, required in rule['quotas'].items():
-            available = len(buckets[(rule['code'],difficulty)])
+            available = counts[(rule['code'],difficulty)]
             requirements.append({'subject':rule['subject'],'topic_code':rule['code'],'topic_title':rule['title'],
                 'difficulty':difficulty,'required':required,'available':available,'missing':max(0,required-available)})
     return buckets, {'blueprint_version':VERSION,'language':language,'ready':all(r['missing']==0 for r in requirements),
@@ -125,7 +128,7 @@ def pool(language, *, lock=False):
 
 
 def readiness(language):
-    return pool(language)[1]
+    return pool(language, counts_only=True)[1]
 
 
 def _sample_quota(rows, required, last_draw, rng):
@@ -145,7 +148,7 @@ def select_profile_content(language, *, last_draw=None, rng=None):
     rng is a Python-only test seam. No public seed or answer-key override exists.
     No attempts, results, Quiz or ExamDraft records are created here.
     """
-    buckets, report = pool(language, lock=True)
+    buckets, report = pool(language)
     if not report['ready']:
         raise InsufficientExamPool(report)
     rng = rng or SystemRandom()
@@ -154,6 +157,17 @@ def select_profile_content(language, *, last_draw=None, rng=None):
         for difficulty, required in rule['quotas'].items():
             rows = buckets[(rule['code'], difficulty)]
             selected[rule['subject']].extend(_sample_quota(rows, required, last_draw, rng))
+    draw = [q for rows in selected.values() for q in rows]
+    try:
+        loaded = load_selection(_profile_query(language), draw, buckets)
+    except ValidationError:
+        current = readiness(language)
+        if not current['ready']:
+            raise InsufficientExamPool(current)
+        raise
+    selected = defaultdict(list)
+    for row in loaded:
+        selected[row.subject].append(row)
     frozen, keys, next_choice = [], {'first_subject':{},'second_subject':{}}, 1
     for subject in ('first_subject','second_subject'):
         rng.shuffle(selected[subject])
@@ -196,6 +210,8 @@ class BankExamReview(APIView):
             row.exam_status = wanted
             row.revision += 1
             row.save(update_fields=['exam_status','revision','updated_at'])
+        if wanted == 'approved':
+            mark_checked([row])
         return Response(BankSerializer(row).data)
 
 
@@ -243,6 +259,8 @@ class BankBulkReview(APIView):
             row.revision += 1
             row.updated_at = now
         BankQuestion.objects.bulk_update(rows, ['exam_status', 'revision', 'updated_at'])
+        if wanted == 'approved':
+            mark_checked(rows)
         return Response({'status': wanted, 'items': [
             {'id': row.pk, 'revision': row.revision} for row in rows
         ]})

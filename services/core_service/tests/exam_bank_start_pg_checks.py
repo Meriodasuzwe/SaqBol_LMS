@@ -28,6 +28,29 @@ def run_checks():
                     explanation='Artificial start explanation',choices=[{'id':str(uuid4()),'text':'A','is_correct':True},
                                                                        {'id':str(uuid4()),'text':'B','is_correct':False}]))
     BankQuestion.objects.bulk_create(rows)
+    from django.core.management import call_command
+    from django.db import transaction
+    from io import StringIO
+
+    def index():
+        call_command('index_exam_bank', stdout=StringIO())
+
+    def pool_count():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT coalesce(sum(available),0) FROM quizzes_exam_counts WHERE language='kk'")
+            return cursor.fetchone()[0]
+
+    initial = pool_count()
+    index()
+    checked = pool_count()
+    assert checked >= initial + len(rows)
+    index()
+    assert pool_count() == checked
+    with transaction.atomic():
+        BankQuestion.objects.filter(pk=rows[0].pk).update(choices=[])
+        assert pool_count() == checked - 1
+        transaction.set_rollback(True)
+    assert pool_count() == checked
     observations=[]
     sample_queries=[]; log_lock=Lock()
     def call(method,url,data,*,actor=None,gate=None,hold_bank=None,release=None,bank_attempted=None):
@@ -111,6 +134,7 @@ def run_checks():
         return next(c['available'] for c in list_configurations(student) if c['id'] == key)
 
     assert available() and available()
+    assert pool_count() == checked - len(rows) + 50
     BankQuestion.objects.filter(pk=row.pk).update(choices=[])
     assert not available()
     BankQuestion.objects.filter(pk=row.pk).update(choices=row.choices)
@@ -119,6 +143,8 @@ def run_checks():
     assert not available()
     BankQuestion.objects.filter(pk=row.pk).update(exam_status='approved')
     assert available()
+    index()
+    assert pool_count() == checked - len(rows) + 50
     held,reached=Event(),Event()
     with ThreadPoolExecutor(max_workers=2) as pool:
         starting=pool.submit(call,'post','/exams/attempts/',body(),hold_bank=held,release=reached)

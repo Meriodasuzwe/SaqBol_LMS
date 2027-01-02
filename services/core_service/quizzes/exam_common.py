@@ -7,7 +7,8 @@ from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
 from .common_subjects import TOPICS
-from .exam_bank_selection import checked_candidates, _sample_quota
+from .exam_bank_selection import _sample_quota
+from .exam_pool import candidates, load_selection
 from .models import BankMaterial, BankQuestion, ExamRecording
 
 
@@ -63,13 +64,10 @@ def select_common(language, last_draw=None, *, lock=False):
         Q(subject='english', language='en') | Q(subject='readiness', language=language),
         exam_status='approved', usage='exam',
     ).order_by('pk')
-    buckets = defaultdict(list)
-    for q, errors in checked_candidates(rows, lock=lock):
-        if errors is not None:
-            continue
-        if q.exam_topic_code in ('TGO-05', 'TGO-06') and not q.material_id:
-            continue
-        buckets[q.exam_topic_code, q.difficulty].append(q)
+    buckets, _, _ = candidates(rows, language, common=True, counts_only=not lock)
+    for key in list(buckets):
+        if key[0] in ('TGO-05', 'TGO-06'):
+            buckets[key] = [q for q in buckets[key] if q.material_id]
 
     def take(topic, level, count):
         pool = buckets[topic, level]
@@ -88,7 +86,7 @@ def select_common(language, last_draw=None, *, lock=False):
             selected = [q for level, count in rule['quotas'].items()
                         for q in take(rule['code'], level, count)]
             readiness.extend(sorted(selected, key=lambda q: (str(q.material_id), q.pk)))
-    return english + readiness
+    return load_selection(rows, english + readiness, buckets) if lock else None
 
 
 def extend_snapshot(content, common):
