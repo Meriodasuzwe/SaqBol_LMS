@@ -77,9 +77,25 @@ def check_import():
         response = client.post(f'/quizzes/bank/{pk}/exam-review/',
                                {'revision': 1, 'action': 'approve'}, format='json')
         assert response.status_code == 200
-    started = start()
+    from unittest.mock import patch
+    from quizzes.exam_pool import checked_versions
+    approved = list(BankQuestion.objects.filter(pk__in=ids))
+    assert checked_versions(approved) == {q.pk: q.revision for q in approved}
+    with patch('quizzes.exam_bank_selection.validate_candidate', side_effect=AssertionError('revalidated')):
+        started = start()
     assert started.status_code == 201
     snapshot = ExamAttempt.objects.get(pk=started.data['id']).content_snapshot
     assert {q['source_bank_id'] for q in snapshot['questions']} == ids
+    client.force_authenticate(admin)
+    batch = [{'id': q.pk, 'revision': q.revision} for q in approved]
+    review_url = '/quizzes/bank/exam-review/'
+    removed = client.post(review_url, {'action': 'withdraw', 'items': batch}, format='json')
+    assert removed.status_code == 200 and not checked_versions(approved)
+    assert start().status_code == 400
+    client.force_authenticate(admin)
+    restored = client.post(review_url, {'action': 'approve', 'items': removed.data['items']}, format='json')
+    assert restored.status_code == 200
+    assert checked_versions(approved) == {item['id']: item['revision'] for item in restored.data['items']}
+    assert start().status_code == 201
     return {'case': 'concurrent_xlsx_import_review_and_start', 'created': 50, 'replayed': 50,
             'blocked_before_review': True, 'exam_after_review': 50}
